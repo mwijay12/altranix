@@ -29,17 +29,19 @@ export function Navbar() {
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center gap-3 text-[var(--ink-primary)] hover:opacity-75 transition"
+          className="flex items-center gap-3 text-[var(--ink-primary)] transition hover:opacity-80"
           onClick={() => setOpen(false)}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-black p-1.5 dark:bg-white/10">
-            <img
-              src="/altraware-mark.svg"
-              alt="Altraware"
-              className="h-full w-full object-contain"
-            />
+          <img
+            src="/altraware-logo.png"
+            alt="Altraware Technology"
+            width={38}
+            height={27}
+            className="h-7 w-auto object-contain"
+          />
+          <span className="text-sm font-medium tracking-[-0.03em]">
+            altraware
           </span>
-          <span className="text-sm tracking-[-0.03em]">altraware</span>
         </Link>
 
         {/* Desktop Nav */}
@@ -90,18 +92,18 @@ export function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle light or dark theme"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/15 dark:border-white/15"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 dark:border-white/15"
           >
             {theme === "dark" ? (
-              <Sun className="h-3.5 w-3.5" />
+              <Sun className="h-4 w-4" />
             ) : (
-              <Moon className="h-3.5 w-3.5" />
+              <Moon className="h-4 w-4" />
             )}
           </button>
 
           <Link
             href="/contact"
-            className="hidden items-center gap-1 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs text-[var(--bg-canvas)] transition hover:opacity-75 md:inline-flex"
+            className="hidden min-h-[44px] items-center gap-1 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs text-[var(--bg-canvas)] transition hover:opacity-75 md:inline-flex"
           >
             <span>{lang === "SW" ? "Anza Mradi" : "Start project"}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -111,7 +113,7 @@ export function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Open Navigation Menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/15 dark:border-white/15 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 dark:border-white/15 lg:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

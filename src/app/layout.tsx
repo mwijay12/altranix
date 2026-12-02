@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Rooted at home. Engineered for the world. Tanzanian software studio in Dar es Salaam designing fast websites, offline-first apps, and business systems.",
   icons: {
-    icon: "/altraware-mark.svg",
+    icon: "/altraware-logo.png",
   },
 };
 

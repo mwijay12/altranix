@@ -18,10 +18,10 @@ export function RevealFooter() {
             </p>
             <img
               className={styles.mark}
-              src="/altraware-mark.svg"
+              src="/altraware-logo.png"
               alt="Altraware Technology"
-              width="42"
-              height="30"
+              width="46"
+              height="33"
             />
             <p className={styles.end}>
               © 2026 Altraware Technology
