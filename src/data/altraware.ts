@@ -42,12 +42,9 @@ export const SITE_INFO = {
   mapsUrl:
     "https://maps.google.com/maps?api=1&query=Altraware+Technology,+Dar+es+Salaam,+Tanzania",
   logoUrl: "https://altra.tanzaniareach.com/logo.png",
-  heroImage:
-    "https://res.cloudinary.com/oc8018um/image/upload/f_auto,q_auto,w_840,dpr_auto/v1791538425/68a10efadb9f7044fba3a3e10d587f89.jpg",
-  streetImage:
-    "https://res.cloudinary.com/oc8018um/image/upload/f_auto,q_auto,w_840,dpr_auto/v1791638315/a390bcf6072c113af9e46d0a69cefa7d.jpg",
-  communityImage:
-    "https://res.cloudinary.com/oc8018um/image/upload/f_auto,q_auto,w_840,dpr_auto/v1791538916/africa.avif",
+  heroImage: "/images/dar-studio-engineers.png",
+  streetImage: "/images/dar-retail-pos.png",
+  communityImage: "/images/dar-studio-engineers.png",
   analyticsImage:
     "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=900&auto=format&fit=crop",
   rememberImage:

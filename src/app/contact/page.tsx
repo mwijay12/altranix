@@ -156,7 +156,7 @@ function ContactBriefForm() {
                   className={cn(
                     "font-mono-tech flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
                     active
-                      ? "bg-[#C85A32] text-white"
+                      ? "bg-[#e84a27] text-white"
                       : done
                       ? "bg-emerald-500 text-white"
                       : "bg-[var(--bg-muted)] text-[var(--ink-secondary)]"
@@ -263,7 +263,7 @@ function ContactBriefForm() {
                 className={cn(
                   "rounded-full border px-4 py-2 text-xs font-semibold transition",
                   projectType === type
-                    ? "border-[#C85A32] bg-[#C85A32] text-white"
+                    ? "border-[#e84a27] bg-[#e84a27] text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
                 )}
               >
@@ -312,7 +312,7 @@ function ContactBriefForm() {
                   className={cn(
                     "rounded-xl border p-3.5 text-left text-xs font-semibold transition",
                     budget === b
-                      ? "border-[#C85A32] bg-[#C85A32]/10 text-[var(--ink-primary)]"
+                      ? "border-[#e84a27] bg-[#e84a27]/10 text-[var(--ink-primary)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
                   )}
                 >
@@ -335,7 +335,7 @@ function ContactBriefForm() {
                   className={cn(
                     "rounded-full border px-4 py-2 text-xs font-semibold transition",
                     timeline === t
-                      ? "border-[#0A1735] bg-[#0A1735] text-white dark:border-[#C85A32] dark:bg-[#C85A32]"
+                      ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
                   )}
                 >
@@ -409,14 +409,14 @@ function ContactBriefForm() {
             type="button"
             disabled={step === 1 && !canStep1}
             onClick={() => setStep((s) => Math.min(4, s + 1))}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0A1735] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#162c5e] disabled:opacity-40 dark:bg-[#C85A32]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#222222] disabled:opacity-40 dark:bg-[#e84a27]"
           >
             Continue <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A32] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#b04d28]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#e84a27] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#c93b1c]"
           >
             Confirm &amp; submit brief <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -429,7 +429,7 @@ function ContactBriefForm() {
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
+      <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Start a project

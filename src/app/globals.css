@@ -1,35 +1,44 @@
 @import "tailwindcss";
+@import "../styles/melune-tokens.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: Involve;
+  src: url("https://assets.uberdesigner.ai/melune/fonts/Involve-Regular.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
-  --bg-canvas: #faf8f4;
+  --bg-canvas: #f7f5f0;
   --bg-surface: #ffffff;
-  --bg-muted: #f2ede4;
-  --ink-primary: #0b1628;
-  --ink-secondary: #4a5568;
-  --border-hairline: #e4ded3;
-  --accent-terracotta: #c85a32;
-  --accent-navy: #0a1735;
-  --accent-emerald: #0e9f6e;
+  --bg-muted: #edeae2;
+  --ink-primary: #0b0d12;
+  --ink-secondary: #4b5262;
+  --border-hairline: #d4cfc4;
+  --accent-terracotta: #e84a27;
+  --accent-cobalt: #2563eb;
+  --accent-navy: #060709;
+  --accent-emerald: #059669;
+  --font-sans: Involve, "Plus Jakarta Sans", Arial, sans-serif;
+  --font-serif: Involve, "Plus Jakarta Sans", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 .dark {
-  --bg-canvas: #070d19;
-  --bg-surface: #0d1729;
-  --bg-muted: #13213a;
-  --ink-primary: #f5f2eb;
-  --ink-secondary: #9aa7bd;
-  --border-hairline: #1e2e4a;
-  --accent-terracotta: #e0724a;
-  --accent-navy: #0a1735;
-  --accent-emerald: #34d399;
-}
-
-:root {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --bg-canvas: #060709;
+  --bg-surface: #0e1116;
+  --bg-muted: #161a22;
+  --ink-primary: #f7f5f0;
+  --ink-secondary: #9ba3b4;
+  --border-hairline: #232834;
+  --accent-terracotta: #e84a27;
+  --accent-cobalt: #3b82f6;
+  --accent-navy: #060709;
+  --accent-emerald: #10b981;
 }
 
 html {
@@ -37,51 +46,48 @@ html {
 }
 
 body {
+  margin: 0;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-involve);
+  font-synthesis: none;
+  font-weight: var(--weight-regular);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-serif-display {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-involve);
+  letter-spacing: -0.04em;
 }
 
 .font-mono-tech {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-mono);
 }
 
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0);
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.skip {
+  position: fixed;
+  left: var(--skip-inset);
+  top: -100px;
+  z-index: 50;
+  background: var(--color-white);
+  color: var(--color-ink);
+  padding: var(--skip-padding);
+  font-size: 13px;
+}
+
+.skip:focus {
+  top: var(--skip-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 32s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Subtle editorial grid backdrop */
-.bg-editorial-grid {
-  background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--border-hairline) 55%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--border-hairline) 55%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 64px 64px;
 }

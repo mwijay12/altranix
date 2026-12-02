@@ -1,0 +1,47 @@
+.header {
+  position: absolute;
+  inset: var(--header-top) var(--gutter) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 4;
+  font-size: var(--type-nav);
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav,
+.rightNav {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+.header a {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.header a:hover {
+  opacity: var(--hover-opacity);
+}
+
+.brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.brand img {
+  display: block;
+  width: var(--mark-width);
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .hideMobile {
+    display: none;
+  }
+}

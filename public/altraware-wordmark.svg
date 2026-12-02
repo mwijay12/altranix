@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 340" fill="none">
+  <defs>
+    <linearGradient id="altraware-ember" x1="0" y1="30" x2="0" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7F5F0"/>
+      <stop offset="0.34" stop-color="#EAE6DD"/>
+      <stop offset="0.54" stop-color="#F59E0B"/>
+      <stop offset="0.74" stop-color="#E84A27"/>
+      <stop offset="0.92" stop-color="#C23115"/>
+      <stop offset="1" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <filter id="baseline-soft" x="-5%" y="-10%" width="110%" height="130%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+      </feMerge>
+    </filter>
+    <mask id="crisp-top">
+      <rect width="1480" height="196" fill="#fff"/>
+    </mask>
+  </defs>
+  <text
+    x="740"
+    y="265"
+    text-anchor="middle"
+    font-family="Involve, 'Plus Jakarta Sans', Arial, sans-serif"
+    font-size="272"
+    font-weight="600"
+    letter-spacing="-14"
+    fill="url(#altraware-ember)"
+    filter="url(#baseline-soft)"
+    opacity="0.95"
+  >altraware</text>
+  <text
+    x="740"
+    y="265"
+    text-anchor="middle"
+    font-family="Involve, 'Plus Jakarta Sans', Arial, sans-serif"
+    font-size="272"
+    font-weight="600"
+    letter-spacing="-14"
+    fill="url(#altraware-ember)"
+    mask="url(#crisp-top)"
+  >altraware</text>
+</svg>

@@ -39,7 +39,7 @@ export default function ImpactPage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
+      <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Act III — Lasting Impact · Athari
@@ -108,7 +108,7 @@ export default function ImpactPage() {
                 className={cn(
                   "rounded-full border px-4 py-1.5 text-xs font-medium transition",
                   category === cat
-                    ? "border-[#0A1735] bg-[#0A1735] text-white dark:border-[#C85A32] dark:bg-[#C85A32]"
+                    ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
@@ -138,12 +138,12 @@ export default function ImpactPage() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute left-3 top-3 flex items-center gap-2">
-                    <span className="font-mono-tech rounded-full bg-[#0A1735]/85 px-2.5 py-1 text-[11px] text-white">
+                    <span className="font-mono-tech rounded-full bg-[#000000]/85 px-2.5 py-1 text-[11px] text-white">
                       {project.number}
                     </span>
                     {project.featured && (
-                      <span className="font-mono-tech rounded-full bg-[#C85A32] px-2.5 py-1 text-[10px] font-semibold text-white">
-                        ★ FEATURED
+                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-1 text-[10px] font-semibold text-white">
+                        FEATURED
                       </span>
                     )}
                   </div>
@@ -215,7 +215,7 @@ export default function ImpactPage() {
                   </p>
                 </div>
                 <div className="mt-6 flex items-center gap-3 border-t border-[var(--border-hairline)] pt-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A1735] font-semibold text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#000000] font-semibold text-white">
                     {t.initials}
                   </span>
                   <div>
@@ -298,11 +298,11 @@ export default function ImpactPage() {
                   className={cn(
                     "rounded-2xl border p-6",
                     plan.popular
-                      ? "border-[var(--accent-terracotta)] bg-[#0A1735] text-white"
+                      ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
                       : "border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                   )}
                 >
-                  <p className="font-mono-tech text-xs uppercase tracking-wider text-[#E0724A]">
+                  <p className="font-mono-tech text-xs uppercase tracking-wider text-[#f59e0b]">
                     {plan.name}
                   </p>
                   <p className="font-serif-display mt-2 text-3xl">
@@ -384,7 +384,7 @@ export default function ImpactPage() {
                 href={selectedProject.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A1735] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#C85A32]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
               >
                 Open Live Production Site <ArrowUpRight className="h-4 w-4" />
               </a>
