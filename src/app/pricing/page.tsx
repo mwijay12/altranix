@@ -8,7 +8,9 @@ import {
   MessageCircle,
   ArrowRight,
   ShieldCheck,
+  Clock,
 } from "lucide-react";
+import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 import {
   PACKAGES,
   ESTIMATOR_BASES,
@@ -78,8 +80,10 @@ export default function PricingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
+        <FilmGrain opacity={0.04} />
+        <BlueprintGrid />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Transparent Pricing
           </p>
@@ -409,8 +413,9 @@ export default function PricingPage() {
                   {formatPrice(subtotal, true)} –{" "}
                   {formatPrice(maxEstimate, true)}
                 </p>
-                <p className="font-mono-tech mt-2 text-xs text-white/75">
-                  ~{activeBase.weeks} · includes design + training
+                <p className="font-mono-tech mt-2 flex items-center gap-1.5 text-xs text-white/75">
+                  <Clock className="h-3.5 w-3.5 text-[#f59e0b]" />
+                  <span>~{activeBase.weeks} · includes design + training</span>
                 </p>
 
                 <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-sm">
@@ -464,8 +469,8 @@ export default function PricingPage() {
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full bg-[#e84a27] transition-all"
-                      style={{ width: `${complexity * 10}%` }}
+                      className="h-full w-full origin-left rounded-full bg-[#e84a27] transition-transform duration-300 ease-out"
+                      style={{ transform: `scaleX(${complexity / 10})` }}
                     />
                   </div>
                 </div>
@@ -474,7 +479,7 @@ export default function PricingPage() {
               <div className="mt-8">
                 <Link
                   href={`/contact?estimate=${estimateQuery}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
                 >
                   <span>Use this estimate in your brief</span>
                   <ArrowRight className="h-4 w-4" />

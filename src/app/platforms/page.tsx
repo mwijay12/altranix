@@ -21,6 +21,7 @@ import {
   SITE_INFO,
 } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
+import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 import { cn } from "@/lib/utils";
 
 type PaymentMethod = "M-PESA" | "TIGO" | "CASH";
@@ -118,8 +119,10 @@ export default function PlatformsPage() {
   return (
     <>
       {/* Header */}
-      <section className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
+        <FilmGrain opacity={0.04} />
+        <BlueprintGrid />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Interactive Platforms
           </p>

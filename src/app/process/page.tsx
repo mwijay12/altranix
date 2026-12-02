@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, FileSignature, Layers, Lock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
+import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -12,17 +13,17 @@ export const metadata: Metadata = {
 
 const GUARANTEES = [
   {
-    icon: FileSignature,
+    index: "01",
     title: "Written agreements",
     desc: "Scope, price and timeline in writing — in Kiswahili or English — before any work starts.",
   },
   {
-    icon: Layers,
+    index: "02",
     title: "Phase-based billing",
     desc: "You approve each phase before the next is billed. No surprise invoices, ever.",
   },
   {
-    icon: Lock,
+    index: "03",
     title: "Your data is yours",
     desc: "Full handover of code, credentials and exports at launch. No lock-in.",
   },
@@ -32,18 +33,20 @@ export default function ProcessPage() {
   return (
     <>
       {/* Hero */}
-      <section className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
+        <FilmGrain opacity={0.04} />
+        <BlueprintGrid />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             How we work · Njia Yetu
           </p>
-          <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
+          <h1 className="font-serif-display mt-4 max-w-4xl text-5xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-6xl lg:text-7xl">
             No surprises.{" "}
             <span className="italic text-[var(--accent-terracotta)]">
               Just a clear path.
             </span>
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
+          <p className="mt-6 max-w-2xl text-lg text-[var(--ink-secondary)]">
             Every project follows five written phases. You approve each step
             before we bill the next.
           </p>
@@ -52,15 +55,15 @@ export default function ProcessPage() {
 
       {/* 5 Phases Timeline */}
       <section className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="space-y-6">
+        <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
             {PROCESS_PHASES.map((phase) => (
-              <div
+              <article
                 key={phase.number}
-                className="grid gap-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 sm:grid-cols-12 sm:items-center"
+                className="grid gap-6 py-10 sm:grid-cols-12 sm:items-start"
               >
                 <div className="sm:col-span-3">
-                  <span className="font-serif-display text-5xl text-[var(--accent-terracotta)]">
+                  <span className="font-serif-display tabular-nums text-5xl text-[var(--accent-terracotta)]">
                     {phase.number}
                   </span>
                   <p className="font-mono-tech mt-2 text-xs uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
@@ -75,7 +78,7 @@ export default function ProcessPage() {
                   <p className="mt-2 text-sm font-medium text-[var(--ink-primary)]">
                     {phase.summary}
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {phase.detail}
                   </p>
                 </div>
@@ -84,78 +87,75 @@ export default function ProcessPage() {
                   {phase.deliverables.map((d) => (
                     <span
                       key={d}
-                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--ink-primary)]"
+                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-xs text-[var(--ink-primary)]"
                     >
                       {d}
                     </span>
                   ))}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       {/* Delivery, seen live */}
-      <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/35">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Delivery, seen live
           </p>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
-              <div className="aspect-[16/10] overflow-hidden rounded-2xl">
+          <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <figure className="m-0">
+              <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--bg-muted)]">
                 <img
                   src={SITE_INFO.analyticsImage}
                   alt="Analytics that owners read"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="px-2 py-3 text-sm font-medium text-[var(--ink-secondary)]">
+              <figcaption className="mt-3 text-sm text-[var(--ink-secondary)]">
                 Analytics that owners read
-              </p>
-            </div>
-            <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
-              <div className="aspect-[16/10] overflow-hidden rounded-2xl">
+              </figcaption>
+            </figure>
+            <figure className="m-0">
+              <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--bg-muted)]">
                 <img
                   src={SITE_INFO.rememberImage}
                   alt="Be the Website They Remember"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="px-2 py-3 text-sm font-medium text-[var(--ink-secondary)]">
+              <figcaption className="mt-3 text-sm text-[var(--ink-secondary)]">
                 Be the Website They Remember
-              </p>
-            </div>
+              </figcaption>
+            </figure>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {GUARANTEES.map((g) => {
-              const Icon = g.icon;
-              return (
-                <div
-                  key={g.title}
-                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
-                >
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-muted)] text-[var(--accent-terracotta)]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-[var(--ink-primary)]">
-                    {g.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {g.desc}
-                  </p>
-                </div>
-              );
-            })}
+          <div className="mt-16 grid gap-10 md:grid-cols-3">
+            {GUARANTEES.map((g) => (
+              <article
+                key={g.title}
+                className="border-t border-[var(--border-hairline)] pt-5"
+              >
+                <span className="font-mono-tech text-xs text-[var(--accent-terracotta)]">
+                  {g.index}
+                </span>
+                <h3 className="mt-2 text-lg font-medium text-[var(--ink-primary)]">
+                  {g.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {g.desc}
+                </p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Bottom CTA */}
       <section>
-        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
           <h2 className="font-serif-display text-4xl text-[var(--ink-primary)] sm:text-5xl">
             Ready to walk the <span className="italic">path</span> with us?
           </h2>
@@ -166,7 +166,7 @@ export default function ProcessPage() {
           <div className="mt-8">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#222222] dark:bg-[#e84a27]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-80 dark:bg-[#e84a27]"
             >
               <span>Begin phase 01 — Discovery</span>
               <ArrowRight className="h-4 w-4" />

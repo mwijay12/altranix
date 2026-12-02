@@ -1,12 +1,41 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 export type Currency = "TZS" | "USD";
 export type Theme = "light" | "dark";
 export type Lang = "EN" | "SW";
 
 const TZS_PER_USD = 2600;
+const STORAGE_EVENT = "altraware:storage";
+
+function subscribeToStore(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(STORAGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(STORAGE_EVENT, callback);
+  };
+}
+
+function readStoredTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const saved = window.localStorage.getItem("altraware_theme");
+  return saved === "dark" ? "dark" : "light";
+}
+
+function readStoredCurrency(): Currency {
+  if (typeof window === "undefined") return "TZS";
+  const saved = window.localStorage.getItem("altraware_currency");
+  return saved === "USD" ? "USD" : "TZS";
+}
 
 interface AppContextValue {
   currency: Currency;
@@ -24,19 +53,28 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [currency, setCurrency] = useState<Currency>("TZS");
-  const [theme, setTheme] = useState<Theme>("light");
+  const theme = useSyncExternalStore<Theme>(
+    subscribeToStore,
+    readStoredTheme,
+    () => "light"
+  );
+  const currency = useSyncExternalStore<Currency>(
+    subscribeToStore,
+    readStoredCurrency,
+    () => "TZS"
+  );
   const [lang, setLang] = useState<Lang>("EN");
 
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem("altraware_theme") as Theme | null;
-    if (savedTheme === "dark" || savedTheme === "light") {
-      setTheme(savedTheme);
-    }
-    const savedCurrency = window.localStorage.getItem("altraware_currency") as Currency | null;
-    if (savedCurrency === "TZS" || savedCurrency === "USD") {
-      setCurrency(savedCurrency);
-    }
+  const setTheme = useCallback((next: Theme) => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("altraware_theme", next);
+    window.dispatchEvent(new Event(STORAGE_EVENT));
+  }, []);
+
+  const setCurrency = useCallback((next: Currency) => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("altraware_currency", next);
+    window.dispatchEvent(new Event(STORAGE_EVENT));
   }, []);
 
   useEffect(() => {
@@ -46,12 +84,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove("dark");
     }
-    window.localStorage.setItem("altraware_theme", theme);
   }, [theme]);
-
-  useEffect(() => {
-    window.localStorage.setItem("altraware_currency", currency);
-  }, [currency]);
 
   const formatPrice = (amountTzs: number, compact = false) => {
     if (currency === "USD") {
@@ -73,15 +106,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
       value={{
         currency,
         setCurrency,
-        toggleCurrency: () =>
-          setCurrency((prev) => (prev === "TZS" ? "USD" : "TZS")),
+        toggleCurrency: () => setCurrency(currency === "TZS" ? "USD" : "TZS"),
         formatPrice,
         theme,
         setTheme,
-        toggleTheme: () => setTheme((prev) => (prev === "light" ? "dark" : "light")),
+        toggleTheme: () => setTheme(theme === "light" ? "dark" : "light"),
         lang,
         setLang,
-        toggleLang: () => setLang((prev) => (prev === "EN" ? "SW" : "EN")),
+        toggleLang: () => setLang((l) => (l === "EN" ? "SW" : "EN")),
       }}
     >
       {children}
@@ -91,8 +123,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
 export function useApp() {
   const ctx = useContext(AppContext);
-  if (!ctx) {
-    throw new Error("useApp must be used inside Providers");
-  }
+  if (!ctx) throw new Error("useApp must be used inside Providers");
   return ctx;
 }

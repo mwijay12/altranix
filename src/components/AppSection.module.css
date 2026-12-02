@@ -41,21 +41,42 @@
   font-size: var(--type-small);
 }
 
+.quickNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: #4b5262;
+}
+
+.quickNav a:hover {
+  color: #0b0d12;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .currencyBtn {
   background: transparent;
   border: 1px solid rgba(11, 13, 18, 0.25);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 8px 14px;
+  min-height: 44px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   color: var(--color-ink);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .currencyBtn:hover {
-  border-color: #e84a27;
+  opacity: 0.72;
 }
 
 .startLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -208,17 +229,20 @@
   gap: 16px;
   align-items: center;
   padding: 20px 0;
+  min-height: 60px;
   border-bottom: 1px solid #d4cfc4;
-  transition: opacity 0.2s ease, padding-left 0.2s ease;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .workRow:hover {
   opacity: 0.72;
-  padding-left: 8px;
+  transform: translateX(6px);
 }
 
 .workNum {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: #e84a27;
 }
 
@@ -269,6 +293,7 @@
 .pricingPrice {
   margin: 0 0 14px;
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
   color: #0b0d12;
 }
 

@@ -62,6 +62,15 @@ export function AppSection() {
           <div className={styles.label}>
             The Altraware studio · Dar es Salaam · 6.7924° S
           </div>
+          <nav className={styles.quickNav} aria-label="Pages">
+            <Link href="/about">About</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/platforms">Platforms</Link>
+            <Link href="/impact">Impact</Link>
+            <Link href="/pricing">Pricing</Link>
+            <Link href="/process">Process</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
           <div className={styles.labelControls}>
             <button
               type="button"
