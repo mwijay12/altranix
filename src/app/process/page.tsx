@@ -32,7 +32,7 @@ export default function ProcessPage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
+      <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             How we work · Njia Yetu
@@ -166,7 +166,7 @@ export default function ProcessPage() {
           <div className="mt-8">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0A1735] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#162d5e] dark:bg-[#C85A32]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#222222] dark:bg-[#e84a27]"
             >
               <span>Begin phase 01 — Discovery</span>
               <ArrowRight className="h-4 w-4" />

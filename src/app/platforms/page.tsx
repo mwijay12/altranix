@@ -118,7 +118,7 @@ export default function PlatformsPage() {
   return (
     <>
       {/* Header */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
+      <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Interactive Platforms
@@ -144,7 +144,7 @@ export default function PlatformsPage() {
                 className={cn(
                   "rounded-full px-5 py-2 text-sm font-semibold transition",
                   activeTab === "faida"
-                    ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                    ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
@@ -156,7 +156,7 @@ export default function PlatformsPage() {
                 className={cn(
                   "rounded-full px-5 py-2 text-sm font-semibold transition",
                   activeTab === "caretrack"
-                    ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                    ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
@@ -178,7 +178,7 @@ export default function PlatformsPage() {
                 href={SITE_INFO.faidaApkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#b04d28]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#e84a27] px-4 py-2 text-xs font-semibold text-white hover:bg-[#c93b1c]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download Faida Flutter APK</span>
@@ -198,7 +198,7 @@ export default function PlatformsPage() {
                 {/* POS Top Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1735] font-serif-display text-xl text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#000000] font-serif-display text-xl text-white">
                       F
                     </span>
                     <div>
@@ -299,7 +299,7 @@ export default function PlatformsPage() {
               </div>
 
               {/* Receipt Drawer */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#0A1735] p-6 text-white lg:col-span-5">
+              <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white lg:col-span-5">
                 <div>
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <div>
@@ -397,7 +397,7 @@ export default function PlatformsPage() {
                     </div>
                     <div className="flex justify-between pt-1 text-base font-bold">
                       <span>Total</span>
-                      <span className="font-mono-tech text-[#E0724A]">
+                      <span className="font-mono-tech text-[#f59e0b]">
                         TSh {total.toLocaleString("en-US")}
                       </span>
                     </div>
@@ -413,7 +413,7 @@ export default function PlatformsPage() {
                           className={cn(
                             "font-mono-tech rounded-lg border py-2 text-xs font-semibold transition",
                             paymentMethod === method
-                              ? "border-[#E0724A] bg-[#E0724A] text-white"
+                              ? "border-[#f59e0b] bg-[#f59e0b] text-white"
                               : "border-white/15 bg-white/5 text-white/70 hover:text-white"
                           )}
                         >
@@ -427,7 +427,7 @@ export default function PlatformsPage() {
                     type="button"
                     onClick={handleCheckout}
                     disabled={total === 0}
-                    className="mt-3 w-full rounded-full bg-emerald-500 py-3 text-xs font-bold uppercase tracking-wider text-[#0A1735] transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-3 w-full rounded-full bg-emerald-500 py-3 text-xs font-bold uppercase tracking-wider text-[#000000] transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     CHARGE TSh {total.toLocaleString("en-US")}
                   </button>
@@ -459,7 +459,7 @@ export default function PlatformsPage() {
                       className={cn(
                         "rounded-full border px-3.5 py-1.5 text-xs font-medium transition",
                         roomFilter === room
-                          ? "border-[#0A1735] bg-[#0A1735] text-white dark:border-[#C85A32] dark:bg-[#C85A32]"
+                          ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
                           : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
                       )}
                     >
@@ -532,7 +532,7 @@ export default function PlatformsPage() {
                       <button
                         type="button"
                         onClick={() => toggleChildStatus(rec.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0A1735] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#162d5e] dark:bg-[#C85A32]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#222222] dark:bg-[#e84a27]"
                       >
                         <Smartphone className="h-3.5 w-3.5" />
                         <span>
@@ -577,7 +577,7 @@ export default function PlatformsPage() {
                   href={SITE_INFO.faidaLiveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0A1735] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#C85A32]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
                 >
                   Open Live Web App <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
@@ -623,7 +623,7 @@ export default function PlatformsPage() {
                   href={SITE_INFO.caretrackLiveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0A1735] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#C85A32]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
                 >
                   Open Live Web App <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>

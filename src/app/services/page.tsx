@@ -6,6 +6,11 @@ import { ArrowDown, ArrowRight, CheckCircle2, Terminal } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
+import {
+  FilmGrain,
+  BlueprintGrid,
+  OfflineSyncTopologySvg,
+} from "@/components/TechTextures";
 import { cn } from "@/lib/utils";
 
 export default function ServicesPage() {
@@ -17,8 +22,10 @@ export default function ServicesPage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
+        <FilmGrain opacity={0.04} />
+        <BlueprintGrid />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             What we build · Tunachojenga
           </p>
@@ -59,7 +66,7 @@ export default function ServicesPage() {
                     className={cn(
                       "w-full rounded-2xl border p-5 text-left transition",
                       active
-                        ? "border-[var(--accent-terracotta)] bg-[#0A1735] text-white shadow-lg"
+                        ? "border-[var(--accent-terracotta)] bg-[#000000] text-white shadow-lg"
                         : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--accent-terracotta)]"
                     )}
                   >
@@ -68,7 +75,7 @@ export default function ServicesPage() {
                         className={cn(
                           "font-mono-tech text-xs font-semibold",
                           active
-                            ? "text-[#E0724A]"
+                            ? "text-[#f59e0b]"
                             : "text-[var(--accent-terracotta)]"
                         )}
                       >
@@ -146,7 +153,7 @@ export default function ServicesPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href={`#${activeCraft.id}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0A1735] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#C85A32]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
                 >
                   <span>Jump to {activeCraft.title}</span>
                   <ArrowDown className="h-3.5 w-3.5" />
@@ -243,11 +250,18 @@ export default function ServicesPage() {
       </section>
 
       {/* Global stack. Local sense. */}
-      <section className="bg-[#0A1735] text-[#F5F2EB]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="relative overflow-hidden bg-[#060709] text-[#F7F5F0]">
+        <FilmGrain opacity={0.065} />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mb-12 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.16em] text-[#F59E0B]">
+              Offline-First Sync Architecture · Dar es Salaam Edge
+            </p>
+            <OfflineSyncTopologySvg className="h-auto w-full text-[#F7F5F0]" />
+          </div>
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#E0724A]">
+              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#f59e0b]">
                 Craft — Modern Engineering
               </p>
               <h2 className="font-serif-display mt-3 text-4xl sm:text-5xl">
@@ -263,7 +277,7 @@ export default function ServicesPage() {
               <div className="mt-8 rounded-2xl border border-white/15 bg-black/35 p-5 font-mono-tech text-xs">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3 text-white/60">
                   <span className="inline-flex items-center gap-2">
-                    <Terminal className="h-3.5 w-3.5 text-[#E0724A]" />
+                    <Terminal className="h-3.5 w-3.5 text-[#f59e0b]" />
                     PRODUCTION · ALTRAWARE CLOUD
                   </span>
                   <span className="text-emerald-400">ONLINE</span>
@@ -294,7 +308,7 @@ export default function ServicesPage() {
                   <p className="mt-2 text-sm leading-relaxed text-white/70">
                     {item.desc}
                   </p>
-                  <p className="font-mono-tech mt-4 text-[11px] uppercase tracking-wider text-[#E0724A]">
+                  <p className="font-mono-tech mt-4 text-[11px] uppercase tracking-wider text-[#f59e0b]">
                     {item.meta}
                   </p>
                 </div>

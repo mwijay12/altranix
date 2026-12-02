@@ -78,7 +78,7 @@ export default function PricingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
+      <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Transparent Pricing
@@ -125,7 +125,7 @@ export default function PricingPage() {
                   className={cn(
                     "font-mono-tech rounded-full px-3.5 py-1.5 text-xs font-semibold",
                     currency === "TZS"
-                      ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                      ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
                   )}
                 >
@@ -137,7 +137,7 @@ export default function PricingPage() {
                   className={cn(
                     "font-mono-tech rounded-full px-3.5 py-1.5 text-xs font-semibold",
                     currency === "USD"
-                      ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                      ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
                   )}
                 >
@@ -154,7 +154,7 @@ export default function PricingPage() {
               className={cn(
                 "rounded-full px-5 py-2 text-xs font-semibold sm:text-sm",
                 pkgTab === "websites"
-                  ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                  ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
               )}
             >
@@ -166,7 +166,7 @@ export default function PricingPage() {
               className={cn(
                 "rounded-full px-5 py-2 text-xs font-semibold sm:text-sm",
                 pkgTab === "systems"
-                  ? "bg-[#0A1735] text-white dark:bg-[#C85A32]"
+                  ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
               )}
             >
@@ -181,7 +181,7 @@ export default function PricingPage() {
                 className={cn(
                   "flex flex-col justify-between rounded-3xl border p-7",
                   pkg.popular
-                    ? "border-[var(--accent-terracotta)] bg-[#0A1735] text-white shadow-xl"
+                    ? "border-[var(--accent-terracotta)] bg-[#000000] text-white shadow-xl"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                 )}
               >
@@ -191,14 +191,14 @@ export default function PricingPage() {
                       className={cn(
                         "text-xs font-semibold",
                         pkg.popular
-                          ? "text-[#E0724A]"
+                          ? "text-[#f59e0b]"
                           : "text-[var(--accent-terracotta)]"
                       )}
                     >
                       {pkg.audience}
                     </span>
                     {pkg.popular && (
-                      <span className="font-mono-tech rounded-full bg-[#C85A32] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
                         Most Popular
                       </span>
                     )}
@@ -251,8 +251,8 @@ export default function PricingPage() {
                   className={cn(
                     "mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-xs font-semibold transition",
                     pkg.popular
-                      ? "bg-[#C85A32] text-white hover:bg-[#b04d28]"
-                      : "bg-[#0A1735] text-white hover:bg-[#162c5e] dark:bg-[var(--bg-muted)] dark:text-white"
+                      ? "bg-[#e84a27] text-white hover:bg-[#c93b1c]"
+                      : "bg-[#000000] text-white hover:bg-[#222222] dark:bg-[var(--bg-muted)] dark:text-white"
                   )}
                 >
                   {pkg.cta}
@@ -318,7 +318,7 @@ export default function PricingPage() {
                         className={cn(
                           "rounded-2xl border p-4 text-left transition",
                           active
-                            ? "border-[var(--accent-terracotta)] bg-[#0A1735] text-white"
+                            ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
                             : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
                         )}
                       >
@@ -327,7 +327,7 @@ export default function PricingPage() {
                           className={cn(
                             "font-mono-tech mt-1 text-xs",
                             active
-                              ? "text-[#E0724A]"
+                              ? "text-[#f59e0b]"
                               : "text-[var(--ink-secondary)]"
                           )}
                         >
@@ -382,7 +382,7 @@ export default function PricingPage() {
                       type="checkbox"
                       checked={includeVat}
                       onChange={(e) => setIncludeVat(e.target.checked)}
-                      className="h-4 w-4 accent-[#C85A32]"
+                      className="h-4 w-4 accent-[#e84a27]"
                     />
                     <span>Include VAT (18%) added on top</span>
                   </label>
@@ -391,7 +391,7 @@ export default function PricingPage() {
                       type="checkbox"
                       checked={includeSupport}
                       onChange={(e) => setIncludeSupport(e.target.checked)}
-                      className="h-4 w-4 accent-[#C85A32]"
+                      className="h-4 w-4 accent-[#e84a27]"
                     />
                     <span>Include monthly support plan</span>
                   </label>
@@ -400,9 +400,9 @@ export default function PricingPage() {
             </div>
 
             {/* Live Summary */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#0A1735] p-6 text-white sm:p-8 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5">
               <div>
-                <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#E0724A]">
+                <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
                 </p>
                 <p className="font-serif-display mt-3 text-4xl sm:text-5xl">
@@ -410,7 +410,7 @@ export default function PricingPage() {
                   {formatPrice(maxEstimate, true)}
                 </p>
                 <p className="font-mono-tech mt-2 text-xs text-white/75">
-                  ⏱ ~{activeBase.weeks} · includes design + training
+                  ~{activeBase.weeks} · includes design + training
                 </p>
 
                 <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-sm">
@@ -450,7 +450,7 @@ export default function PricingPage() {
                   )}
                   <div className="flex justify-between pt-2 text-base font-bold">
                     <span>Upper Bound Total</span>
-                    <span className="font-mono-tech text-[#E0724A]">
+                    <span className="font-mono-tech text-[#f59e0b]">
                       {formatPrice(maxEstimate)}
                     </span>
                   </div>
@@ -464,7 +464,7 @@ export default function PricingPage() {
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full bg-[#C85A32] transition-all"
+                      className="h-full rounded-full bg-[#e84a27] transition-all"
                       style={{ width: `${complexity * 10}%` }}
                     />
                   </div>
@@ -474,7 +474,7 @@ export default function PricingPage() {
               <div className="mt-8">
                 <Link
                   href={`/contact?estimate=${estimateQuery}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C85A32] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#b04d28]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
                 >
                   <span>Use this estimate in your brief</span>
                   <ArrowRight className="h-4 w-4" />
@@ -502,16 +502,16 @@ export default function PricingPage() {
                 className={cn(
                   "rounded-3xl border p-7",
                   plan.popular
-                    ? "border-[var(--accent-terracotta)] bg-[#0A1735] text-white"
+                    ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-mono-tech text-xs uppercase tracking-wider text-[#E0724A]">
+                  <p className="font-mono-tech text-xs uppercase tracking-wider text-[#f59e0b]">
                     {plan.name}
                   </p>
                   {plan.popular && (
-                    <span className="font-mono-tech rounded-full bg-[#C85A32] px-2 py-0.5 text-[10px] font-semibold">
+                    <span className="font-mono-tech rounded-full bg-[#e84a27] px-2 py-0.5 text-[10px] font-semibold">
                       POPULAR
                     </span>
                   )}

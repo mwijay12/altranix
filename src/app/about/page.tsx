@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, FileText, HeartHandshake, MapPin } from "lucide-react";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
+import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 
 export const metadata: Metadata = {
   title: "About — Our Roots",
@@ -56,8 +57,10 @@ export default function AboutPage() {
   return (
     <>
       {/* Header */}
-      <section className="bg-editorial-grid border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
+        <FilmGrain opacity={0.04} />
+        <BlueprintGrid />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Our Story · Mizizi
           </p>
