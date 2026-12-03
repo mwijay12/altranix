@@ -7,7 +7,7 @@ import styles from "./MobileMenu.module.css";
 import { useApp } from "./Providers";
 
 const links = [
-  ["/", "Home"], ["/about", "About the studio"], ["/services", "Services"],
+  ["/#top", "Home"], ["/about", "About the studio"], ["/services", "Services"],
   ["/platforms", "Platforms"], ["/impact", "Our work"], ["/pricing", "Pricing"],
   ["/process", "Our process"], ["/contact", "Contact"],
 ];
@@ -42,7 +42,7 @@ export function MobileMenu({ pathname, extended = false }: { pathname?: string; 
     </button>
     {open && <div ref={panel} id={menuId} className={styles.panel}>
       <p className={styles.label}>EXPLORE ALTRAWARE <span>↗</span></p>
-      <nav aria-label="Mobile navigation">{links.map(([href, label], index) => <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}><span className={styles.number}>{String(index + 1).padStart(2, "0")}</span><span>{label}</span><ArrowUpRight size={17}/></Link>)}</nav>
+      <nav aria-label="Mobile navigation">{links.map(([href, label], index) => <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={(pathname === href || (href === "/#top" && pathname === "/")) ? "page" : undefined}><span className={styles.number}>{String(index + 1).padStart(2, "0")}</span><span>{label}</span><ArrowUpRight size={17}/></Link>)}</nav>
       {extended && <div className={styles.preferences} aria-label="Display preferences"><button type="button" onClick={toggleCurrency} aria-label="Toggle currency">{currency}</button><button type="button" onClick={toggleLang} aria-label="Toggle language">{lang}</button><button type="button" onClick={toggleTheme} aria-label="Toggle theme">{theme === "dark" ? "Light" : "Dark"} theme</button></div>}
       <p className={styles.note}>Thoughtfully built in Dar es Salaam.</p>
     </div>}
