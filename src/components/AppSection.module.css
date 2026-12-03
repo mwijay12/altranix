@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink-secondary, #4b5262);
 }
@@ -107,7 +107,7 @@
   padding: 0 14px;
   min-height: 44px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   color: var(--ink-primary, #0b0d12);
@@ -130,7 +130,7 @@
   padding: 0 18px;
   background: var(--ink-primary, #0b0d12);
   color: var(--bg-canvas, #f7f5f0);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -172,7 +172,7 @@
 
 .studioMeta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary, #4b5262);
@@ -227,7 +227,7 @@
 
 .featureIndex {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: #e84a27;
   margin-bottom: 8px;
@@ -241,7 +241,7 @@
 }
 
 .featureText {
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.45;
   letter-spacing: var(--tracking-body);
   margin: 0;
@@ -254,7 +254,7 @@
   min-height: 40px;
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
   color: #e84a27;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -293,7 +293,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-secondary, #4b5262);
 }
 
@@ -315,7 +315,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 13.5px;
+  font-size: 15px;
   color: #2563eb;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -340,7 +340,7 @@
 
 .quoteAuthor {
   margin-top: 14px;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0;
   color: var(--ink-secondary, #4b5262);
 }
@@ -368,7 +368,7 @@
 
 .metricLabel {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-secondary, #4b5262);
 }
 
@@ -388,7 +388,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -400,7 +400,7 @@
   padding: 0 20px;
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 @media (max-width: 1024px) {

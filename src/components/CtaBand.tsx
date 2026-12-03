@@ -17,14 +17,14 @@ export function CtaBand({
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="flex flex-col justify-between gap-10 border-t border-[var(--border-hairline)] pt-10 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs text-[var(--ink-secondary)]">{eyebrow}</p>
+            <p className="text-sm text-[var(--ink-secondary)]">{eyebrow}</p>
             <h2 className="font-serif-display mt-3 text-5xl tracking-[-0.04em] text-[var(--ink-primary)] sm:text-6xl">
               {title}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
               {subtitle}
             </p>
-            <p className="font-mono-tech mt-3 text-xs text-[var(--ink-secondary)]">
+            <p className="font-mono-tech mt-3 text-sm text-[var(--ink-secondary)]">
               Replies within one working day · {SITE_INFO.hours}
             </p>
           </div>
@@ -32,7 +32,7 @@ export function CtaBand({
           <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-6 py-3.5 text-sm text-[var(--bg-canvas)] transition hover:opacity-75"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-6 py-3.5 text-base text-[var(--bg-canvas)] transition hover:opacity-75"
             >
               <span>Start a project</span>
               <ArrowRight className="h-4 w-4" />
@@ -41,7 +41,7 @@ export function CtaBand({
               href={SITE_INFO.whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-6 py-3.5 text-sm text-[var(--ink-primary)] transition hover:opacity-70"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-6 py-3.5 text-base text-[var(--ink-primary)] transition hover:opacity-70"
             >
               <MessageCircle className="h-4 w-4" />
               <span>WhatsApp us</span>

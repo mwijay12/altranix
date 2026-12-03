@@ -3,8 +3,6 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
-import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
-import { ProcessStepDeck } from "@/components/ProcessStepDeck";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -35,10 +33,10 @@ export default function ProcessPage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <FilmGrain opacity={0.04} />
-        <BlueprintGrid />
+        
+        
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             How we work · Njia Yetu
           </p>
           <h1 className="font-serif-display mt-4 max-w-4xl text-5xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-6xl lg:text-7xl">
@@ -54,9 +52,6 @@ export default function ProcessPage() {
         </div>
       </section>
 
-      {/* Interactive 5-Phase Curling Card Deck */}
-      <ProcessStepDeck />
-
       {/* 5 Phases Timeline */}
       <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
@@ -70,7 +65,7 @@ export default function ProcessPage() {
                   <span className="font-serif-display tabular-nums text-5xl text-[var(--accent-terracotta)]">
                     {phase.number}
                   </span>
-                  <p className="font-mono-tech mt-2 text-xs uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                  <p className="font-mono-tech mt-2 text-sm uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                     {phase.week}
                   </p>
                 </div>
@@ -79,10 +74,10 @@ export default function ProcessPage() {
                   <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
                     {phase.title}
                   </h2>
-                  <p className="mt-2 text-sm font-medium text-[var(--ink-primary)]">
+                  <p className="mt-2 text-base font-medium text-[var(--ink-primary)]">
                     {phase.summary}
                   </p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {phase.detail}
                   </p>
                 </div>
@@ -91,7 +86,7 @@ export default function ProcessPage() {
                   {phase.deliverables.map((d) => (
                     <span
                       key={d}
-                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-xs text-[var(--ink-primary)]"
+                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-sm text-[var(--ink-primary)]"
                     >
                       {d}
                     </span>
@@ -106,7 +101,7 @@ export default function ProcessPage() {
       {/* Delivery, seen live */}
       <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/35">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Delivery, seen live
           </p>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -118,7 +113,7 @@ export default function ProcessPage() {
                   className="h-full w-full object-cover"
                 />
               </div>
-              <figcaption className="mt-3 text-sm text-[var(--ink-secondary)]">
+              <figcaption className="mt-3 text-base text-[var(--ink-secondary)]">
                 Analytics that owners read
               </figcaption>
             </figure>
@@ -130,7 +125,7 @@ export default function ProcessPage() {
                   className="h-full w-full object-cover"
                 />
               </div>
-              <figcaption className="mt-3 text-sm text-[var(--ink-secondary)]">
+              <figcaption className="mt-3 text-base text-[var(--ink-secondary)]">
                 Be the Website They Remember
               </figcaption>
             </figure>
@@ -142,13 +137,13 @@ export default function ProcessPage() {
                 key={g.title}
                 className="border-t border-[var(--border-hairline)] pt-5"
               >
-                <span className="font-mono-tech text-xs text-[var(--accent-terracotta)]">
+                <span className="font-mono-tech text-sm text-[var(--accent-terracotta)]">
                   {g.index}
                 </span>
                 <h3 className="mt-2 text-lg font-medium text-[var(--ink-primary)]">
                   {g.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-2 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {g.desc}
                 </p>
               </article>
@@ -170,7 +165,7 @@ export default function ProcessPage() {
           <div className="mt-8">
             <Link
               href="/contact"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-80 dark:bg-[#e84a27]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-base font-medium text-white transition hover:opacity-80 dark:bg-[#e84a27]"
             >
               <span>Begin phase 01 — Discovery</span>
               <ArrowRight className="h-4 w-4" />

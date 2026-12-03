@@ -15,7 +15,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
-import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 import { cn } from "@/lib/utils";
 
 const PROJECT_TYPES = [
@@ -97,19 +96,18 @@ function ContactBriefForm() {
           <CheckCircle2 className="h-7 w-7" />
         </div>
         <h2 className="font-serif-display mt-5 text-3xl text-[var(--ink-primary)]">
-          Asante, {name}! Brief received.
+          Your brief is ready, {name}.
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-          We reply within one business day — in Kiswahili or English. For
-          immediate discussion with David &amp; Clemence, open your pre-filled
-          brief directly in WhatsApp below.
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[var(--ink-secondary)]">
+          Your brief has not been sent yet. Open WhatsApp below and send the
+          prepared message to start the conversation.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a
             href={whatsappSummaryUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             <MessageCircle className="h-4 w-4" />
             <span>Send directly on WhatsApp</span>
@@ -120,7 +118,7 @@ function ContactBriefForm() {
               setSubmitted(false);
               setStep(1);
             }}
-            className="min-h-[44px] rounded-full border border-[var(--border-hairline)] px-5 py-3 text-xs font-semibold"
+            className="min-h-[44px] rounded-full border border-[var(--border-hairline)] px-5 py-3 text-sm font-semibold"
           >
             Edit brief
           </button>
@@ -156,7 +154,7 @@ function ContactBriefForm() {
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "font-mono-tech flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
+                    "font-mono-tech flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold",
                     active
                       ? "bg-[#e84a27] text-white"
                       : done
@@ -166,11 +164,11 @@ function ContactBriefForm() {
                 >
                   {item.n}
                 </span>
-                <span className="hidden text-xs font-semibold text-[var(--ink-primary)] sm:inline">
+                <span className="hidden text-sm font-semibold text-[var(--ink-primary)] sm:inline">
                   {item.title}
                 </span>
               </div>
-              <p className="mt-1 hidden text-[11px] text-[var(--ink-secondary)] sm:block">
+              <p className="mt-1 hidden text-[13px] text-[var(--ink-secondary)] sm:block">
                 {item.sub}
               </p>
             </button>
@@ -185,7 +183,7 @@ function ContactBriefForm() {
             <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
               About you
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1 text-base text-[var(--ink-secondary)]">
               Enter your contact information so we can get back to you.
             </p>
           </div>
@@ -193,7 +191,7 @@ function ContactBriefForm() {
           <div>
             <label
               htmlFor="contact-name"
-              className="mb-1.5 block text-xs font-semibold text-[var(--ink-primary)]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Your Name · Jina lako *
             </label>
@@ -212,7 +210,7 @@ function ContactBriefForm() {
             <div>
               <label
                 htmlFor="contact-phone"
-                className="mb-1.5 block text-xs font-semibold text-[var(--ink-primary)]"
+                className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
               >
                 Phone (WhatsApp) · Namba ya Simu *
               </label>
@@ -229,7 +227,7 @@ function ContactBriefForm() {
             <div>
               <label
                 htmlFor="contact-email"
-                className="mb-1.5 block text-xs font-semibold text-[var(--ink-primary)]"
+                className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
               >
                 Email · Barua pepe *
               </label>
@@ -248,7 +246,7 @@ function ContactBriefForm() {
           <div>
             <label
               htmlFor="contact-company"
-              className="mb-1.5 block text-xs font-semibold text-[var(--ink-primary)]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Company / Org · Kampuni au Taasisi
             </label>
@@ -271,7 +269,7 @@ function ContactBriefForm() {
             <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
               The project
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1 text-base text-[var(--ink-secondary)]">
               What are we building together?
             </p>
           </div>
@@ -283,7 +281,7 @@ function ContactBriefForm() {
                 type="button"
                 onClick={() => setProjectType(type)}
                 className={cn(
-                  "min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold transition",
+                  "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition",
                   projectType === type
                     ? "border-[#e84a27] bg-[#e84a27] text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
@@ -297,7 +295,7 @@ function ContactBriefForm() {
           <div>
             <label
               htmlFor="contact-notes"
-              className="mb-1.5 block text-xs font-semibold text-[var(--ink-primary)]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Project notes · Maelezo ya mradi
             </label>
@@ -320,13 +318,13 @@ function ContactBriefForm() {
             <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
               Budget &amp; time
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1 text-base text-[var(--ink-secondary)]">
               Pick the range and timeline closest to your plan.
             </p>
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[var(--ink-primary)]">
+            <p className="mb-2 text-sm font-semibold text-[var(--ink-primary)]">
               Investment range
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2">
@@ -336,7 +334,7 @@ function ContactBriefForm() {
                   type="button"
                   onClick={() => setBudget(b)}
                   className={cn(
-                    "min-h-[44px] rounded-xl border p-3.5 text-left text-xs font-semibold tabular-nums transition",
+                    "min-h-[44px] rounded-xl border p-3.5 text-left text-sm font-semibold tabular-nums transition",
                     budget === b
                       ? "border-[#e84a27] bg-[#e84a27]/10 text-[var(--ink-primary)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
@@ -349,7 +347,7 @@ function ContactBriefForm() {
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[var(--ink-primary)]">
+            <p className="mb-2 text-sm font-semibold text-[var(--ink-primary)]">
               Target timeline
             </p>
             <div className="flex flex-wrap gap-2">
@@ -359,7 +357,7 @@ function ContactBriefForm() {
                   type="button"
                   onClick={() => setTimeline(t)}
                   className={cn(
-                    "min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold transition",
+                    "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition",
                     timeline === t
                       ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
@@ -379,7 +377,7 @@ function ContactBriefForm() {
           <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
             Review &amp; send
           </h2>
-          <div className="space-y-2 border-y border-[var(--border-hairline)] py-5 text-sm">
+          <div className="space-y-2 border-y border-[var(--border-hairline)] py-5 text-base">
             <p>
               <span className="text-[var(--ink-secondary)]">Name:</span>{" "}
               <strong>{name}</strong>
@@ -411,7 +409,7 @@ function ContactBriefForm() {
               <strong>{timeline}</strong>
             </p>
             {notes && (
-              <p className="pt-2 text-xs text-[var(--ink-secondary)]">
+              <p className="pt-2 text-sm text-[var(--ink-secondary)]">
                 Notes: {notes}
               </p>
             )}
@@ -425,7 +423,7 @@ function ContactBriefForm() {
           type="button"
           onClick={() => setStep((s) => Math.max(1, s - 1))}
           disabled={step === 1}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-5 py-2 text-xs font-semibold disabled:opacity-40"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-5 py-2 text-sm font-semibold disabled:opacity-40"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
@@ -435,14 +433,14 @@ function ContactBriefForm() {
             type="button"
             disabled={step === 1 && !canStep1}
             onClick={() => setStep((s) => Math.min(4, s + 1))}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[#e84a27]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[#e84a27]"
           >
             Continue <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
           <button
             type="submit"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#c93b1c]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#c93b1c]"
           >
             Confirm &amp; submit brief <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -456,10 +454,10 @@ export default function ContactPage() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <FilmGrain opacity={0.04} />
-        <BlueprintGrid />
+        
+        
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Start a project
           </p>
           <h1 className="font-serif-display mt-4 max-w-4xl text-5xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-6xl lg:text-7xl">
@@ -481,7 +479,7 @@ export default function ContactPage() {
             {/* Left Direct Contact Info */}
             <div className="space-y-8 lg:col-span-5">
               <div className="border-t border-[var(--border-hairline)] pt-6">
-                <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+                <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                   Get in touch
                 </p>
 
@@ -489,10 +487,10 @@ export default function ContactPage() {
                   <div className="flex items-start gap-3.5">
                     <MapPin className="mt-0.5 h-5 w-5 text-[var(--accent-terracotta)]" />
                     <div>
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">
+                      <p className="font-mono-tech text-[13px] uppercase tracking-wider text-[var(--ink-secondary)]">
                         ADDRESS
                       </p>
-                      <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      <p className="text-base font-semibold text-[var(--ink-primary)]">
                         {SITE_INFO.location}
                       </p>
                     </div>
@@ -501,12 +499,12 @@ export default function ContactPage() {
                   <div className="flex items-start gap-3.5">
                     <Phone className="mt-0.5 h-5 w-5 text-[var(--accent-terracotta)]" />
                     <div>
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">
+                      <p className="font-mono-tech text-[13px] uppercase tracking-wider text-[var(--ink-secondary)]">
                         PHONE
                       </p>
                       <a
                         href="tel:+255792867427"
-                        className="tabular-nums text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-terracotta)]"
+                        className="tabular-nums text-base font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-terracotta)]"
                       >
                         {SITE_INFO.phone}
                       </a>
@@ -516,12 +514,12 @@ export default function ContactPage() {
                   <div className="flex items-start gap-3.5">
                     <Mail className="mt-0.5 h-5 w-5 text-[var(--accent-terracotta)]" />
                     <div>
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">
+                      <p className="font-mono-tech text-[13px] uppercase tracking-wider text-[var(--ink-secondary)]">
                         EMAIL
                       </p>
                       <a
                         href={`mailto:${SITE_INFO.email}`}
-                        className="break-all text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-terracotta)]"
+                        className="break-all text-base font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-terracotta)]"
                       >
                         {SITE_INFO.email}
                       </a>
@@ -531,10 +529,10 @@ export default function ContactPage() {
                   <div className="flex items-start gap-3.5">
                     <Clock className="mt-0.5 h-5 w-5 text-[var(--accent-terracotta)]" />
                     <div>
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">
+                      <p className="font-mono-tech text-[13px] uppercase tracking-wider text-[var(--ink-secondary)]">
                         WORKING HOURS
                       </p>
-                      <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      <p className="text-base font-semibold text-[var(--ink-primary)]">
                         {SITE_INFO.hours}
                       </p>
                     </div>
@@ -546,7 +544,7 @@ export default function ContactPage() {
                     href={SITE_INFO.whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Chat on WhatsApp now</span>
@@ -555,7 +553,7 @@ export default function ContactPage() {
                     href={SITE_INFO.mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     <span>Open in Google Maps</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -564,11 +562,11 @@ export default function ContactPage() {
               </div>
 
               <div className="border-t border-[var(--border-hairline)] pt-6">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
+                <div className="flex items-center gap-2 text-base font-semibold text-[var(--ink-primary)]">
                   <ShieldCheck className="h-5 w-5 text-emerald-600" />
                   <span>Privacy &amp; Data Promise</span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   Your data is 100% yours. Encrypted storage, role-based access,
                   written data agreements (PDPA 2022 compliant). We never share
                   client data —{" "}
@@ -581,7 +579,7 @@ export default function ContactPage() {
             <div className="lg:col-span-7">
               <Suspense
                 fallback={
-                  <div className="rounded-3xl bg-[var(--bg-surface)] p-8 text-sm">
+                  <div className="rounded-3xl bg-[var(--bg-surface)] p-8 text-base">
                     Loading brief form…
                   </div>
                 }

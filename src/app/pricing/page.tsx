@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Clock,
 } from "lucide-react";
-import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 import {
   PACKAGES,
   ESTIMATOR_BASES,
@@ -81,10 +80,10 @@ export default function PricingPage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <FilmGrain opacity={0.04} />
-        <BlueprintGrid />
+        
+        
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Transparent Pricing
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
@@ -106,13 +105,13 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+              <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                 FIXED PACKAGES · CLEAR ROADMAPS
               </p>
               <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
                 Transparent software pricing, without excuses.
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[var(--ink-secondary)]">
+              <p className="mt-2 max-w-2xl text-base text-[var(--ink-secondary)]">
                 Choose the package suited for your stage of growth. Every
                 engagement includes a written agreement, concrete delivery
                 milestones, and complete source code handover from Dar es
@@ -127,7 +126,7 @@ export default function PricingPage() {
                   type="button"
                   onClick={() => setCurrency("TZS")}
                   className={cn(
-                    "font-mono-tech rounded-full px-3.5 py-1.5 text-xs font-semibold",
+                    "font-mono-tech rounded-full px-3.5 py-1.5 text-sm font-semibold",
                     currency === "TZS"
                       ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
@@ -139,7 +138,7 @@ export default function PricingPage() {
                   type="button"
                   onClick={() => setCurrency("USD")}
                   className={cn(
-                    "font-mono-tech rounded-full px-3.5 py-1.5 text-xs font-semibold",
+                    "font-mono-tech rounded-full px-3.5 py-1.5 text-sm font-semibold",
                     currency === "USD"
                       ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
@@ -156,7 +155,7 @@ export default function PricingPage() {
               type="button"
               onClick={() => setPkgTab("websites")}
               className={cn(
-                "rounded-full px-5 py-2 text-xs font-semibold sm:text-sm",
+                "rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
                 pkgTab === "websites"
                   ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
@@ -168,7 +167,7 @@ export default function PricingPage() {
               type="button"
               onClick={() => setPkgTab("systems")}
               className={cn(
-                "rounded-full px-5 py-2 text-xs font-semibold sm:text-sm",
+                "rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
                 pkgTab === "systems"
                   ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
@@ -193,7 +192,7 @@ export default function PricingPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        "text-xs font-semibold",
+                        "text-sm font-semibold",
                         pkg.popular
                           ? "text-[#f59e0b]"
                           : "text-[var(--accent-terracotta)]"
@@ -202,7 +201,7 @@ export default function PricingPage() {
                       {pkg.audience}
                     </span>
                     {pkg.popular && (
-                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-0.5 text-[12px] font-semibold uppercase text-white">
                         Most Popular
                       </span>
                     )}
@@ -213,7 +212,7 @@ export default function PricingPage() {
                   </h3>
                   <p
                     className={cn(
-                      "mt-2 text-sm leading-relaxed",
+                      "mt-2 text-base leading-relaxed",
                       pkg.popular
                         ? "text-white/75"
                         : "text-[var(--ink-secondary)]"
@@ -226,12 +225,12 @@ export default function PricingPage() {
                     <span className="font-mono-tech text-3xl font-bold">
                       {formatPrice(pkg.priceTzs)}
                     </span>
-                    <span className="ml-2 text-xs opacity-65">
+                    <span className="ml-2 text-sm opacity-65">
                       / fixed quote
                     </span>
                   </div>
 
-                  <ul className="mt-6 space-y-2.5 text-sm">
+                  <ul className="mt-6 space-y-2.5 text-base">
                     {pkg.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
@@ -240,10 +239,10 @@ export default function PricingPage() {
                     ))}
                   </ul>
 
-                  <p className="font-mono-tech mt-6 text-[11px] uppercase tracking-wider opacity-60">
+                  <p className="font-mono-tech mt-6 text-[13px] uppercase tracking-wider opacity-60">
                     Includes Complimentary:
                   </p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs opacity-80">
+                  <ul className="mt-2.5 space-y-1.5 text-sm opacity-80">
                     {pkg.complimentary.map((c) => (
                       <li key={c}>+ {c}</li>
                     ))}
@@ -253,7 +252,7 @@ export default function PricingPage() {
                 <Link
                   href={`/contact?package=${pkg.id}`}
                   className={cn(
-                    "mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-xs font-semibold transition",
+                    "mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition",
                     pkg.popular
                       ? "bg-[#e84a27] text-white hover:bg-[#c93b1c]"
                       : "bg-[#000000] text-white hover:bg-[#222222] dark:bg-[var(--bg-muted)] dark:text-white"
@@ -271,7 +270,7 @@ export default function PricingPage() {
               <p className="text-base font-semibold text-[var(--ink-primary)]">
                 Je, unahitaji mfumo maalum au msaada wa kuchagua?
               </p>
-              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              <p className="mt-1 text-base text-[var(--ink-secondary)]">
                 Wasiliana na wahandisi wetu Clemence &amp; David kwa ushauri wa
                 bure wa kiufundi.
               </p>
@@ -280,7 +279,7 @@ export default function PricingPage() {
               href={SITE_INFO.advisoryWhatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Ongea Nasi WhatsApp</span>
@@ -294,7 +293,7 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+              <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                 Instant Estimator · LIVE · {currency}
               </p>
               <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
@@ -308,7 +307,7 @@ export default function PricingPage() {
             <div className="space-y-8 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7">
               {/* Step 1 */}
               <div>
-                <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                <p className="font-mono-tech text-sm font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                   1 · WHAT DO YOU NEED?
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -326,10 +325,10 @@ export default function PricingPage() {
                             : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
                         )}
                       >
-                        <p className="text-sm font-semibold">{base.label}</p>
+                        <p className="text-base font-semibold">{base.label}</p>
                         <p
                           className={cn(
-                            "font-mono-tech mt-1 text-xs",
+                            "font-mono-tech mt-1 text-sm",
                             active
                               ? "text-[#f59e0b]"
                               : "text-[var(--ink-secondary)]"
@@ -345,7 +344,7 @@ export default function PricingPage() {
 
               {/* Step 2 */}
               <div>
-                <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                <p className="font-mono-tech text-sm font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                   2 · SELECT FEATURES
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -363,10 +362,10 @@ export default function PricingPage() {
                             : "border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
                         )}
                       >
-                        <span className="text-sm font-medium text-[var(--ink-primary)]">
+                        <span className="text-base font-medium text-[var(--ink-primary)]">
                           {feat.label}
                         </span>
-                        <span className="font-mono-tech text-xs font-semibold text-[var(--accent-terracotta)]">
+                        <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
                           + {formatPrice(feat.addTzs, true)}
                         </span>
                       </button>
@@ -377,11 +376,11 @@ export default function PricingPage() {
 
               {/* Step 3 */}
               <div>
-                <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                <p className="font-mono-tech text-sm font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                   3 · PROJECT OPTIONS
                 </p>
                 <div className="mt-3 flex flex-wrap gap-4">
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-base">
                     <input
                       type="checkbox"
                       checked={includeVat}
@@ -390,7 +389,7 @@ export default function PricingPage() {
                     />
                     <span>Include VAT (18%) added on top</span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-base">
                     <input
                       type="checkbox"
                       checked={includeSupport}
@@ -406,19 +405,19 @@ export default function PricingPage() {
             {/* Live Summary */}
             <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5">
               <div>
-                <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#f59e0b]">
+                <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
                 </p>
                 <p className="font-serif-display mt-3 text-4xl sm:text-5xl">
                   {formatPrice(subtotal, true)} –{" "}
                   {formatPrice(maxEstimate, true)}
                 </p>
-                <p className="font-mono-tech mt-2 flex items-center gap-1.5 text-xs text-white/75">
+                <p className="font-mono-tech mt-2 flex items-center gap-1.5 text-sm text-white/75">
                   <Clock className="h-3.5 w-3.5 text-[#f59e0b]" />
                   <span>~{activeBase.weeks} · includes design + training</span>
                 </p>
 
-                <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-sm">
+                <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-base">
                   <div className="flex justify-between text-white/80">
                     <span>Base ({activeBase.label})</span>
                     <span className="font-mono-tech">
@@ -463,7 +462,7 @@ export default function PricingPage() {
 
                 {/* Complexity Meter */}
                 <div className="mt-5">
-                  <div className="flex justify-between font-mono-tech text-xs">
+                  <div className="flex justify-between font-mono-tech text-sm">
                     <span className="text-white/60">PROJECT COMPLEXITY</span>
                     <span>{complexity}/10</span>
                   </div>
@@ -479,12 +478,12 @@ export default function PricingPage() {
               <div className="mt-8">
                 <Link
                   href={`/contact?estimate=${estimateQuery}`}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
                 >
                   <span>Use this estimate in your brief</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <p className="mt-3 text-center text-[11px] text-white/60">
+                <p className="mt-3 text-center text-[13px] text-white/60">
                   Estimates are indicative — every real quote is fixed &amp;
                   written.
                 </p>
@@ -497,7 +496,7 @@ export default function PricingPage() {
       {/* Maintenance Plans */}
       <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             MAINTENANCE &amp; SUPPORT PLANS — AFTER LAUNCH
           </p>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -512,11 +511,11 @@ export default function PricingPage() {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-mono-tech text-xs uppercase tracking-wider text-[#f59e0b]">
+                  <p className="font-mono-tech text-sm uppercase tracking-wider text-[#f59e0b]">
                     {plan.name}
                   </p>
                   {plan.popular && (
-                    <span className="font-mono-tech rounded-full bg-[#e84a27] px-2 py-0.5 text-[10px] font-semibold">
+                    <span className="font-mono-tech rounded-full bg-[#e84a27] px-2 py-0.5 text-[12px] font-semibold">
                       POPULAR
                     </span>
                   )}
@@ -524,7 +523,7 @@ export default function PricingPage() {
                 <p className="font-serif-display mt-3 text-3xl">
                   {plan.priceTzs ? formatPrice(plan.priceTzs, true) + "/mo" : plan.priceLabel}
                 </p>
-                <ul className="mt-5 space-y-2 text-sm opacity-85">
+                <ul className="mt-5 space-y-2 text-base opacity-85">
                   {plan.features.map((f) => (
                     <li key={f}>• {f}</li>
                   ))}
@@ -538,14 +537,14 @@ export default function PricingPage() {
       {/* FAQ */}
       <section>
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             FAQ
           </p>
           <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
             Honest answers, <span className="italic">no jargon.</span>
           </h2>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs text-[var(--ink-secondary)]">
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-sm text-[var(--ink-secondary)]">
             <ShieldCheck className="h-4 w-4 text-[var(--accent-emerald)]" />
             <span>
               Privacy promise: Your data is yours. Encrypted storage, role-based
@@ -566,7 +565,7 @@ export default function PricingPage() {
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 p-5 text-left"
                   >
-                    <span className="text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
+                    <span className="text-base font-semibold text-[var(--ink-primary)] sm:text-base">
                       {item.q}
                     </span>
                     <ChevronDown
@@ -577,7 +576,7 @@ export default function PricingPage() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    <div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                       {item.a}
                     </div>
                   )}
