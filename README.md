@@ -115,3 +115,8 @@ Keep SMTP credentials and a verified sender on the server, add rate limiting,
 anti-spam and idempotency to prevent abuse/duplicate messages, handle delivery
 failures separately from persistence, and test actual rendering/deliverability
 with the chosen provider. Do not claim receipt or success before confirmation.
+
+The Process roadmap uses an AI-generated abstract route artwork as a decorative
+background; it does not depict a client project. The contact page's next-steps
+story reflects the current WhatsApp-only brief flow. Scroll-timeline effects are
+progressive enhancements with static, readable fallbacks.

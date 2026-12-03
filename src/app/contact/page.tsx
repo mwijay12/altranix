@@ -593,6 +593,11 @@ export default function ContactPage() {
                 </div>
               </div>
 
+              <div className={styles.nextSteps}>
+                <div className={styles.nextHead}><div><p>FROM BRIEF TO CONVERSATION</p><h2>What happens next?</h2></div><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="18" y="25" width="64" height="50" rx="9"/><path d="m20 32 30 24 30-24M34 69h32"/><circle cx="78" cy="24" r="9" fill="currentColor"/></svg></div>
+                <ol><li><span>01</span><div><strong>Prepare your brief</strong><p>Tell us what you need, your budget and your preferred timeline.</p></div></li><li><span>02</span><div><strong>Send it on WhatsApp</strong><p>Review the prepared message and tap send in WhatsApp.</p></div></li><li><span>03</span><div><strong>Let’s talk it through</strong><p>Our team will discuss your idea and the right next step with you.</p></div></li></ol>
+              </div>
+
               <div className="border-t border-[var(--border-hairline)] pt-6">
                 <div className="flex items-center gap-2 text-base font-semibold text-[var(--ink-primary)]">
                   <ShieldCheck className="h-5 w-5 text-emerald-600" />
