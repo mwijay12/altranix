@@ -53,3 +53,13 @@ placeholder testimonials, social links and availability claims. The canvas pause
 when offscreen or hidden, honours reduced motion, and has play/pause and intensity
 controls. With JavaScript disabled, the content and links remain available over a
 static background. No images or externally loaded fonts are required.
+
+## Text scroll reveal
+
+`src/components/ui/text-scroll-reveal.tsx` contains the reusable word-by-word
+scroll effects; `text-scroll-reveal-demo.tsx` demonstrates the available presets.
+The About and Process pages use the component without replacing the Home story.
+It uses `framer-motion`; TypeScript, Tailwind and the project's `@/components/ui`
+alias are already set up. Static text is rendered for reduced-motion users and
+without JavaScript. The scrollbar uses browser-native scrolling and will respect
+forced-colors mode. No images, additional providers, or icon assets are needed.

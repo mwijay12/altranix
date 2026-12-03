@@ -110,3 +110,15 @@ select:focus-visible {
     transition: none;
   }
 }
+
+/* Native scrolling remains untouched; only its visible track is styled. */
+html { scrollbar-width: thin; scrollbar-color: #c54a27 #eee9e0; }
+html.dark { scrollbar-color: #e46b42 #18191c; }
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar { width: 11px; }
+  html::-webkit-scrollbar-track { background: #eee9e0; }
+  html::-webkit-scrollbar-thumb { background: #c54a27; border: 3px solid #eee9e0; border-radius: 999px; }
+  html.dark::-webkit-scrollbar-track { background: #18191c; }
+  html.dark::-webkit-scrollbar-thumb { background: #e46b42; border-color: #18191c; }
+}
+@media (forced-colors: active) { html, html.dark { scrollbar-color: auto; } }
