@@ -8,6 +8,7 @@ import { FilmGrain, BlueprintGrid } from "./TechTextures";
 import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { AnimatedMetric } from "./AnimatedMetric";
+import { TechStickers } from "./TechStickers";
 import { useApp } from "./Providers";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
 import styles from "./AppSection.module.css";
@@ -234,6 +235,8 @@ export function AppSection() {
               <div><span>03</span><h3>Build for use.</h3><p>We develop, test and hand over a product ready for its next chapter.</p></div>
             </div>
           </section>
+
+          <TechStickers />
 
           {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
           <section className={styles.drumSection}>
