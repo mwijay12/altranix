@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
 import { FilmGrain } from "./TechTextures";
 import styles from "./RevealFooter.module.css";
@@ -9,56 +8,29 @@ export function RevealFooter() {
   return (
     <>
       <footer className={styles.footer}>
-        <FilmGrain opacity={0.055} />
+        <FilmGrain opacity={0.05} />
 
         <div className={styles.inner}>
-          {/* Top Brand & Coordinates Bar */}
-          <div className={styles.topBar}>
-            <Link href="#top" className={styles.brandLockup}>
-              <span className={styles.logoPlate}>
-                <img
-                  src="/altraware-logo.png"
-                  alt="Altraware Technology"
-                  width="34"
-                  height="24"
-                />
-              </span>
-              <span className={styles.brandName}>altraware</span>
-            </Link>
-
-            <span className={styles.statusLine}>
-              <span className={styles.liveDot} aria-hidden="true" />
-              <span>Dar es Salaam, Tanzania · 6.7924° S · 39.2083° E</span>
-            </span>
-          </div>
-
-          {/* Structured Editorial Grid */}
           <div className={styles.columns}>
             <div>
+              <Link href="/" className={styles.brandLockup}>
+                <span className={styles.logoPlate}>
+                  <img
+                    src="/altraware-logo.png"
+                    alt="Altraware Technology"
+                    width="28"
+                    height="20"
+                  />
+                </span>
+                <span className={styles.brandName}>altraware</span>
+              </Link>
               <p className={styles.leadHeading}>
-                Mizizi ya nyumbani.
-                <br />
-                Ufundi wa dunia.
+                Mizizi ya nyumbani. Ufundi wa dunia.
               </p>
-              <p className={styles.leadBody}>
-                Custom websites, offline-first Flutter &amp; web apps, and
-                purpose-built platforms engineered for Tanzanian businesses,
-                schools, and care centres.
-              </p>
-              <div className={styles.ctaGroup}>
-                <Link href="/contact" className={styles.primaryCta}>
-                  <span>Start a project</span>
-                  <ArrowUpRight size={14} />
-                </Link>
-                <a
-                  href={SITE_INFO.whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.ghostCta}
-                >
-                  WhatsApp {SITE_INFO.phone}
-                </a>
-              </div>
+              <span className={styles.statusLine}>
+                <span className={styles.liveDot} aria-hidden="true" />
+                <span>Dar es Salaam · 6.7924° S · 39.2083° E</span>
+              </span>
             </div>
 
             <nav aria-label="Footer explore">
@@ -74,7 +46,7 @@ export function RevealFooter() {
                   <Link href="/platforms">Faida POS &amp; CareTrack</Link>
                 </li>
                 <li>
-                  <Link href="/impact">Impact (11 live platforms)</Link>
+                  <Link href="/impact">Impact (11 live)</Link>
                 </li>
               </ul>
             </nav>
@@ -97,7 +69,7 @@ export function RevealFooter() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Faida POS Android APK ↗
+                    Faida POS APK ↗
                   </a>
                 </li>
               </ul>
@@ -130,7 +102,7 @@ export function RevealFooter() {
             src="/altraware-wordmark.svg"
             alt="altraware"
             width="1480"
-            height="250"
+            height="155"
           />
         </div>
       </footer>
