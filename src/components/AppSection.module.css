@@ -478,3 +478,24 @@
    reduced-motion users retain their accessible, static studio bar. */
 .desktopTools{display:none;align-items:center;gap:8px}.studioTools{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.desktopTools button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border-hairline);border-radius:99px;background:var(--bg-surface);color:var(--ink-primary);font:600 12px var(--font-mono)}.desktopTools button:focus-visible{outline:2px solid #e84a27;outline-offset:3px}
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){.stickyBar{display:none}.desktopTools{display:flex}.main{scroll-margin-top:90px}}
+/* Four projects follow native scroll on desktop; phones and reduced-motion stay unpinned. */
+@media (min-width:768px) and (prefers-reduced-motion:no-preference) {
+  .drumRunway[data-scroll-ready="true"]{height:340svh}
+  .drumRunway[data-scroll-ready="true"] .drumSticky{position:sticky;top:0;height:100svh}
+}
+.metricGrid{view-timeline-name:--metric-entrance;view-timeline-axis:block}
+.metricProgress{grid-column:1/-1;display:block;width:100%;height:12px;overflow:visible;color:#e84a27;fill:currentColor}
+.metricTrack,.metricStroke{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.metricTrack{stroke:var(--border-hairline)}.metricStroke{stroke:#e84a27;stroke-dasharray:100;stroke-dashoffset:0}
+@supports (animation-timeline:view()) {
+ @media (prefers-reduced-motion:no-preference) {
+  .metricStroke{animation:metricDraw linear both;animation-timeline:--metric-entrance;animation-range:entry 0% entry 85%}
+ }
+}
+@keyframes metricDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+
+.metricMark{width:44px;height:44px;display:block;margin-bottom:10px;overflow:visible}
+.metricMark circle{fill:none;stroke-width:1.5}.metricRingBase{stroke:var(--border-hairline)}.metricRing{stroke:#e84a27;stroke-dasharray:100;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:center}.metricMark text{fill:var(--ink-primary);font:600 9px var(--font-mono)}
+@supports (animation-timeline:view()) { @media (prefers-reduced-motion:no-preference) {
+ .metricRing{animation:metricDraw linear both;animation-timeline:--metric-entrance;animation-range:entry 0% entry 100%}
+}}

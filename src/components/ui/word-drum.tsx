@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { projectIndexAtScroll } from "./drum-scroll";
 
 export type DrumItem = {
   src: string;
@@ -17,6 +18,8 @@ type Props = {
   className?: string;
   /** Release page wheel scrolling when spinning past the first/last title. */
   releaseAtEdges?: boolean;
+  /** Optional native-scroll runway for the desktop showcase. */
+  scrollTrackRef?: RefObject<HTMLDivElement | null>;
 };
 
 const clamp = (v: number, lo: number, hi: number) =>
@@ -35,6 +38,7 @@ export function WordDrum({
   spacing = 20,
   className = "",
   releaseAtEdges = false,
+  scrollTrackRef,
 }: Props) {
   const host = useRef<HTMLElement>(null);
   const drum = useRef<HTMLDivElement>(null);
@@ -100,8 +104,30 @@ export function WordDrum({
       }
       wake();
     };
+    const pinnedTrack = () => {
+      const track = scrollTrackRef?.current;
+      if (!track || reduced || !matchMedia("(min-width: 768px)").matches) return null;
+      const rect = track.getBoundingClientRect();
+      return rect.top <= 1 && rect.bottom >= window.innerHeight - 1 ? track : null;
+    };
+    const scrollToItem = (index: number) => {
+      const track = pinnedTrack();
+      if (!track || n < 2) return false;
+      const start = window.scrollY + track.getBoundingClientRect().top;
+      const travel = Math.max(0, track.offsetHeight - el.offsetHeight);
+      window.scrollTo({ top: start + travel * clamp(index, 0, n - 1) / (n - 1), behavior: "smooth" });
+      return true;
+    };
+    const onScroll = () => {
+      const track = pinnedTrack();
+      if (!track || held || n < 2) return;
+      const travel = Math.max(1, track.offsetHeight - el.offsetHeight);
+      const next = projectIndexAtScroll(-track.getBoundingClientRect().top, travel, n);
+      if (target !== next) { moving = Math.sign(next - target); target = next; wake(); }
+    };
     nav.current = {
       step: (d) => {
+        if (scrollToItem(Math.round(target) + d)) return;
         moving = d;
         target = Math.round(target) + d;
         if (settings.current.releaseAtEdges && n > 0) {
@@ -111,6 +137,7 @@ export function WordDrum({
       },
       // The short way round to an item.
       to: (i) => {
+        if (scrollToItem(i)) return;
         if (settings.current.releaseAtEdges) {
           const cur = Math.round(target);
           moving = Math.sign(i - cur);
@@ -428,6 +455,7 @@ export function WordDrum({
         target = clamp(target, 0, n - 1);
       }
       settle();
+      scrollToItem(Math.round(target));
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -451,6 +479,9 @@ export function WordDrum({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
@@ -462,6 +493,8 @@ export function WordDrum({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
@@ -469,7 +502,7 @@ export function WordDrum({
 
       el.removeEventListener("keydown", onKey);
     };
-  }, [n]);
+  }, [n, scrollTrackRef]);
 
   const item = items[active];
   return (
@@ -533,7 +566,7 @@ export function WordDrum({
 
       {/* How to move, top right. */}
       <p className="pointer-events-none absolute top-[max(4vh,1.25rem)] right-[5vw] z-[103] text-[13px] font-medium opacity-75">
-        <span className="[@media(pointer:coarse)]:hidden">Drag or use the arrows</span>
+        <span className="[@media(pointer:coarse)]:hidden">Scroll to explore · drag or use arrows</span>
         <span className="hidden [@media(pointer:coarse)]:inline">Swipe sideways · scroll down</span>
       </p>
 
