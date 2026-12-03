@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import React from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, Globe2, Smartphone, Layers3 } from "lucide-react";
+import styles from "./about.module.css";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
 import motionStyles from "@/components/PageMotion.module.css";
@@ -52,6 +55,8 @@ const THREE_AREAS = [
   },
 ];
 
+const AREA_ICONS = [Globe2, Smartphone, Layers3];
+
 export default function AboutPage() {
   return (
     <div className={motionStyles.page}>
@@ -76,8 +81,12 @@ export default function AboutPage() {
             clear phases with written agreements, and stay with our clients
             after launch through maintenance and support plans.
           </p>
+          <a className={styles.heroLink} href="#our-approach">Discover our approach <ArrowDown size={16}/></a>
+          <svg className={styles.heroArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="93"/><ellipse cx="120" cy="120" rx="40" ry="93"/><path d="M27 120h186M42 73h156M42 167h156M120 27v186"/><circle cx="120" cy="120" r="7"/></svg>
         </div>
       </section>
+
+      <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><h2>Good technology begins with <span>listening.</span></h2><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
 
       {/* Three Areas */}
       <section className="border-b border-[var(--border-hairline)]">
@@ -90,11 +99,13 @@ export default function AboutPage() {
           </h2>
 
           <div className="mt-12 grid gap-10 md:grid-cols-3">
-            {THREE_AREAS.map((area) => (
-              <article
+            {THREE_AREAS.map((area, index) => {
+              const Icon = AREA_ICONS[index];
+              return <article
                 key={area.num}
-                className="border-t border-[var(--border-hairline)] pt-6"
+                className={`${styles.area} border-t border-[var(--border-hairline)] pt-6`}
               >
+                <Icon size={23} strokeWidth={1.5} className={styles.areaIcon} aria-hidden="true"/>
                 <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
                   {area.num}
                 </span>
@@ -104,9 +115,10 @@ export default function AboutPage() {
                 <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {area.desc}
                 </p>
-              </article>
-            ))}
+              </article>;
+            })}
           </div>
+          <Link href="/services" className={styles.textLink}>Explore our services <ArrowRight size={16}/></Link>
         </div>
       </section>
 
@@ -123,11 +135,11 @@ export default function AboutPage() {
           <div className="mt-12 grid gap-12 md:grid-cols-2">
             {FOUNDERS.map((founder) => (
               <article key={founder.name}>
-                <div className="aspect-[16/11] overflow-hidden rounded-2xl bg-[var(--bg-muted)] shadow-[0_16px_40px_-20px_rgba(11,13,18,0.2)]">
+                <div className={styles.portrait}>
                   <img
                     src={founder.image}
-                    alt={founder.name}
-                    className="h-full w-full object-cover object-top"
+                    alt={`Portrait of ${founder.name}`} loading="lazy" decoding="async"
+                    className={styles.portraitImage}
                   />
                 </div>
                 <div className="mt-6">
@@ -176,14 +188,7 @@ export default function AboutPage() {
                 NGOs and contractors in Tanzania — with growing work for clients
                 elsewhere in East Africa and internationally.
               </p>
-              <div className="mt-8 border-t border-[var(--border-hairline)] pt-6">
-                <p className="font-serif-display tabular-nums text-5xl text-[var(--ink-primary)]">
-                  15+
-                </p>
-                <p className="mt-1 text-base text-[var(--ink-secondary)]">
-                  projects delivered across TZ &amp; beyond
-                </p>
-              </div>
+              <Link href="/impact" className={styles.textLink}>See selected work <ArrowRight size={16}/></Link>
             </div>
 
             <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
@@ -231,8 +236,8 @@ export default function AboutPage() {
                   <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-muted)]">
                     <img
                       src={photo.src}
-                      alt={photo.label}
-                      className="h-full w-full object-cover"
+                      alt={photo.label} loading="lazy" decoding="async"
+                      className={styles.galleryImage}
                     />
                   </div>
                   <figcaption className="mt-2.5 text-sm text-[var(--ink-secondary)]">

@@ -168,12 +168,15 @@ export function WordDrum({
     let seq = 0;
     let crossed = 0;
     if (layers[0]) Object.assign(layers[0], { role: "base", item: 0, t: 0 });
-    // Every photo fetched and decoded up front, so a layer can switch to any of them without a stall.
-    list.current.forEach((it) => {
-      const im = new Image();
-      im.src = it.src;
-      im.decode().catch(() => {});
-    });
+    // Images load as slides are selected rather than fetching the whole gallery
+    // on page load. The active and next slide are prefetched when visible.
+    let warmed = -1;
+    const warmNeighbours = (index: number) => {
+      if (index === warmed || !onScreen || !n) return;
+      warmed = index;
+      const next = list.current[mod(index + 1, n)];
+      if (next) { const im = new Image(); im.src = next.src; im.decode().catch(() => {}); }
+    };
     const release = (L: Layer) => {
       L.anim?.cancel();
       L.anim = null;
@@ -353,6 +356,7 @@ export function WordDrum({
       if (now !== shown) {
         setDir(mod(now - shown, n) <= n / 2 ? 1 : -1);
         shown = now;
+        warmNeighbours(now);
         setActive(now);
       }
     };
@@ -477,6 +481,7 @@ export function WordDrum({
 
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
+      if (onScreen) warmNeighbours(shown);
       wake();
     });
     io.observe(el);

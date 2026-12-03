@@ -8,7 +8,7 @@ import { FilmGrain, BlueprintGrid } from "./TechTextures";
 import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { useApp } from "./Providers";
-import { PROJECTS, TESTIMONIALS, SITE_INFO } from "@/data/altraware";
+import { PROJECTS, SITE_INFO } from "@/data/altraware";
 import styles from "./AppSection.module.css";
 
 const CORE_PILLARS = [
@@ -29,7 +29,7 @@ const CORE_PILLARS = [
   {
     index: "03",
     title: "Faida POS & CareTrack",
-    body: "0.8s retail checkout, M-Pesa reconciliation, attendance SMS & school matrices.",
+    body: "Retail and care tools for everyday operations and the people behind them.",
     href: "/platforms",
     cta: "Explore the platforms →",
   },
@@ -45,7 +45,7 @@ const CORE_PILLARS = [
 const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
   "faida-pos": {
     title: "Faida POS",
-    caption: "Business System · 0.8s offline retail checkout",
+    caption: "Business system · Retail sales and stock",
   },
   "uaut-connect": {
     title: "UAUT Connect",
@@ -88,7 +88,6 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 export function AppSection() {
   const { currency, toggleCurrency, theme, toggleTheme, formatPrice } =
     useApp();
-  const leadQuote = TESTIMONIALS[0];
   const drumItems: DrumItem[] = PROJECTS.filter((p) => DRUM_TITLES[p.id]).map(
     (p) => ({
       src: p.image,
@@ -202,14 +201,14 @@ export function AppSection() {
             <div className={styles.drumHeader}>
               <div>
                 <p className={styles.eyebrow}>• Kazi zetu · Live demo sites</p>
-                <h2 className={styles.bandTitle}>everything here is live.</h2>
+                <h2 className={styles.bandTitle}>Work made for real life.</h2>
               </div>
               <div className={styles.quickLinksRow}>
                 <Link href="/platforms" className={styles.inlineLink}>
-                  Try Faida POS &amp; CareTrack demos →
+                  Explore Faida POS &amp; CareTrack →
                 </Link>
                 <Link href="/impact" className={styles.inlineLink}>
-                  All 11 platforms →
+                  See all our work →
                 </Link>
               </div>
             </div>
@@ -227,24 +226,20 @@ export function AppSection() {
           {/* 3. Concise Closing Proof & Pricing Gateway */}
           <section className={styles.closingBand}>
             <div>
-              <p className={styles.eyebrow}>• Athari · Client voice</p>
-              <blockquote className={styles.quote}>
-                “{leadQuote.quote}”
-                <footer className={styles.quoteAuthor}>
-                  {leadQuote.author} — {leadQuote.role}
-                </footer>
-              </blockquote>
+              <p className={styles.eyebrow}>• Kazi pamoja · Work with us</p>
+              <h2 className={styles.quote}>A good idea deserves a clear plan.</h2>
+              <p className={styles.featureText}>Tell us what you need. We’ll discuss the scope, the next steps and a written quote together.</p>
             </div>
 
             <div className={styles.metricsCol}>
               <div className={styles.metricGrid}>
                 <div>
-                  <span className={styles.metricNum}>15+</span>
-                  <p className={styles.metricLabel}>Deployments</p>
+                  <span className={styles.metricNum}>01–05</span>
+                  <p className={styles.metricLabel}>Clear delivery phases</p>
                 </div>
                 <div>
-                  <span className={styles.metricNum}>99.9%</span>
-                  <p className={styles.metricLabel}>Uptime SLA</p>
+                  <span className={styles.metricNum}>SW / EN</span>
+                  <p className={styles.metricLabel}>Kiswahili &amp; English</p>
                 </div>
                 <div>
                   <span className={styles.metricNum}>
@@ -259,7 +254,7 @@ export function AppSection() {
                   <span>Pricing &amp; estimator</span>
                   <ArrowUpRight size={14} />
                 </Link>
-                <Link href="/contact" className={styles.secondaryBtn}>
+                <Link href="/contact" className={styles.projectBtn}>
                   Start a project
                 </Link>
                 <a

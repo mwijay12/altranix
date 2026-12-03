@@ -20,6 +20,8 @@ import {
 } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { cn } from "@/lib/utils";
+import { calculateEstimate } from "./estimate";
+import styles from "./pricing.module.css";
 
 export default function PricingPage() {
   const { currency, setCurrency, formatPrice } = useApp();
@@ -53,16 +55,11 @@ export default function PricingPage() {
     (baseId === "website" ? 2 : baseId === "app" ? 4 : 6) +
       selectedFeatures.length
   );
-  const contingencyRate = 0.18;
-  const contingency = Math.round(subtotal * contingencyRate);
-  const vatAmount = includeVat ? Math.round(subtotal * 0.18) : 0;
-  const maxEstimate = subtotal + contingency + vatAmount;
+  const estimate = calculateEstimate(subtotal, includeVat);
+  const { contingency, vatHigh, low: minEstimate, high: maxEstimate } = estimate;
 
   const estimateQuery = encodeURIComponent(
-    `I'm interested in a ${activeBase.label.toLowerCase()} project (${formatPrice(
-      subtotal,
-      true
-    )} – ${formatPrice(maxEstimate, true)}). Features: ${
+    `I'm interested in a ${activeBase.label.toLowerCase()} project (${formatPrice(minEstimate)} – ${formatPrice(maxEstimate)}). Features: ${
       selectedFeatures.length > 0
         ? selectedFeatures
             .map(
@@ -70,7 +67,7 @@ export default function PricingPage() {
             )
             .join(", ")
         : "standard"
-    }${includeSupport ? " + monthly support plan" : ""}.`
+    }${includeVat ? "; VAT estimate included" : "; VAT not included"}${includeSupport ? "; interested in monthly support (quoted separately)" : ""}.`
   );
 
   const activePackages =
@@ -78,6 +75,7 @@ export default function PricingPage() {
 
   return (
     <>
+      <div className={styles.page}>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
         
@@ -95,13 +93,15 @@ export default function PricingPage() {
           <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
             Fixed packages, written quotes and honest estimates. Pick what you
             need — the estimator turns your choices into a realistic range,
-            timeline and monthly cost in seconds.
+            and indicative timeline in seconds. Support is priced separately.
           </p>
+          <div className={styles.heroActions}><a href="#packages">Explore packages <ArrowRight size={16}/></a><a href="#estimator">Build an estimate <ArrowRight size={16}/></a></div>
+          <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="35" y="25" width="150" height="170" rx="20"/><path d="M60 60h100M60 85h100M60 110h35M60 135h35M60 160h35M125 110h35M125 135h35M125 160h35"/></svg>
         </div>
       </section>
 
       {/* Fixed Packages */}
-      <section className="border-b border-[var(--border-hairline)]">
+      <section id="packages" className="scroll-mt-20 border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
@@ -125,8 +125,9 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setCurrency("TZS")}
+                  aria-pressed={currency === "TZS"}
                   className={cn(
-                    "font-mono-tech rounded-full px-3.5 py-1.5 text-sm font-semibold",
+                    "font-mono-tech min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-semibold",
                     currency === "TZS"
                       ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
@@ -137,8 +138,9 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setCurrency("USD")}
+                  aria-pressed={currency === "USD"}
                   className={cn(
-                    "font-mono-tech rounded-full px-3.5 py-1.5 text-sm font-semibold",
+                    "font-mono-tech min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-semibold",
                     currency === "USD"
                       ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                       : "text-[var(--ink-secondary)]"
@@ -150,12 +152,14 @@ export default function PricingPage() {
             </div>
           </div>
 
+          <p className={styles.exchangeNote}>USD values are approximate, using TSh 2,600 per USD; final pricing is confirmed in the written quote.</p>
           <div className="mt-8 inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
             <button
               type="button"
               onClick={() => setPkgTab("websites")}
+              aria-pressed={pkgTab === "websites"}
               className={cn(
-                "rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
+                "min-h-[44px] rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
                 pkgTab === "websites"
                   ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
@@ -166,8 +170,9 @@ export default function PricingPage() {
             <button
               type="button"
               onClick={() => setPkgTab("systems")}
+              aria-pressed={pkgTab === "systems"}
               className={cn(
-                "rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
+                "min-h-[44px] rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
                 pkgTab === "systems"
                   ? "bg-[#000000] text-white dark:bg-[#e84a27]"
                   : "text-[var(--ink-secondary)]"
@@ -177,12 +182,12 @@ export default function PricingPage() {
             </button>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 lg:grid-cols-3" aria-live="polite">
             {activePackages.map((pkg) => (
               <div
                 key={pkg.id}
                 className={cn(
-                  "flex flex-col justify-between rounded-3xl border p-7",
+                  `flex flex-col justify-between rounded-3xl border p-7 ${styles.packageCard}`,
                   pkg.popular
                     ? "border-[var(--accent-terracotta)] bg-[#000000] text-white shadow-xl"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
@@ -289,7 +294,7 @@ export default function PricingPage() {
       </section>
 
       {/* Instant Estimator */}
-      <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
+      <section id="estimator" className="scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -298,7 +303,7 @@ export default function PricingPage() {
               </p>
               <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
                 Build your own estimate.
-              </h2>
+              </h2><p className={styles.estimatorIntro}>Choose a starting point and optional features. The range is indicative, not a quote; tax and ongoing support depend on your agreement.</p>
             </div>
           </div>
 
@@ -318,6 +323,7 @@ export default function PricingPage() {
                         key={base.id}
                         type="button"
                         onClick={() => setBaseId(base.id)}
+                        aria-pressed={active}
                         className={cn(
                           "rounded-2xl border p-4 text-left transition",
                           active
@@ -355,6 +361,7 @@ export default function PricingPage() {
                         key={feat.id}
                         type="button"
                         onClick={() => toggleFeature(feat.id)}
+                        aria-pressed={checked}
                         className={cn(
                           "flex items-center justify-between rounded-2xl border p-3.5 text-left transition",
                           checked
@@ -396,7 +403,7 @@ export default function PricingPage() {
                       onChange={(e) => setIncludeSupport(e.target.checked)}
                       className="h-4 w-4 accent-[#e84a27]"
                     />
-                    <span>Include monthly support plan</span>
+                    <span>Ask about monthly support (quoted separately)</span>
                   </label>
                 </div>
               </div>
@@ -408,13 +415,13 @@ export default function PricingPage() {
                 <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
                 </p>
-                <p className="font-serif-display mt-3 text-4xl sm:text-5xl">
-                  {formatPrice(subtotal, true)} –{" "}
-                  {formatPrice(maxEstimate, true)}
+                <p aria-live="polite" className="font-serif-display mt-3 text-4xl sm:text-5xl">
+                  {formatPrice(minEstimate)} –{" "}
+                  {formatPrice(maxEstimate)}
                 </p>
                 <p className="font-mono-tech mt-2 flex items-center gap-1.5 text-sm text-white/75">
                   <Clock className="h-3.5 w-3.5 text-[#f59e0b]" />
-                  <span>~{activeBase.weeks} · includes design + training</span>
+                  <span>~{activeBase.weeks} · indicative timeline</span>
                 </p>
 
                 <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-base">
@@ -438,7 +445,7 @@ export default function PricingPage() {
                   </div>
                   <div className="flex justify-between text-white/70">
                     <span>
-                      Contingency (18% by complexity {complexity}/10)
+                      Upper-range allowance (18% of subtotal)
                     </span>
                     <span className="font-mono-tech">
                       {formatPrice(contingency)}
@@ -446,9 +453,9 @@ export default function PricingPage() {
                   </div>
                   {includeVat && (
                     <div className="flex justify-between text-white/70">
-                      <span>VAT (18%)</span>
+                      <span>Estimated VAT on upper range (18%)</span>
                       <span className="font-mono-tech">
-                        {formatPrice(vatAmount)}
+                        {formatPrice(vatHigh)}
                       </span>
                     </div>
                   )}
@@ -460,6 +467,7 @@ export default function PricingPage() {
                   </div>
                 </div>
 
+                <p className="mt-4 text-sm leading-relaxed text-white/70">{includeVat ? "Estimated VAT is included at both ends of the range; confirm applicability with us." : "VAT is not included in this range."} {includeSupport ? "Monthly support is requested but not included in the project range." : "Monthly support is not included in the project range."}</p>
                 {/* Complexity Meter */}
                 <div className="mt-5">
                   <div className="flex justify-between font-mono-tech text-sm">
@@ -477,7 +485,7 @@ export default function PricingPage() {
 
               <div className="mt-8">
                 <Link
-                  href={`/contact?estimate=${estimateQuery}`}
+                  href={`/contact?package=${encodeURIComponent(baseId)}&estimate=${estimateQuery}`}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
                 >
                   <span>Use this estimate in your brief</span>
@@ -563,6 +571,7 @@ export default function PricingPage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen} aria-controls={`faq-answer-${idx}`}
                     className="flex w-full items-center justify-between gap-4 p-5 text-left"
                   >
                     <span className="text-base font-semibold text-[var(--ink-primary)] sm:text-base">
@@ -575,17 +584,16 @@ export default function PricingPage() {
                       )}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+                    <div id={`faq-answer-${idx}`} hidden={!isOpen} className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                       {item.a}
                     </div>
-                  )}
                 </div>
               );
             })}
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }

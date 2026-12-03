@@ -451,3 +451,6 @@
   .stickyActions .pillControl { padding: 0 10px; }
   .stickyInner { gap: 8px; }
 }
+.projectBtn { background:#e84a27; color:#fff; border:1px solid #e84a27; border-radius:999px; min-height:44px; padding:0 20px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; }
+.projectBtn:hover { background:#c93a1b; border-color:#c93a1b; }
+.projectBtn:focus-visible { outline:2px solid #e84a27; outline-offset:3px; }

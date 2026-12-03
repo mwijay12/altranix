@@ -315,7 +315,7 @@ export const SERVICES = [
     title: "Websites",
     subtitle: "Fast, mobile-first sites in Kiswahili & English",
     description:
-      "Be found. Be contacted. Be trusted. We build landing pages to full business sites with booking, ordering, catalogues and WhatsApp integration — optimised to load in under 2 seconds on Tanzanian networks.",
+      "Be found. Be contacted. Be trusted. We build landing pages to full business sites with booking, ordering, catalogues and WhatsApp integration — designed for mobile users and performance on varied connections.",
     tags: ["SEO", "BOOKING", "M-PESA"],
     startingPriceTzs: 350000,
     timeline: "1–2 weeks",
@@ -323,26 +323,26 @@ export const SERVICES = [
       {
         title: "Performance-first",
         detail:
-          "95+ Lighthouse score. Aggressive image optimisation, caching, and CDN.",
-        metric: "1.4s load on 3G",
+          "Image optimisation, caching, and performance checks tailored to the project.",
+        metric: "Mobile performance",
       },
       {
         title: "Found on Google",
         detail:
           "Search Engine Optimization, Google Business, and Maps indexing.",
-        metric: "#1 rank target keywords",
+        metric: "Search visibility",
       },
       {
         title: "Built to convert",
         detail:
           "Click-to-WhatsApp, automated quote estimators, and inquiry forms.",
-        metric: "+212% enquiries avg",
+        metric: "Clear enquiries",
       },
     ],
     images: [
       {
         src: "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=900&auto=format&fit=crop",
-        caption: "Business website — Kariakoo duka",
+        caption: "Web design and development",
       },
       {
         src: "https://images.unsplash.com/photo-1522542550221-31fd19575a2d?q=80&w=900&auto=format&fit=crop",
@@ -377,7 +377,7 @@ export const SERVICES = [
         title: "Offline-first engineering",
         detail:
           "Work without internet, sync automatically when connected. Built for real connectivity.",
-        metric: "100% offline resilient",
+        metric: "Offline-ready options",
       },
     ],
     images: [

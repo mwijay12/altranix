@@ -3,6 +3,9 @@
 import React, { Fragment, useEffect, useRef } from "react";
 import { startJourney } from "@/lib/journey";
 import { JourneyHeader } from "./JourneyHeader";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { MobileMenu } from "./MobileMenu";
 import styles from "./Journey.module.css";
 
 const INTRO_LINES = ["mizizi", "ya", "nyumbani"];
@@ -12,14 +15,14 @@ const HERO_LINE =
 const PORTAL_COPY = {
   left: [
     "Rooted in Dar es Salaam.",
-    "M-Pesa native, Kiswahili-first",
-    "and offline-ready on 2G.",
+    "Thoughtfully designed for",
+    "the people who use them.",
   ],
   title: ["your vision,", "brought to life."],
   right: [
     "From websites to Faida POS,",
-    "we engineer systems that",
-    "run your whole business.",
+    "we build tools to support",
+    "your everyday work.",
   ],
 };
 
@@ -47,6 +50,9 @@ export function Journey() {
       return;
     }
 
+    // Small screens and reduced-motion users get the readable static hero;
+    // avoid creating a WebGL context or loading the heavy portal image there.
+    const media = matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)");
     const parts = {
       journey: journey.current,
       stage: stage.current,
@@ -58,14 +64,25 @@ export function Journey() {
       note: note.current,
       lines: [...introRef.current.children] as HTMLElement[],
     };
-    return startJourney(
-      parts,
-      HERO_WORD,
-      "/images/dar-studio-engineers.png"
-    );
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      stop?.();
+      stop = undefined;
+      if (!media.matches) stop = startJourney(parts, HERO_WORD, "/images/dar-studio-engineers.png");
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => { media.removeEventListener("change", sync); stop?.(); };
   }, []);
 
   return (
+    <>
+    <section className={styles.staticHero} aria-label="Altraware Technology">
+      <div className={styles.staticTop}><Link href="/" className={styles.staticBrand}><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware<span>.</span></span></Link><div className={styles.staticNav}><Link href="/services">Services</Link><Link href="/impact">Our work</Link></div><MobileMenu pathname="/"/></div>
+      <div className={styles.staticBody}><p className={styles.staticEyebrow}>DAR ES SALAAM · TANZANIA</p><h1>Rooted at home.<br/><span>Built for your world.</span></h1><p>Websites, apps and business systems shaped around the people who use them.</p><div className={styles.staticActions}><Link href="/contact">Start a project <ArrowUpRight size={17}/></Link><a href="#app">Explore the studio <ArrowDown size={17}/></a></div></div>
+      <div className={styles.staticBottom}><span>MIZIZI YA NYUMBANI</span><span>UFUNDI WA DUNIA ↗</span></div>
+      <svg className={styles.staticArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="96"/><circle cx="120" cy="120" r="60"/><path d="M24 120h192M120 24v192M52 52l136 136M188 52L52 188"/><circle cx="120" cy="120" r="9"/></svg>
+    </section>
     <section
       ref={journey}
       id="top"
@@ -100,6 +117,7 @@ export function Journey() {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
