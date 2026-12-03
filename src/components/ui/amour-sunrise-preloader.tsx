@@ -13,17 +13,12 @@ export interface AmourSunrisePreloaderProps {
 }
 
 /** A lightweight Altraware interpretation of the supplied sunrise poster. */
-export default function AmourSunrisePreloader({ durationMs = 1900, word = "ALTRAWARE", caption = "MIZIZI YA NYUMBANI", loop = false }: AmourSunrisePreloaderProps) {
-  const [visible, setVisible] = useState(false);
+export default function AmourSunrisePreloader({ durationMs = 2400, word = "ALTRAWARE", caption = "MIZIZI YA NYUMBANI", loop = false }: AmourSunrisePreloaderProps) {
+  const [visible, setVisible] = useState(true);
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!loop) {
-      try { if (sessionStorage.getItem("altraware-intro-seen")) return; sessionStorage.setItem("altraware-intro-seen", "1"); } catch { /* Storage is optional. */ }
-    }
-    const show = requestAnimationFrame(() => setVisible(true));
     const hide = loop ? undefined : window.setTimeout(() => setVisible(false), Math.max(800, Math.min(durationMs, 3000)));
-    return () => { cancelAnimationFrame(show); if (hide !== undefined) clearTimeout(hide); };
+    return () => { if (hide !== undefined) clearTimeout(hide); };
   }, [durationMs, loop]);
   if (!visible) return null;
   return <div className={`${styles.intro} ${loop ? styles.loop : ""}`} aria-hidden="true" style={{ "--intro-duration": `${Math.max(800, Math.min(durationMs, 3000))}ms` } as React.CSSProperties}>

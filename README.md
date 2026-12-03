@@ -140,7 +140,7 @@ path; CLI setup instructions are above.
 sunrise idea into a short Altraware brand intro on Home, using the existing logo.
 It is decorative rather than a real progress meter: it doesn't wait for assets,
 hides no content from crawlers or no-JavaScript users, doesn't trap interaction,
-plays at most once per browser session where storage is available, and is
+plays on each Home page load, and is
 skipped for reduced motion. `durationMs`, `word`, `caption`, and demo `loop`
 are optional; no additional dependencies, assets or providers are required.
 
