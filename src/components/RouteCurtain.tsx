@@ -13,7 +13,8 @@ const titles: Record<string, [string, string]> = {
 /** A non-blocking arrival curtain; the router remains responsible for navigation. */
 export function RouteCurtain() {
   const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return null;
+  // Let the existing home intro tell its story without an overlay.
+  if (pathname === "/" || pathname.startsWith("/admin")) return null;
   const [word, label] = titles[pathname] ?? ["Altraware", "DIGITAL STUDIO"];
   return <div key={pathname} className={styles.curtain} aria-hidden="true">
     <svg className={styles.back} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V89Q50 111 0 89Z"/></svg>
