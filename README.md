@@ -181,3 +181,10 @@ denies all client reads and writes. Firebase is not connected or deployed; the
 website still uses its WhatsApp brief and the web admin remains a local demo.
 The Flutter company app now includes a static admin design preview, not a
 secure login. No real customer records should be entered into either preview.
+
+On narrow screens the Home journey now has lightweight black intro and orange
+brand-story chapters, followed by the existing static studio introduction;
+the desktop WebGL story is unchanged. The mobile illustration is an SVG
+interpretation rather than the desktop shader. Reduced-motion users keep the
+shorter static introduction, and the mobile chapters remain readable without
+JavaScript. Scroll effects are progressive enhancements.
