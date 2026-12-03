@@ -7,6 +7,7 @@ import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
 import motionStyles from "@/components/PageMotion.module.css";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
+import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
 
 export const metadata: Metadata = {
   title: "About — Our Roots",
@@ -87,6 +88,15 @@ export default function AboutPage() {
       </section>
 
       <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><h2>Good technology begins with <span>listening.</span></h2><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
+
+      <ApertureScroll
+        titleStart="From idea"
+        titleEnd="to impact."
+        description="We bring design and engineering together to turn a clear idea into something useful for the people behind it."
+        primaryCta={{ label: "Start a project", href: "/contact" }}
+        secondaryCta={{ label: "See our process", href: "/process" }}
+        scrollScreens={2.2}
+      />
 
       {/* Three Areas */}
       <section className="border-b border-[var(--border-hairline)]">
