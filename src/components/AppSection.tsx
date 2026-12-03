@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
+import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { useApp } from "./Providers";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
@@ -85,7 +86,7 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 };
 
 export function AppSection() {
-  const { formatPrice } = useApp();
+  const { currency, toggleCurrency, theme, toggleTheme, formatPrice } = useApp();
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nodes = mainRef.current?.querySelectorAll<HTMLElement | SVGElement>("[data-motion]");
@@ -110,6 +111,57 @@ export function AppSection() {
     <main ref={mainRef} id="app" tabIndex={-1} className={styles.main}>
       <FilmGrain opacity={0.035} />
       <BlueprintGrid />
+
+      {/* Persistent sticky studio bar */}
+      <div className={styles.stickyBar}>
+        <div className={styles.stickyInner}>
+          <Link href="#top" className={styles.stickyBrand}>
+            <span className={styles.stickyLogoPlate}>
+              <img
+                src="/altraware-logo.png"
+                alt="Altraware"
+                width={32}
+                height={23}
+              />
+            </span>
+            <span>altraware</span>
+          </Link>
+
+          <nav className={styles.stickyNav} aria-label="Studio navigation">
+            <Link href="/about">About</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/platforms">Platforms</Link>
+            <Link href="/impact">Impact</Link>
+            <Link href="/pricing">Pricing</Link>
+            <Link href="/process">Process</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+
+          <div className={styles.stickyActions}>
+            <button
+              type="button"
+              onClick={toggleCurrency}
+              aria-label="Toggle Currency TZS or USD"
+              className={styles.pillControl}
+            >
+              {currency}
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle light or dark theme"
+              className={styles.pillControl}
+            >
+              {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+            <MobileMenu pathname="/" />
+            <Link href="/contact" className={styles.stickyCta}>
+              <span>Start project</span>
+              <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </div>
+      </div>
 
       <div className={styles.inner}>
         <div className={styles.container}>

@@ -360,10 +360,7 @@ export function startJourney(
     );
     hero.style.filter = `blur(${smooth(0.59, 0.65, s) * 10}px)`;
     hero.style.transform = `scale(${1 + smooth(0.59, 0.65, s) * 0.025})`;
-    // Clear the copy as the sticky stage gives way to the next section, so
-    // the seam never slices a headline in half while scrolling past it.
-    const pastEnd = Math.max(0, -journey.getBoundingClientRect().top - (journey.offsetHeight - innerHeight));
-    portalCopy.style.opacity = String(smooth(0.84, 0.94, s) * (1 - smooth(0, innerHeight * 0.28, pastEnd)));
+    portalCopy.style.opacity = String(smooth(0.88, 0.96, s));
     portalCopy.style.transform = `translateY(${
       (1 - smooth(0.88, 0.96, s)) * 20
     }px)`;
