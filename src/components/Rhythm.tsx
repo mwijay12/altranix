@@ -2,6 +2,7 @@ export function Rhythm({ className }: { className: string }) {
   return (
     <svg
       className={className}
+      data-motion
       viewBox="0 0 1440 350"
       fill="none"
       aria-hidden="true"

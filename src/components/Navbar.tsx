@@ -40,7 +40,7 @@ export function Navbar() {
               className="h-5 w-auto object-contain"
             />
           </span>
-          <span className="text-[15px] font-medium tracking-[-0.03em]">
+          <span className="hidden min-[400px]:inline text-[15px] font-medium tracking-[-0.03em]">
             altraware
           </span>
         </Link>
@@ -107,7 +107,7 @@ export function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle light or dark theme"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--ink-primary)] transition-opacity hover:opacity-75"
+            className="hidden min-[360px]:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--ink-primary)] transition-opacity hover:opacity-75"
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" />
@@ -118,7 +118,7 @@ export function Navbar() {
 
           <Link
             href="/contact"
-            className="hidden min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-80 md:inline-flex"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-3 sm:px-4 text-xs font-medium text-white transition-opacity hover:opacity-80"
           >
             <span>{lang === "SW" ? "Anza Mradi" : "Start project"}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />

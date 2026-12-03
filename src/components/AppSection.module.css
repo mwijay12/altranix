@@ -461,3 +461,16 @@
 @keyframes storyTurn{from{transform:rotate(-14deg) scale(.92)}to{transform:rotate(14deg) scale(1.05)}}@keyframes storyRise{from{transform:translateY(24px);opacity:.65}to{transform:translateY(0);opacity:1}}
 @media(max-width:767px){.story{grid-template-columns:1fr;margin:12px 0 48px}.storyDiagram{min-height:270px}.storySteps{grid-column:auto;grid-template-columns:1fr}.storySteps>div+div{border-left:0;border-top:1px solid var(--border-hairline)}.storySteps>div{padding:22px 26px}.storySteps h3{margin:8px 0}.stickyActions .stickyCta{display:inline-flex;padding:0 13px}.stickyActions .pillControl:first-child{display:none}.stickyBrand{font-size:13px}.stickyActions{gap:5px}.stickyInner{gap:6px}.stickyActions .stickyCta span{font-size:12px}}
 @media(max-width:360px){.stickyActions .pillControl{display:none}.stickyCta{gap:2px}}
+/* Section-specific atmospheric backgrounds, instead of a flat page-wide effect. */
+.grid{position:relative;padding:clamp(32px,4vw,60px);margin:0 0 40px;border:1px solid var(--border-hairline);border-radius:24px;background:radial-gradient(ellipse at 2% 4%,color-mix(in srgb,#ed7952 18%,transparent),transparent 55%),var(--bg-surface)}
+.storyDiagram{background:radial-gradient(circle at 50% 50%,#8b351c 0%,#301d1a 34%,#111719 78%)}
+.storyDiagram::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 24px,#f37c4a0c 25px 26px);pointer-events:none}
+.storySvg{animation:none}.storyRings{transform-origin:260px 180px}.storyDot{transform-origin:center;transform-box:fill-box}
+.closingBand{padding:clamp(32px,5vw,64px);margin:0 0 12px;border:1px solid var(--border-hairline);border-radius:24px;background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,#e96d43 20%,transparent),transparent 50%),var(--bg-surface)}
+@media(prefers-reduced-motion:no-preference){
+ .rhythm ellipse{animation:rhythmDrift 12s linear infinite;animation-play-state:paused}.rhythm[data-in-view] ellipse{animation-play-state:running}.rhythm ellipse:nth-child(even){animation-direction:reverse}
+ .storyDiagram .storyRings{animation:orbitLines 22s linear infinite;animation-play-state:paused}.storyDiagram[data-in-view] .storyRings{animation-play-state:running}
+ .storyDiagram .storyDot{animation:nodePulse 2.8s ease-in-out infinite;animation-play-state:paused}.storyDiagram[data-in-view] .storyDot{animation-play-state:running}.storyDot:nth-last-child(2){animation-delay:.6s}.storyDot:nth-last-child(1){animation-delay:1.2s}
+}
+@keyframes rhythmDrift{to{stroke-dashoffset:-72}}@keyframes orbitLines{to{transform:rotate(360deg)}}@keyframes nodePulse{50%{opacity:.4;transform:scale(.65)}}
+@media(max-width:767px){.grid{padding:26px;margin-bottom:28px}.closingBand{padding:28px}.rhythm{margin:24px 0}.storyDiagram{min-height:290px}}
