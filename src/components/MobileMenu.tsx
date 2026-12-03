@@ -29,7 +29,7 @@ export function MobileMenu({ pathname, extended = false }: { pathname?: string; 
     const onFocus = (event: FocusEvent) => {
       if (event.target instanceof Node && !panel.current?.contains(event.target) && !button.current?.contains(event.target)) setOpen(false);
     };
-    const onResize = () => { if (window.innerWidth >= (extended ? 1280 : 1024)) setOpen(false); };
+    const onResize = () => { if (window.innerWidth >= 1024) setOpen(false); };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onOutside);
     document.addEventListener("focusin", onFocus);
