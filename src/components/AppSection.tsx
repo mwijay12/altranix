@@ -7,6 +7,7 @@ import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
 import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
+import { AnimatedMetric } from "./AnimatedMetric";
 import { useApp } from "./Providers";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
 import styles from "./AppSection.module.css";
@@ -86,9 +87,12 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 };
 
 export function AppSection() {
-  const { currency, toggleCurrency, theme, toggleTheme, formatPrice } = useApp();
+  const { currency, toggleCurrency, theme, toggleTheme } = useApp();
   const mainRef = useRef<HTMLElement>(null);
+  const drumTrackRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const track = drumTrackRef.current;
+    if (track) track.dataset.scrollReady = "true";
     const nodes = mainRef.current?.querySelectorAll<HTMLElement | SVGElement>("[data-motion]");
     if (!nodes || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => {
@@ -97,9 +101,10 @@ export function AppSection() {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, []);
-  const drumItems: DrumItem[] = PROJECTS.filter((p) => DRUM_TITLES[p.id]).map(
+  const featuredIds = ["faida-pos", "uaut-connect", "nike-tz", "caretrack"];
+  const drumItems: DrumItem[] = featuredIds.flatMap(id => PROJECTS.filter(p => p.id === id)).map(
     (p) => ({
-      src: p.image,
+      src: p.id === "caretrack" ? p.secondaryImage ?? p.image : p.image,
       alt: `${p.title} — ${p.client}`,
       title: DRUM_TITLES[p.id].title,
       caption: DRUM_TITLES[p.id].caption,
@@ -249,9 +254,9 @@ export function AppSection() {
           </section>
         </div>
 
-        <div className={styles.drumRunway}>
+        <div ref={drumTrackRef} className={styles.drumRunway}>
           <div className={styles.drumSticky}>
-            <WordDrum items={drumItems} spacing={20} releaseAtEdges />
+            <WordDrum items={drumItems} spacing={20} releaseAtEdges scrollTrackRef={drumTrackRef} />
           </div>
         </div>
 
@@ -267,18 +272,20 @@ export function AppSection() {
 
             <div className={styles.metricsCol}>
               <div className={styles.metricGrid}>
+                <svg className={styles.metricProgress} viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path className={styles.metricTrack} d="M1 6H299" pathLength="100"/><path className={styles.metricStroke} d="M1 6H299" pathLength="100"/><circle cx="1" cy="6" r="3"/><circle cx="150" cy="6" r="3"/><circle cx="299" cy="6" r="3"/></svg>
                 <div>
-                  <span className={styles.metricNum}>01–05</span>
+                  <MetricMark number="01" />
+                  <AnimatedMetric value={5} mode="phases" currency={currency} className={styles.metricNum} />
                   <p className={styles.metricLabel}>Clear delivery phases</p>
                 </div>
                 <div>
+                  <MetricMark number="02" />
                   <span className={styles.metricNum}>SW / EN</span>
                   <p className={styles.metricLabel}>Kiswahili &amp; English</p>
                 </div>
                 <div>
-                  <span className={styles.metricNum}>
-                    {formatPrice(350000, true)}
-                  </span>
+                  <MetricMark number="03" />
+                  <AnimatedMetric value={350000} mode="price" currency={currency} className={styles.metricNum} />
                   <p className={styles.metricLabel}>Websites from</p>
                 </div>
               </div>
@@ -306,4 +313,8 @@ export function AppSection() {
       </div>
     </main>
   );
+}
+
+function MetricMark({ number }: { number: string }) {
+  return <svg className={styles.metricMark} viewBox="0 0 44 44" aria-hidden="true"><circle className={styles.metricRingBase} cx="22" cy="22" r="18"/><circle className={styles.metricRing} cx="22" cy="22" r="18" pathLength="100"/><text x="22" y="25" textAnchor="middle">{number}</text></svg>;
 }
