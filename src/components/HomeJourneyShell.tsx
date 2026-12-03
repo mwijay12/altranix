@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { HomeMobileHeader } from "./HomeMobileHeader";
 import { Journey } from "./Journey";
 import { AppSection } from "./AppSection";
 import { RevealFooter } from "./RevealFooter";
@@ -13,6 +14,7 @@ export function HomeJourneyShell() {
       <a className="skip" href="#app">
         Skip introduction
       </a>
+      <HomeMobileHeader />
       <Journey />
       <AppSection />
       <RevealFooter />
