@@ -58,3 +58,14 @@ test("project value chart groups current project estimates by stage, including e
   ]);
   assert.ok(projectValueByStatus([]).every(item => item.count === 0 && item.value === 0));
 });
+
+test("workspace pulse uses real tasks, project stages and recorded invoice payments", async () => {
+  const { workspacePulse } = await import("../src/components/ui/admin-data.ts");
+  const q = { id: "q", number: "001", clientId: "c1", project: "Website", description: "Web", amount: 1000, date: "2026-01-01", terms: "" };
+  const summary = workspacePulse({ ...sampleWorkspace, quotes: [{ ...q, kind: "invoice", payments: [{ id: "p", amount: 400, date: "2026-01-02", note: "" }] }, { ...q, id: "quote", kind: "quotation", amount: 9000 }] });
+  assert.deepEqual(summary.tasks, { total: 3, done: 1 });
+  assert.deepEqual(summary.stages.map(stage => stage.count), [0, 2, 1, 1]);
+  assert.deepEqual(summary.invoices, { count: 1, invoiced: 1000, paid: 400 });
+  assert.deepEqual(workspacePulse({ projects: [], quotes: [] }).invoices, { count: 0, invoiced: 0, paid: 0 });
+  assert.deepEqual(workspacePulse({ projects: [], quotes: [] }).tasks, { total: 0, done: 0 });
+});

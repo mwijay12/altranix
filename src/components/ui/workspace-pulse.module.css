@@ -1,0 +1,34 @@
+.section { margin: 30px 0 22px; }
+.sectionHead { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:15px; }
+.sectionHead h2 { font-size:23px; line-height:1.2; letter-spacing:-.8px; margin:7px 0 4px; color:var(--ink); }
+.sectionHead p:not(.eyebrow) { color:var(--muted); margin:0; font-size:12px; }
+.eyebrow { margin:0; font-size:10px; letter-spacing:.13em; font-weight:800; color:var(--muted); }
+.eyebrow span { color:#e84a27; }
+.live { font-size:10px; letter-spacing:.09em; color:var(--muted); white-space:nowrap; }
+.live i,.cardHead h3 i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#e84a27; margin-right:7px; }
+.grid { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:14px; }
+.card { min-width:0; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:20px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow); padding:22px; }
+.cardHead { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.cardHead h3 { margin:0; font-size:13px; font-weight:700; }
+.cardHead>span { font-size:9px; letter-spacing:.1em; color:var(--muted); white-space:nowrap; }
+.taskBody { display:flex; align-items:center; gap:16px; flex:1; padding:26px 0; }
+.ringWrap { width:140px; height:140px; flex:none; position:relative; }
+.ring { width:100%; height:100%; display:block; }.ringIdle { fill:var(--line); }.ringLit { fill:#e84a27; }
+.ringValue { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; }.ringValue strong { font-size:26px; letter-spacing:-1px; line-height:1; }.ringValue small { margin-top:5px; font-size:10px; color:var(--muted); }
+.taskCopy strong { font-size:24px; line-height:1; letter-spacing:-1px; }.taskCopy strong span { color:var(--muted); font-weight:500; font-size:16px; }.taskCopy p { margin:7px 0 3px; font-size:12px; }.taskCopy small { color:var(--muted); font-size:11px; }
+.cardLink { background:transparent; border:0; border-top:1px solid var(--line); color:var(--ink); display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; width:100%; min-height:44px; padding:12px 0 0; font-size:12px!important; font-weight:700!important; }.cardLink svg { color:#e84a27; }.cardLink:hover { color:#e84a27; }
+.stageIntro { margin:22px 0 16px; display:flex; align-items:center; gap:10px; }.stageIntro strong { font-size:36px; line-height:1; letter-spacing:-1.5px; }.stageIntro span { font-size:11px; line-height:1.4; color:var(--muted); }
+.stages { display:grid; gap:10px; }.stages button { border:0; background:transparent; text-align:left; padding:0; color:var(--ink); }.stages button:hover .stageLabel { color:#e84a27; }.stageLabel { display:flex; justify-content:space-between; font-size:11px; margin-bottom:5px; }.stageLabel strong { font-size:11px; }
+.dots { display:flex; align-items:center; gap:4px; width:100%; }.dots i { display:block; flex:1; min-width:0; max-width:7px; aspect-ratio:1; border-radius:50%; background:var(--line); }.dots i.dotLit { background:#e84a27; }
+.footnote,.financeNote { color:var(--muted); font-size:10px; line-height:1.5; margin:16px 0 0; }
+.invoiceCard { background:#1c1b1b; color:#fff8f2; border-color:#1c1b1b; }.invoiceCard .cardHead>span,.invoiceCard .financeNote { color:#c6b8ad; }.invoiceCard .dots i { background:#64534b; }.invoiceCard .dots i.dotLit { background:#ff8357; }.invoiceCard .cardLink { border-color:#ffffff35; color:#fff8f2; }.invoiceCard .cardLink svg { color:#ff9a77; }.invoiceBody { margin:31px 0 0; }.invoiceCaption { font-size:10px; letter-spacing:.1em; color:#f6aa8b; }.invoiceBody>strong { display:block; font-size:clamp(21px,2vw,29px); letter-spacing:-1px; margin:8px 0 3px; overflow-wrap:anywhere; }.invoiceBody>p { color:#d2c2b9; font-size:11px; margin:0 0 20px; }.invoiceMeta { display:flex; justify-content:space-between; gap:8px; color:#dfcec5; font-size:10px; margin-top:10px; }.invoiceCard .financeNote { flex:1; }
+@media (prefers-reduced-motion:no-preference) {
+ .card { animation:card-in .55s cubic-bezier(.22,1,.36,1) both; }.stageCard { animation-delay:.08s; }.invoiceCard { animation-delay:.16s; }
+ .ringLit,.dotLit { animation:dot-in .4s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(.25s + var(--i) * 15ms); transform-box:fill-box; transform-origin:center; }
+ .cardLink svg { transition:transform .2s ease; }.cardLink:hover svg { transform:translate(3px,-3px); }
+}
+@keyframes card-in { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes dot-in { from { opacity:.2; transform:scale(.35); } to { opacity:1; transform:scale(1); } }
+@media(max-width:1150px){.grid{grid-template-columns:1fr 1fr}.invoiceCard{grid-column:1/-1}.invoiceBody>strong{font-size:28px}.invoiceCard .financeNote{margin-bottom:12px}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.invoiceCard{grid-column:auto}.sectionHead{align-items:start}.live{display:none}.card{padding:19px}.taskBody{padding:18px 0}.ringWrap{width:128px;height:128px}}
+@media print {.section{display:none}}
