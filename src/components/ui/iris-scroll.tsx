@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 export type IrisPhoto = { src: string; alt: string };
 
@@ -26,6 +26,10 @@ type Props = {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const irisMedia = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+const subscribeIris = (callback: () => void) => { const media = window.matchMedia(irisMedia); media.addEventListener("change", callback); return () => media.removeEventListener("change", callback); };
+const irisEnabled = () => window.matchMedia(irisMedia).matches && "IntersectionObserver" in window;
+const irisServer = () => false;
 
 /**
  * A line of text on a plain ground with a small circle set into it, like a word of its own. Scrolling opens
@@ -43,6 +47,7 @@ export function IrisScroll({
   weight = 600,
   className = "",
 }: Props) {
+  const enabled = useSyncExternalStore(subscribeIris, irisEnabled, irisServer);
   const host = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
@@ -55,7 +60,8 @@ export function IrisScroll({
   const slot = clamp(at ?? words.length - 1, 0, words.length);
 
   useEffect(() => {
-    const el = host.current!;
+    if (!enabled || !host.current) return;
+    const el = host.current;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let p = 0;
     let frame = 0;
@@ -147,7 +153,7 @@ export function IrisScroll({
       removeEventListener("scroll", wake);
       removeEventListener("resize", wake);
     };
-  }, [text, slot]);
+  }, [text, slot, enabled]);
 
   // The line, drawn twice in the same place: dark on the ground, white inside the circle.
   const line = (copy: number) => (
@@ -199,6 +205,11 @@ export function IrisScroll({
     </p>
   );
 
+  if (!enabled) return <section style={{ background: ground, color: ink }} className={`relative ${className}`}>
+    <div className="px-6 pt-16 pb-8 text-center"><p className="mx-auto max-w-[16ch] text-[clamp(2.4rem,7vw,5rem)] leading-[1.05] tracking-[-.05em]" style={{ fontWeight: weight }}>{text}</p></div>
+    <div className="relative min-h-[560px] overflow-hidden"><img src={image.src} alt={image.alt} className="absolute inset-0 size-full object-cover"/><div className="relative min-h-[560px]">{children}</div></div>
+  </section>;
+
   return (
     <section
       ref={host}
@@ -231,6 +242,7 @@ export function IrisScroll({
         </p>
         <div
           data-arrived={arrived}
+          inert={!arrived}
           className="iris-outro pointer-events-none absolute inset-0 z-10 [&_a,&_button]:pointer-events-auto"
         >
           {children}

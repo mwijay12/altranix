@@ -156,3 +156,12 @@ and sitemaps cannot guarantee indexing or rankings. Real stock photos are
 identified above; decorative generated artwork is not presented as a client
 project. Check accessibility, actual search indexing, and social sharing with
 real browsers/crawlers after deployment.
+
+The original About iris photograph-and-dot reveal is restored ahead of the Faida
+story; the retail image is an AI-generated illustration, not a documentary
+photograph. Desktop opens the dot on scroll. Small screens, reduced-motion
+settings and no JavaScript show the same content as a static image section.
+The Process page also includes a prominent, thick scroll-drawn loop adapted from
+the supplied SVG path, alongside the existing five-phase progress route. The
+loop starts partially drawn and completes as the section enters the viewport;
+its readable content and static path do not depend on motion support.
