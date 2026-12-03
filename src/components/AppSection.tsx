@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
+import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { useApp } from "./Providers";
 import { PROJECTS, TESTIMONIALS, SITE_INFO } from "@/data/altraware";
 import styles from "./AppSection.module.css";
@@ -40,13 +41,62 @@ const CORE_PILLARS = [
   },
 ];
 
-const FLAGSHIP_IDS = ["faida-pos", "uaut-connect", "caretrack"];
+const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
+  "faida-pos": {
+    title: "Faida POS",
+    caption: "Business System · 0.8s offline retail checkout",
+  },
+  "uaut-connect": {
+    title: "UAUT Connect",
+    caption: "Education · Kigamboni university admissions portal",
+  },
+  caretrack: {
+    title: "CareTrack",
+    caption: "Care & Clinics · Attendance SMS & M-Pesa fees",
+  },
+  "nike-tz": {
+    title: "Nike TZ",
+    caption: "E-commerce · Live footwear inventory Dar",
+  },
+  "aymi-africa": {
+    title: "AYMI Africa",
+    caption: "Non-profit · Pan-African youth leadership hub",
+  },
+  "volta-rentals": {
+    title: "Volta Rentals",
+    caption: "Fleet Platform · Dar to Arusha trip estimator",
+  },
+  "bongo-foodie": {
+    title: "Bongo Foodie",
+    caption: "Food-tech · Swahili gastronomy & Chef AI",
+  },
+  audenic: {
+    title: "Audenic Labs",
+    caption: "Audio Store · Hand-tuned Dar sound hardware",
+  },
+  "shule-altra": {
+    title: "ShuleAltra",
+    caption: "NECTA School · ClickPesa fees & Beem SMS",
+  },
+  "mwijay-portfolio": {
+    title: "Mwijay AI",
+    caption: "Architecture · Lead systems engineer portfolio",
+  },
+};
 
 export function AppSection() {
   const { currency, toggleCurrency, theme, toggleTheme, formatPrice } =
     useApp();
-  const flagship = PROJECTS.filter((p) => FLAGSHIP_IDS.includes(p.id));
   const leadQuote = TESTIMONIALS[0];
+  const drumItems: DrumItem[] = PROJECTS.filter((p) => DRUM_TITLES[p.id]).map(
+    (p) => ({
+      src: p.image,
+      alt: `${p.title} — ${p.client}`,
+      title: DRUM_TITLES[p.id].title,
+      caption: DRUM_TITLES[p.id].caption,
+      href: p.liveUrl,
+    })
+  );
 
   return (
     <main id="app" className={styles.main}>
@@ -145,67 +195,30 @@ export function AppSection() {
             </div>
           </div>
 
-          {/* 2. Straightforward Showcase Split: Photo + 3 Flagship Platforms */}
-          <section className={styles.showcaseBand}>
-            <figure className={styles.mediaFigure}>
-              <div className={styles.mediaFrame}>
-                <img
-                  src="/images/dar-studio-engineers.png"
-                  alt="Altraware software engineers collaborating in Dar es Salaam"
-                  loading="lazy"
-                />
+          {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
+          <section className={styles.drumSection}>
+            <div className={styles.drumHeader}>
+              <div>
+                <p className={styles.eyebrow}>• Kazi zetu · Live demo sites</p>
+                <h2 className={styles.bandTitle}>everything here is live.</h2>
               </div>
-              <figcaption className={styles.mediaCaption}>
-                <span className={styles.mediaTag}>
-                  DAR ES SALAAM · 6.7924° S · 39.2083° E
-                </span>
-                <span>
-                  <Link href="/about" className="underline underline-offset-4">
-                    Meet the founders →
-                  </Link>
-                </span>
-              </figcaption>
-            </figure>
-
-            <div>
-              <p className={styles.eyebrow}>• Kazi zetu · Production work</p>
-              <h2 className={styles.bandTitle}>everything here is live.</h2>
-
-              <div className={styles.workList}>
-                {flagship.map((project, i) => (
-                  <a
-                    key={project.id}
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.workRow}
-                  >
-                    <span className={styles.workNum}>
-                      {String(i + 1).padStart(3, "0")}
-                    </span>
-                    <div className={styles.workMain}>
-                      <span className={styles.workName}>{project.title}</span>
-                      <span className={styles.workMeta}>
-                        {project.category} · {project.client}
-                      </span>
-                    </div>
-                    <span className={styles.workArrow}>
-                      Live <ArrowUpRight size={14} />
-                    </span>
-                  </a>
-                ))}
-              </div>
-
               <div className={styles.quickLinksRow}>
-                <Link href="/impact" className={styles.inlineLink}>
-                  All 11 live platforms →
-                </Link>
                 <Link href="/platforms" className={styles.inlineLink}>
                   Try Faida POS &amp; CareTrack demos →
+                </Link>
+                <Link href="/impact" className={styles.inlineLink}>
+                  All 11 platforms →
                 </Link>
               </div>
             </div>
           </section>
+        </div>
+
+        <div className={styles.drumBreakout}>
+          <WordDrum items={drumItems} spacing={20} releaseAtEdges />
+        </div>
+
+        <div className={styles.container}>
 
           {/* 3. Concise Closing Proof & Pricing Gateway */}
           <section className={styles.closingBand}>

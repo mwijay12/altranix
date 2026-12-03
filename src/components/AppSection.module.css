@@ -260,55 +260,26 @@
   text-underline-offset: 4px;
 }
 
-/* Showcase Split: Studio Photo + 3 Flagship Live Platforms */
-.showcaseBand {
+/* Interactive WordDrum Showcase Header & Full-Bleed Drum */
+.drumSection {
   border-top: 1px solid var(--border-hairline, #d4cfc4);
-  padding: 48px 0;
-  display: grid;
-  grid-template-columns: 1.12fr 1fr;
-  gap: clamp(28px, 4vw, 56px);
-  align-items: center;
+  padding: 40px 0 22px;
 }
 
-.mediaFigure {
-  margin: 0;
-}
-
-.mediaFrame {
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #0b0d12;
-  aspect-ratio: 16 / 10;
-}
-
-.mediaFrame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mediaFigure:hover .mediaFrame img {
-  transform: scale(1.025);
-}
-
-.mediaCaption {
-  margin-top: 10px;
+.drumHeader {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--ink-secondary, #4b5262);
+  gap: 16px;
 }
 
-.mediaTag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--ink-primary, #0b0d12);
+.drumHeader .bandTitle {
+  margin-bottom: 0;
+}
+
+.drumBreakout {
+  margin: 0 calc(-1 * var(--gutter)) 48px;
 }
 
 .eyebrow {
@@ -325,60 +296,7 @@
   line-height: 1.04;
 }
 
-.workList {
-  border-top: 1px solid var(--border-hairline, #d4cfc4);
-}
-
-.workRow {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 14px;
-  align-items: center;
-  padding: 16px 0;
-  min-height: 60px;
-  border-bottom: 1px solid var(--border-hairline, #d4cfc4);
-  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.workRow:hover {
-  opacity: 0.72;
-  transform: translateX(6px);
-}
-
-.workNum {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: #e84a27;
-}
-
-.workMain {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.workName {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-}
-
-.workMeta {
-  font-size: 12.5px;
-  color: var(--ink-secondary, #4b5262);
-}
-
-.workArrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-family: var(--font-mono);
-}
-
 .quickLinksRow {
-  margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
@@ -483,7 +401,6 @@
 }
 
 @media (max-width: 900px) {
-  .showcaseBand,
   .closingBand {
     grid-template-columns: 1fr;
   }
