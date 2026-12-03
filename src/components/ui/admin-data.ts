@@ -74,3 +74,17 @@ export function projectValueByStatus(projects: Project[]) {
     return { status, count: matching.length, value: matching.reduce((sum, project) => sum + project.value, 0) };
   });
 }
+
+/** Overview widgets summarize only saved workspace records, never projected revenue. */
+export function workspacePulse(workspace: Pick<Workspace, "projects" | "quotes" | "tasks">) {
+  const tasks = workspace.tasks ?? [];
+  const invoices = workspace.quotes.filter(quote => quote.kind === "invoice");
+  const invoiced = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const paid = invoices.reduce((sum, invoice) => sum + paymentSummary(invoice.amount, invoice.payments ?? []).paid, 0);
+  return {
+    tasks: { total: tasks.length, done: tasks.filter(task => task.status === "Done").length },
+    stages: statuses.map(status => ({ status, count: workspace.projects.filter(project => project.status === status).length })),
+    projects: workspace.projects.length,
+    invoices: { count: invoices.length, invoiced, paid },
+  };
+}
