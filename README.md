@@ -165,3 +165,9 @@ The Process page also includes a prominent, thick scroll-drawn loop adapted from
 the supplied SVG path, alongside the existing five-phase progress route. The
 loop starts partially drawn and completes as the section enters the viewport;
 its readable content and static path do not depend on motion support.
+
+## Flutter company app
+
+A separate local-demo Flutter app is in `flutter_app/`; see its README for
+platform setup and commands. It includes services, projects, pricing, process
+and a WhatsApp brief without a backend. The Next.js website remains independent.
