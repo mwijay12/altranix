@@ -430,3 +430,15 @@
     transition: none;
   }
 }
+
+/* On small screens the showcase is part of the page, not a scroll trap. */
+@media (max-width: 767px) {
+  .drumRunway {
+    height: auto;
+    margin-bottom: 32px;
+  }
+  .drumSticky {
+    position: relative;
+    height: auto;
+  }
+}

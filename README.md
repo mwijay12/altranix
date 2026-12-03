@@ -2,7 +2,7 @@
 
 ## Studio admin demo
 
-Visit `/admin` for the Altraware-branded dashboard and quotation builder. The
+Visit `/admin` for the Altraware-branded dashboard, project tasks and document builder. The
 project uses Next.js, TypeScript and Tailwind CSS v4. Components live in
 `src/components`, reusable UI components in `src/components/ui`, and global
 styles in `src/app/globals.css` (with additional tokens in `src/styles`). The
@@ -10,11 +10,21 @@ styles in `src/app/globals.css` (with additional tokens in `src/styles`). The
 
 The admin is a customized, Corbel-inspired implementation, not the original
 Corbel component. It uses `motion` and `lucide-react`. It is a front-end demo:
-project records are examples, drafts are held only in component state, and there
-is no authentication or backend. Do not use it for sensitive client data until
-access control and storage are implemented. In Documents, edit the quotation
-and select **Print / Save PDF**, then choose your browser's PDF destination.
-Review and agree the sample terms before sending.
+project and client records start as examples. Changes and saved quotations are
+stored in unencrypted local browser storage; unsaved quotation edits are lost
+when leaving the Documents view. There is no authentication, backend or sync. Do not use it for sensitive client data until
+access control and storage are implemented. Tasks can be linked to projects and updated as work progresses. Project details
+open filtered tasks or start a prefilled quotation. In Documents, create a
+quotation or invoice with line items, discount and an
+explicit tax rate, then choose **Print / Save PDF** and select your browser’s
+PDF destination. Saved quotations can start invoice drafts. Invoice payments may be recorded or
+removed manually, and the outstanding balance is calculated from those records;
+no payment processing, verification or refund takes place. Review the terms,
+tax treatment and payment details before sending. Settings can export or restore a JSON backup; that file contains
+unencrypted client data and must be stored securely.
+
+Run `node --experimental-strip-types --test tests/admin-data.test.mjs` (Node
+22+) to check document calculations, migration and backup validation.
 
 The repository already has the usual shadcn-style `src/components/ui` folder,
 but does not have a shadcn CLI configuration. If you need to add shadcn
