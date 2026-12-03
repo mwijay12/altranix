@@ -5,6 +5,7 @@ import { ArrowRight, Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake } fro
 import styles from "./process.module.css";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
+import { ScrollStatement } from "@/components/ScrollStatement";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -75,6 +76,8 @@ export default function ProcessPage() {
           </div>
         </div>
       </section>
+
+      <ScrollStatement eyebrow="FROM IDEA TO IMPACT" number="02" lines={["A good idea.", "A clear plan.", "A better outcome."]} description="Every phase has a purpose, a set of deliverables and a moment for you to review what comes next." />
 
       {/* Delivery, seen live */}
       <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/35">
