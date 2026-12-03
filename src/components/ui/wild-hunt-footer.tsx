@@ -95,7 +95,7 @@ export default function WildHuntFooter({ wordmark = "altraware", image, tagline 
     </div>
     <div className={styles.footerBody}>
       <div className={styles.content}>
-        <div className={styles.brandArea}><Link className={styles.brand} href="/" aria-label="Altraware Technology home"><span className={styles.logoPlate}><img src="/altraware-logo.png" alt="" width="40" height="31"/></span><span>altraware<span className={styles.brandDot}>.</span></span></Link><p>{tagline}</p><span className={styles.coordinates}><i/> {sideNote}</span></div>
+        <div className={styles.brandArea}><Link className={styles.brand} href="/#top" aria-label="Altraware Technology home"><span className={styles.logoPlate}><img src="/altraware-logo.png" alt="" width="40" height="31"/></span><span>altraware<span className={styles.brandDot}>.</span></span></Link><p>{tagline}</p><span className={styles.coordinates}><i/> {sideNote}</span></div>
         <div className={styles.columns}>{columns.map(column => <nav key={column.title} aria-label={`Footer ${column.title}`}><h3>{column.title}</h3><ul>{column.links.map(link => <li key={link.label}>{link.external || /^(mailto:|tel:|https?:)/.test(link.href) ? <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noreferrer" : undefined}>{link.label}{link.external && <span aria-hidden="true"> ↗</span>}</a> : <Link href={link.href}>{link.label}</Link>}</li>)}</ul></nav>)}</div>
       </div>
       <div className={styles.legal}><span>{legal}</span><span>{colophon}</span>{backToTop && <a href="#">Back to top ↑</a>}</div>
