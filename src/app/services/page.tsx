@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
+import { ScrollStatement } from "@/components/ScrollStatement";
 import PixelHeatHero from "@/components/ui/kiln-pixel-heat-hero";
 import motionStyles from "@/components/PageMotion.module.css";
 import styles from "./services.module.css";
@@ -44,6 +45,8 @@ export default function ServicesPage() {
           <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="25" y="35" width="135" height="110" rx="12"/><rect x="120" y="80" width="70" height="110" rx="12"/><path d="M25 65h135M40 50h4m8 0h4m8 0h4M132 108h46M132 121h34M145 177h20"/></svg>
         </div>
       </section>
+
+      <ScrollStatement eyebrow="THE ALTRAWARE APPROACH" number="01" lines={["Built with purpose.", "Made for people.", "Ready to grow."]} description="From the first sketch to launch, we make technology feel clear, useful and distinctly yours." />
 
       {/* Interactive Craft Selector */}
       <section id="service-selector" className="scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
