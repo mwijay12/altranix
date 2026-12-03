@@ -9,6 +9,7 @@ import motionStyles from "@/components/PageMotion.module.css";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
+import { ScrollHeading } from "@/components/ScrollHeading";
 
 export const metadata: Metadata = {
   title: "About — Our Roots",
@@ -105,9 +106,7 @@ export default function AboutPage() {
           <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             What we do
           </p>
-          <h2 className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl">
-            Three areas. <span className="italic">One standard.</span>
-          </h2>
+          <ScrollHeading first="Three areas." accent="One standard." className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl" />
 
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {THREE_AREAS.map((area, index) => {
