@@ -8,6 +8,7 @@ import { CtaBand } from "@/components/CtaBand";
 import motionStyles from "@/components/PageMotion.module.css";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
+import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 
 export const metadata: Metadata = {
   title: "About — Our Roots",
@@ -87,7 +88,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><h2>Good technology begins with <span>listening.</span></h2><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
+      <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><TextScrollReveal as="h2" text="Good technology begins with listening." preset="blur-reveal" theme="dark" className="!mx-0 !max-w-none !items-start !px-0 !py-0 !text-left"/><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
 
       <ApertureScroll
         titleStart="From idea"

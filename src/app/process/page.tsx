@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake } from "lucide-react";
 import styles from "./process.module.css";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
+import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -132,9 +133,7 @@ export default function ProcessPage() {
       {/* Bottom CTA */}
       <section className={styles.finalSection}>
         <div className="mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
-          <h2 className="font-serif-display text-4xl text-[var(--ink-primary)] sm:text-5xl">
-            Ready to walk the <span className="italic">path</span> with us?
-          </h2>
+          <TextScrollReveal as="h2" text="Ready to walk the path with us?" preset="slide" className="!max-w-none !px-0 !py-0"/>
           <p className="mx-auto mt-4 max-w-xl text-base text-[var(--ink-secondary)]">
             Phase one costs you a conversation. Everything after that is
             written down.
