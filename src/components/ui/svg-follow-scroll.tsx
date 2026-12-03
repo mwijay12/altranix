@@ -22,12 +22,13 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 75%"] });
+  const snakeProgress = useTransform(scrollYProgress, [0, 0.85], [0.06, 1]);
   const routePath = path ?? (snake ? SNAKE_PATH : DEFAULT_PATH);
   return <div ref={ref} className={`${styles.timeline} ${className}`}>
     <svg className={`${styles.route} ${snake ? styles.snakeRoute : ""}`} viewBox={snake ? "0 0 100 1000" : "0 0 64 1000"} preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
       <path d={routePath} className={styles.track} vectorEffect="non-scaling-stroke" />
       {hydrated && !reduced
-        ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: scrollYProgress }} />
+        ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: snake ? snakeProgress : scrollYProgress }} />
         : <path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" />}
     </svg>
     {children}

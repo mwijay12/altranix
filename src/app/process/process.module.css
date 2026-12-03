@@ -20,3 +20,9 @@
 /* Space for one continuous route to turn around the phase cards. */
 .phase{padding-right:clamp(28px, 5vw, 70px);padding-bottom:56px}
 @media(max-width:767px){.phase{padding-right:18px;padding-left:36px;padding-bottom:46px}}
+
+/* Keep the orange route visible across card surfaces while putting all copy above it. */
+.phaseCard{isolation:auto;animation:none!important}
+.phaseCard > :not(.phaseSticker){position:relative;z-index:3;text-shadow:0 1px 5px #1b1e22,0 0 8px #1b1e22}
+.phaseSticker{z-index:1}
+.phaseIndex{z-index:3}
