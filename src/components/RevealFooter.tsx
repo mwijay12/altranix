@@ -11,6 +11,11 @@ export function RevealFooter() {
         <FilmGrain opacity={0.05} />
 
         <div className={styles.inner}>
+          <div className={styles.invitation}>
+            <div><p className={styles.invitationLabel}>HAVE SOMETHING IN MIND?</p><h2>Let’s make it useful.</h2><p>Start with an idea. We’ll find the right next step together.</p></div>
+            <Link href="/contact" className={styles.invitationLink}>Start a project <span aria-hidden="true">↗</span></Link>
+            <svg className={styles.invitationArt} viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="47"/><circle cx="60" cy="60" r="27"/><path d="M13 60h94M60 13v94M27 27l66 66M93 27L27 93"/></svg>
+          </div>
           <div className={styles.columns}>
             <div>
               <Link href="/" className={styles.brandLockup}>
@@ -46,7 +51,7 @@ export function RevealFooter() {
                   <Link href="/platforms">Faida POS &amp; CareTrack</Link>
                 </li>
                 <li>
-                  <Link href="/impact">Impact (11 live)</Link>
+                  <Link href="/impact">Selected work</Link>
                 </li>
               </ul>
             </nav>
@@ -83,17 +88,14 @@ export function RevealFooter() {
                   {SITE_INFO.phone}
                 </a>
                 <span className={styles.metaText}>{SITE_INFO.hours}</span>
-                <span className={styles.metaText}>
-                  BRELA Registered · PDPA 2022
-                </span>
               </div>
             </div>
           </div>
         </div>
 
         <div className={styles.legalRow}>
-          <span>© 2026 Altraware Technology. All rights reserved.</span>
-          <span>100% Source Code Ownership · Written SLA</span>
+          <span>© {new Date().getFullYear()} Altraware Technology. All rights reserved.</span>
+          <span>Made in Dar es Salaam</span>
         </div>
 
         <div className={styles.wordmarkWrap}>

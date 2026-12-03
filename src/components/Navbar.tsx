@@ -58,6 +58,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-[40px] items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition-colors duration-200",
                   active
