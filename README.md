@@ -120,3 +120,16 @@ The Process roadmap uses an AI-generated abstract route artwork as a decorative
 background; it does not depict a client project. The contact page's next-steps
 story reflects the current WhatsApp-only brief flow. Scroll-timeline effects are
 progressive enhancements with static, readable fallbacks.
+
+## Scroll-following SVG roadmap
+
+`src/components/ui/svg-follow-scroll.tsx` is an Altraware adaptation of the
+provided Skiper19 example, with an example in `svg-follow-scroll-demo.tsx`.
+`SvgFollowScroll` wraps the content whose height determines the drawing, accepts
+`children`, optional `className` and an optional SVG `path` using the 64×1000
+viewBox. The Process phases use it for a curving route. Framer Motion is already
+installed; no provider or external images are required. The route is decorative,
+and remains fully visible with reduced motion or without JavaScript. The path
+tracks scroll both forwards and backwards; phase navigation and text remain
+usable independently. `src/components/ui` is the existing shadcn-style component
+path; CLI setup instructions are above.
