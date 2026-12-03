@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
+import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { useApp } from "./Providers";
 import { PROJECTS, TESTIMONIALS, SITE_INFO } from "@/data/altraware";
@@ -145,6 +146,7 @@ export function AppSection() {
             >
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
+            <MobileMenu pathname="/" />
             <Link href="/contact" className={styles.stickyCta}>
               <span>Start project</span>
               <ArrowUpRight size={14} />
