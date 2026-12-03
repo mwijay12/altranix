@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake } from "lucide-react";
@@ -8,11 +8,7 @@ import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 import { ScrollStatement } from "@/components/ScrollStatement";
 import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
 
-export const metadata: Metadata = {
-  title: "Our Process — A Clear Njia",
-  description:
-    "Five written phases from Discovery & Scope to Launch & Care. Approve each step before we bill the next.",
-};
+export const metadata = pageSeo("/process", "Our five-phase process", "Discover the Altraware project process, from discovery and scope to launch, care and support.");
 
 const PHASE_ICONS = [Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake];
 

@@ -114,7 +114,7 @@ export default function ImpactPage() {
             {visibleProjects.map((project) => (
               <article key={project.id} className={styles.project}>
                 <div className={styles.media}>
-                  <img src={project.image} alt={`Preview of ${project.title}`} loading="lazy" decoding="async" className={styles.image} />
+                  <img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} />
                   <span className={styles.number}>{project.number} / {project.category}</span>
                   <svg className={styles.graphic} viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg>
                 </div>

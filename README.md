@@ -133,3 +133,26 @@ and remains fully visible with reduced motion or without JavaScript. The path
 tracks scroll both forwards and backwards; phase navigation and text remain
 usable independently. `src/components/ui` is the existing shadcn-style component
 path; CLI setup instructions are above.
+
+## Brand intro and search visibility
+
+`src/components/ui/amour-sunrise-preloader.tsx` and its demo adapt the supplied
+sunrise idea into a short Altraware brand intro on Home, using the existing logo.
+It is decorative rather than a real progress meter: it doesn't wait for assets,
+hides no content from crawlers or no-JavaScript users, doesn't trap interaction,
+plays at most once per browser session where storage is available, and is
+skipped for reduced motion. `durationMs`, `word`, `caption`, and demo `loop`
+are optional; no additional dependencies, assets or providers are required.
+
+The public pages have page-specific metadata, canonical paths, a 1200×630 social
+card, robots.txt and a sitemap (including relevant image URLs). The admin and
+portal previews remain noindex; Vercel preview deployments are also noindex.
+The URL shown in the user's deployment screenshot is the temporary default
+canonical origin. **Set `NEXT_PUBLIC_SITE_URL` to the final public origin in
+Vercel for production before indexing**, then redeploy. Do not set it to a
+preview domain. Submit `/sitemap.xml` in Google Search Console for that
+verified property and inspect key URLs and images after deployment. SEO tags
+and sitemaps cannot guarantee indexing or rankings. Real stock photos are
+identified above; decorative generated artwork is not presented as a client
+project. Check accessibility, actual search indexing, and social sharing with
+real browsers/crawlers after deployment.
