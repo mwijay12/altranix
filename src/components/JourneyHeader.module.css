@@ -123,3 +123,7 @@
     font-size: 12px;
   }
 }
+/* This is the same storytelling nav, carried over the seam and into the page. */
+.header{position:fixed;z-index:60}
+.navPill,.brand{background:rgba(11,13,18,.92)}
+@media(max-width:760px),(prefers-reduced-motion:reduce){.header{display:none}}

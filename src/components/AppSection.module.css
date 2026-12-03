@@ -474,3 +474,7 @@
 }
 @keyframes rhythmDrift{to{stroke-dashoffset:-72}}@keyframes orbitLines{to{transform:rotate(360deg)}}@keyframes nodePulse{50%{opacity:.4;transform:scale(.65)}}
 @media(max-width:767px){.grid{padding:26px;margin-bottom:28px}.closingBand{padding:28px}.rhythm{margin:24px 0}.storyDiagram{min-height:290px}}
+/* The desktop journey header remains the only nav after the seam. Mobile and
+   reduced-motion users retain their accessible, static studio bar. */
+.desktopTools{display:none;align-items:center;gap:8px}.studioTools{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.desktopTools button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border-hairline);border-radius:99px;background:var(--bg-surface);color:var(--ink-primary);font:600 12px var(--font-mono)}.desktopTools button:focus-visible{outline:2px solid #e84a27;outline-offset:3px}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){.stickyBar{display:none}.desktopTools{display:flex}.main{scroll-margin-top:90px}}

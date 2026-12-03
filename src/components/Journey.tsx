@@ -83,6 +83,7 @@ export function Journey() {
       <div className={styles.staticBottom}><span>01 / MIZIZI YA NYUMBANI</span><span>SCROLL TO EXPLORE ↓</span></div>
       <svg className={styles.staticArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="96"/><circle cx="120" cy="120" r="60"/><path d="M24 120h192M120 24v192M52 52l136 136M188 52L52 188"/><circle cx="120" cy="120" r="9"/></svg>
     </section>
+    <JourneyHeader ref={header} />
     <section
       ref={journey}
       className={styles.journey}
@@ -90,7 +91,6 @@ export function Journey() {
     >
       <div ref={stage} className={styles.stage}>
         <canvas ref={canvas} className={styles.light} aria-hidden="true" />
-        <JourneyHeader ref={header} />
         <div ref={introRef} className={styles.intro}>
           {INTRO_LINES.map((line) => (
             <span key={line}>{line}</span>
