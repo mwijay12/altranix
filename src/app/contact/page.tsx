@@ -329,6 +329,7 @@ function ContactBriefForm() {
             >
               Project notes · Maelezo ya mradi
             </label>
+            <p className={styles.briefPrompt}><span>THINKING PROMPT</span> <span className={styles.typedPrompt}>What would make your day easier?</span></p>
             <textarea
               id="contact-notes"
               rows={4}

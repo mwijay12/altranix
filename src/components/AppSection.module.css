@@ -499,3 +499,10 @@
 @supports (animation-timeline:view()) { @media (prefers-reduced-motion:no-preference) {
  .metricRing{animation:metricDraw linear both;animation-timeline:--metric-entrance;animation-range:entry 0% entry 100%}
 }}
+/* Original commissioned-style artwork supports, rather than replaces, project screenshots. */
+.drumSection{position:relative;overflow:hidden;isolation:isolate;border-radius:24px}
+.workArtwork{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,15,17,.96),rgba(13,15,17,.77) 58%,rgba(13,15,17,.35)),url('/images/work-studio-art.webp') center 50% / cover no-repeat}
+.drumHeader{position:relative;padding:clamp(30px,5vw,65px);color:#fff}.drumHeader .bandTitle,.drumHeader .inlineLink{color:#fff}.drumHeader .eyebrow{color:#ff9b76}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.workArtwork{animation:work-art-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}}}
+@keyframes work-art-drift{from{transform:scale(1.1) translateY(-2%)}to{transform:scale(1.1) translateY(2%)}}
+@media(max-width:767px){.stickyActions .stickyCta,.stickyActions .stickyCta:hover{opacity:1;background:#e84a27;color:#fff}.drumHeader{padding:30px 24px}.workArtwork{background-position:65% center}}

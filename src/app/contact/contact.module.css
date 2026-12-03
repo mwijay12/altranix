@@ -5,3 +5,6 @@
   .heroNote { animation:contact-note-in .7s .15s ease-out both; }
 }
 @keyframes contact-note-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.briefPrompt{margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.5;color:var(--ink-secondary)}.briefPrompt>span:first-child{font:700 9px var(--font-mono);letter-spacing:.1em;color:var(--accent-terracotta)}.typedPrompt{display:inline-block;vertical-align:bottom}
+@media(prefers-reduced-motion:no-preference){.typedPrompt{white-space:nowrap;overflow:hidden;max-width:100%;animation:brief-type 2.3s steps(36,end) both;border-right:2px solid #e84a27}.typedPrompt{animation:brief-type 2.3s steps(36,end) both,brief-caret .7s step-end 4}}
+@keyframes brief-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes brief-caret{50%{border-color:transparent}to{border-color:transparent}}

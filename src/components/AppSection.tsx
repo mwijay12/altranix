@@ -237,6 +237,7 @@ export function AppSection() {
 
           {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
           <section className={styles.drumSection}>
+            <div className={styles.workArtwork} aria-hidden="true" />
             <div className={styles.drumHeader}>
               <div>
                 <p className={styles.eyebrow}>• Kazi zetu · Live demo sites</p>
