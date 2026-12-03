@@ -278,8 +278,17 @@
   margin-bottom: 0;
 }
 
-.drumBreakout {
+.drumRunway {
+  position: relative;
+  z-index: 35;
+  height: 145svh;
   margin: 0 calc(-1 * var(--gutter)) 48px;
+}
+
+.drumSticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
 }
 
 .eyebrow {

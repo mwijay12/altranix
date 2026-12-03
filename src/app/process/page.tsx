@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
 import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
+import { ProcessStepDeck } from "@/components/ProcessStepDeck";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -52,6 +53,9 @@ export default function ProcessPage() {
           </p>
         </div>
       </section>
+
+      {/* Interactive 5-Phase Curling Card Deck */}
+      <ProcessStepDeck />
 
       {/* 5 Phases Timeline */}
       <section className="border-b border-[var(--border-hairline)]">
