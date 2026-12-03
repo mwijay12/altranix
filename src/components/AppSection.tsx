@@ -62,8 +62,8 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
     caption: "E-commerce · Footwear shopping experience",
   },
   "aymi-africa": {
-    title: "AYMI Africa",
-    caption: "Non-profit · Pan-African youth leadership hub",
+    title: "AYMI Africa Hub",
+    caption: "Non-profit · 2026 · Pan-African youth movement",
   },
   "volta-rentals": {
     title: "Volta Rentals",
@@ -102,7 +102,7 @@ export function AppSection() {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, []);
-  const featuredIds = ["faida-pos", "uaut-connect", "nike-tz", "caretrack"];
+  const featuredIds = ["faida-pos", "uaut-connect", "aymi-africa", "caretrack"];
   const drumItems: DrumItem[] = featuredIds.flatMap(id => PROJECTS.filter(p => p.id === id)).map(
     (p) => ({
       src: p.id === "caretrack" ? p.secondaryImage ?? p.image : p.image,
