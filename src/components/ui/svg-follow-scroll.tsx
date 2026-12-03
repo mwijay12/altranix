@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import styles from "./svg-follow-scroll.module.css";
 
 /** A narrow, looping route for long editorial timelines. Coordinates are normalized to the viewBox. */
+const SNAKE_PATH = "M12 0 C30 10 87 0 95 35 C104 75 100 125 82 145 C65 164 13 145 5 175 C-4 205 2 260 18 275 C35 290 89 275 96 305 C104 335 98 390 82 405 C65 420 12 405 5 435 C-3 465 2 520 18 535 C35 550 89 535 96 565 C104 595 98 650 82 665 C65 680 12 665 5 695 C-3 725 2 780 18 795 C35 810 89 795 96 825 C104 855 98 915 82 935 C65 955 25 950 12 1000";
 const DEFAULT_PATH = "M32 0 C32 40 6 55 6 100 S58 155 58 200 S6 255 6 300 S58 355 58 400 S6 455 6 500 S58 555 58 600 S6 655 6 700 S58 755 58 800 S6 855 6 900 S32 955 32 1000";
 const subscribe = () => () => {};
 
@@ -12,20 +13,22 @@ export interface SvgFollowScrollProps {
   children: ReactNode;
   className?: string;
   path?: string;
+  snake?: boolean;
 }
 
 /** The content controls the height; the path follows its scroll progress, in both directions. */
-export function SvgFollowScroll({ children, className = "", path = DEFAULT_PATH }: SvgFollowScrollProps) {
+export function SvgFollowScroll({ children, className = "", path, snake = false }: SvgFollowScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 80%"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 75%"] });
+  const routePath = path ?? (snake ? SNAKE_PATH : DEFAULT_PATH);
   return <div ref={ref} className={`${styles.timeline} ${className}`}>
-    <svg className={styles.route} viewBox="0 0 64 1000" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-      <path d={path} className={styles.track} vectorEffect="non-scaling-stroke" />
+    <svg className={`${styles.route} ${snake ? styles.snakeRoute : ""}`} viewBox={snake ? "0 0 100 1000" : "0 0 64 1000"} preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+      <path d={routePath} className={styles.track} vectorEffect="non-scaling-stroke" />
       {hydrated && !reduced
-        ? <motion.path d={path} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: scrollYProgress }} />
-        : <path d={path} className={styles.progress} vectorEffect="non-scaling-stroke" />}
+        ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: scrollYProgress }} />
+        : <path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" />}
     </svg>
     {children}
   </div>;
@@ -50,21 +53,4 @@ export function ScrollScribble() {
     <div className={styles.scribbleCopy}><p>THE PATH IS NEVER A STRAIGHT LINE · 01</p><h2 id="scribble-title">From an idea<br/><em>to something real.</em></h2><p>We listen, shape, build and learn together — one clear step at a time.</p><a href="#the-journey">Follow the five phases <span aria-hidden="true">↓</span></a></div>
     <svg className={styles.scribbleArt} viewBox="450 -25 835 565" fill="none" aria-hidden="true" focusable="false"><path d={SCRIBBLE} className={styles.scribbleTrack}/>{hydrated && !reduced ? <motion.path d={SCRIBBLE} className={styles.scribbleStroke} style={{ pathLength: length }}/> : <path d={SCRIBBLE} className={styles.scribbleStroke}/>}</svg>
   </section>;
-}
-
-/** A generous looping stroke around each phase, driven by that card's own viewport progress. */
-export function PhaseLoop({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end center"] });
-  const length = useTransform(scrollYProgress, [0, 1], [.4, 1]);
-  const loop = "M4 200 C-8 160 -8 10 15 5 C155 -5 365 8 620 5 C820 5 1050 -40 1025 28 C1008 70 954 36 975 -5 C996 -40 1035 18 1005 120 C1003 210 1015 340 995 395 C830 405 600 388 390 395 C170 402 -30 425 -18 378 C-10 348 30 355 24 388";
-  return <div ref={ref} className={styles.phaseLoop}>
-    <svg className={styles.loopArt} viewBox="0 0 1000 400" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-      <path d={loop} className={styles.loopTrack} vectorEffect="non-scaling-stroke"/>
-      {hydrated && !reduced ? <motion.path d={loop} className={styles.loopStroke} vectorEffect="non-scaling-stroke" style={{ pathLength: length }}/> : <path d={loop} className={styles.loopStroke} vectorEffect="non-scaling-stroke"/>}
-    </svg>
-    <div className={styles.loopContent}>{children}</div>
-  </div>;
 }
