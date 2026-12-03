@@ -1,11 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
-import { MobileMenu } from "./MobileMenu";
 import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { useApp } from "./Providers";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
@@ -86,8 +85,17 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 };
 
 export function AppSection() {
-  const { currency, toggleCurrency, theme, toggleTheme, formatPrice } =
-    useApp();
+  const { formatPrice } = useApp();
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nodes = mainRef.current?.querySelectorAll<HTMLElement | SVGElement>("[data-motion]");
+    if (!nodes || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.toggleAttribute("data-in-view", entry.isIntersecting));
+    }, { threshold: 0.1 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
   const drumItems: DrumItem[] = PROJECTS.filter((p) => DRUM_TITLES[p.id]).map(
     (p) => ({
       src: p.image,
@@ -99,60 +107,9 @@ export function AppSection() {
   );
 
   return (
-    <main id="app" className={styles.main}>
+    <main ref={mainRef} id="app" tabIndex={-1} className={styles.main}>
       <FilmGrain opacity={0.035} />
       <BlueprintGrid />
-
-      {/* Persistent sticky studio bar */}
-      <div className={styles.stickyBar}>
-        <div className={styles.stickyInner}>
-          <Link href="#top" className={styles.stickyBrand}>
-            <span className={styles.stickyLogoPlate}>
-              <img
-                src="/altraware-logo.png"
-                alt="Altraware"
-                width={32}
-                height={23}
-              />
-            </span>
-            <span>altraware</span>
-          </Link>
-
-          <nav className={styles.stickyNav} aria-label="Studio navigation">
-            <Link href="/about">About</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/platforms">Platforms</Link>
-            <Link href="/impact">Impact</Link>
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/process">Process</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-
-          <div className={styles.stickyActions}>
-            <button
-              type="button"
-              onClick={toggleCurrency}
-              aria-label="Toggle Currency TZS or USD"
-              className={styles.pillControl}
-            >
-              {currency}
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle light or dark theme"
-              className={styles.pillControl}
-            >
-              {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
-            <MobileMenu pathname="/" />
-            <Link href="/contact" className={styles.stickyCta}>
-              <span>Start project</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </div>
 
       <div className={styles.inner}>
         <div className={styles.container}>
@@ -200,10 +157,10 @@ export function AppSection() {
               <p>Good software starts with understanding the work, the people and the places it needs to serve.</p>
               <Link href="/process" className={styles.storyLink}>Our approach <ArrowUpRight size={17}/></Link>
             </div>
-            <div className={styles.storyDiagram}>
+            <div className={styles.storyDiagram} data-motion>
               <svg viewBox="0 0 520 360" fill="none" aria-hidden="true" className={styles.storySvg}>
-                <circle cx="260" cy="180" r="132"/><circle cx="260" cy="180" r="93"/><circle cx="260" cy="180" r="54"/>
-                <path d="M28 180H492M260 15V345M95 74L425 286M425 74L95 286"/>
+                <g className={styles.storyRings}><circle cx="260" cy="180" r="132"/><circle cx="260" cy="180" r="93"/><circle cx="260" cy="180" r="54"/>
+                <path d="M28 180H492M260 15V345M95 74L425 286M425 74L95 286"/></g>
                 <circle cx="260" cy="180" r="12" className={styles.storyDot}/><circle cx="128" cy="180" r="5" className={styles.storyDot}/><circle cx="353" cy="180" r="5" className={styles.storyDot}/>
               </svg>
               <div className={styles.storyBadge}><span>THE IDEA</span><strong>→</strong><span>THE PEOPLE</span><strong>→</strong><span>THE PRODUCT</span></div>

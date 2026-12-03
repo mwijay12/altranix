@@ -7,6 +7,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { SiteChrome } from "@/components/SiteChrome";
+import { RouteCurtain } from "@/components/RouteCurtain";
 
 export const metadata: Metadata = {
   title: {
@@ -38,6 +39,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <Providers>
+          <RouteCurtain />
           <SiteChrome>{children}</SiteChrome>
         </Providers>
       </body>
