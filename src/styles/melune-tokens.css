@@ -91,12 +91,21 @@
   }
 }
 
+@media (min-width: 1200px) {
+  :root {
+    --aside-width: 268px;
+    --type-aside: 15px;
+    --type-hero-line: 14px;
+    --gutter: clamp(32px, 3.2vw, 56px);
+  }
+}
+
 @media (min-width: 1800px) {
   :root {
     --type-feature: 18px;
     --type-feature-title: 25px;
     --type-aside: 16px;
-    --aside-width: 230px;
+    --aside-width: 290px;
   }
 }
 
