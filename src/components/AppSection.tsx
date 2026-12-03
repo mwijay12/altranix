@@ -214,8 +214,10 @@ export function AppSection() {
           </section>
         </div>
 
-        <div className={styles.drumBreakout}>
-          <WordDrum items={drumItems} spacing={20} releaseAtEdges />
+        <div className={styles.drumRunway}>
+          <div className={styles.drumSticky}>
+            <WordDrum items={drumItems} spacing={20} releaseAtEdges />
+          </div>
         </div>
 
         <div className={styles.container}>
