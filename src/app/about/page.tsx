@@ -7,6 +7,7 @@ import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
 import motionStyles from "@/components/PageMotion.module.css";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
+import { IrisScroll } from "@/components/ui/iris-scroll";
 import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 import { ScrollHeading } from "@/components/ScrollHeading";
@@ -175,7 +176,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* IrisScroll Full-Screen Visual Reveal */}
+      {/* Restored iris reveal; keep the newer Faida story as the next chapter. */}
+      <IrisScroll text="Every system we ship begins in Dar es Salaam." at={6} image={{ src: "/images/dar-retail-pos.png", alt: "Illustration of a retailer using a point-of-sale terminal" }} length={1.5} ground="#060709" ink="#f7f5f0" weight={500}>
+        <div className="flex min-h-[560px] h-full flex-col justify-end bg-[linear-gradient(0deg,rgba(6,7,9,0.85),rgba(6,7,9,0.15)_65%)] p-6 pb-12 text-[#f7f5f0] md:p-[5vw] md:pb-[7vh]">
+          <h3 className="max-w-[14ch] text-[clamp(2.4rem,5.8vw,5.2rem)] leading-[.98] tracking-[-.04em]">Mizizi ya nyumbani. Ufundi wa dunia.</h3>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">From retail to education and care, we build around the people and everyday work that matter.</p>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/impact" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e84a27] px-6 text-sm font-semibold text-white">Explore our work <ArrowRight size={16}/></Link><Link href="/platforms" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/50 bg-black/50 px-6 text-sm font-semibold text-white">See our platforms <ArrowRight size={16}/></Link></div>
+        </div>
+      </IrisScroll>
       <AboutIrisShowcase />
 
       {/* Why Altraware */}

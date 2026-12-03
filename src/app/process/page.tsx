@@ -6,7 +6,7 @@ import styles from "./process.module.css";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 import { ScrollStatement } from "@/components/ScrollStatement";
-import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
+import { ScrollScribble, SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
 
 export const metadata = pageSeo("/process", "Our five-phase process", "Discover the Altraware project process, from discovery and scope to launch, care and support.");
 
@@ -55,6 +55,8 @@ export default function ProcessPage() {
           <svg className={styles.heroArt} viewBox="0 0 260 260" aria-hidden="true" fill="none"><circle cx="130" cy="130" r="104"/><circle cx="130" cy="130" r="70"/><path d="M26 130h208M130 26v208M58 58l144 144M202 58L58 202"/><circle cx="130" cy="130" r="12"/></svg>
         </div>
       </section>
+
+      <ScrollScribble />
 
       {/* A readable journey first; motion progressively enhances it. */}
       <section id="the-journey" className={styles.journey}>
