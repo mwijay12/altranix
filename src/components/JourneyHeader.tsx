@@ -1,11 +1,12 @@
 import React, { type Ref } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import styles from "./JourneyHeader.module.css";
 
 export function JourneyHeader({ ref }: { ref: Ref<HTMLElement> }) {
   return (
     <header ref={ref} className={styles.header} inert>
-      <nav className={styles.nav} aria-label="Primary navigation">
+      <nav className={styles.navPill} aria-label="Primary navigation">
         <Link href="/about" className={styles.hideMobile}>
           About
         </Link>
@@ -13,17 +14,28 @@ export function JourneyHeader({ ref }: { ref: Ref<HTMLElement> }) {
         <Link href="/platforms">Platforms</Link>
         <Link href="/impact">Work</Link>
       </nav>
+
       <a className={styles.brand} href="#top" aria-label="Altraware home">
-        <img src="/altraware-logo.png" alt="Altraware" width="46" height="33" />
+        <span className={styles.logoPlate}>
+          <img
+            src="/altraware-logo.png"
+            alt="Altraware"
+            width="36"
+            height="26"
+          />
+        </span>
+        <span className={styles.brandText}>altraware</span>
       </a>
-      <div className={styles.rightNav}>
-        <Link href="/pricing" className={styles.hideMobile}>
-          Pricing
+
+      <div className={styles.rightCluster}>
+        <nav className={`${styles.navPill} ${styles.hideMobile}`} aria-label="Engagement links">
+          <Link href="/pricing">Pricing</Link>
+          <Link href="/process">Process</Link>
+        </nav>
+        <Link href="/contact" className={styles.ctaPill}>
+          <span>Start project</span>
+          <ArrowUpRight size={14} />
         </Link>
-        <Link href="/process" className={styles.hideMobile}>
-          Process
-        </Link>
-        <Link href="/contact">Start project ↗</Link>
       </div>
     </header>
   );
