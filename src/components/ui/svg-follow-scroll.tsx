@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useSyncExternalStore, type ReactNode } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import styles from "./svg-follow-scroll.module.css";
 
@@ -16,20 +16,71 @@ export interface SvgFollowScrollProps {
   snake?: boolean;
 }
 
-/** The content controls the height; the path follows its scroll progress, in both directions. */
+type SnakeGeometry = { path: string; width: number; height: number };
+
+/** Build one continuous route from the actual card positions, including at mobile widths. */
+function measureSnake(container: HTMLElement): SnakeGeometry | null {
+  const box = container.getBoundingClientRect();
+  const cards = Array.from(container.querySelectorAll(":scope > article"));
+  if (!box.width || !box.height || !cards.length) return null;
+  const left = Math.max(8, box.width * .035);
+  const right = box.width - left;
+  const ys = cards.map(card => {
+    const rect = card.getBoundingClientRect();
+    return rect.top - box.top + Math.min(rect.height * .45, rect.height - 25);
+  });
+  let route = `M ${left} ${ys[0]}`;
+  ys.forEach((y, i) => {
+    const toRight = i % 2 === 0;
+    const from = toRight ? left : right;
+    const to = toRight ? right : left;
+    const distance = to - from;
+    route += ` C ${from + distance * .25} ${y - 8}, ${from + distance * .75} ${y + 8}, ${to} ${y}`;
+    if (i < ys.length - 1) {
+      const next = ys[i + 1];
+      const outward = toRight ? box.width - 3 : 3;
+      route += ` C ${outward} ${y + (next-y)*.1}, ${outward} ${next - (next-y)*.1}, ${to} ${next}`;
+    }
+  });
+  return {path: route, width: box.width, height: box.height};
+}
+
+/** The content controls the height; the path follows scroll progress in both directions. */
 export function SvgFollowScroll({ children, className = "", path, snake = false }: SvgFollowScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const [geometry, setGeometry] = useState<SnakeGeometry | null>(null);
+  const [pathLength, setPathLength] = useState(0);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 75%"] });
-  const snakeProgress = useTransform(scrollYProgress, [0, 0.85], [0.06, 1]);
-  const routePath = path ?? (snake ? SNAKE_PATH : DEFAULT_PATH);
+  const dashOffset = useTransform(scrollYProgress, value => pathLength * (1 - Math.min(1, value / .85)));
+  useEffect(() => {
+    const container = ref.current;
+    if (!snake || !container) return;
+    const measure = () => setGeometry(measureSnake(container));
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    container.querySelectorAll(":scope > article").forEach(card => observer.observe(card));
+    measure();
+    return () => observer.disconnect();
+  }, [snake]);
+  useEffect(() => {
+    if (!snake || !geometry || !pathRef.current) return;
+    // A single dash in real, unscaled SVG coordinates prevents repeated orange segments.
+    const length = pathRef.current.getTotalLength();
+    const frame = requestAnimationFrame(() => setPathLength(length));
+    return () => cancelAnimationFrame(frame);
+  }, [geometry, snake]);
+  const routePath = path ?? (snake ? geometry?.path ?? SNAKE_PATH : DEFAULT_PATH);
   return <div ref={ref} className={`${styles.timeline} ${className}`}>
-    <svg className={`${styles.route} ${snake ? styles.snakeRoute : ""}`} viewBox={snake ? "0 0 100 1000" : "0 0 64 1000"} preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-      <path d={routePath} className={styles.track} vectorEffect="non-scaling-stroke" />
-      {hydrated && !reduced
-        ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: snake ? snakeProgress : scrollYProgress }} />
-        : <path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" />}
+    <svg className={`${styles.route} ${snake ? styles.snakeRoute : ""}`} viewBox={snake && geometry ? `0 0 ${geometry.width} ${geometry.height}` : snake ? "0 0 100 1000" : "0 0 64 1000"} preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+      <path ref={pathRef} d={routePath} className={styles.track} vectorEffect={snake && geometry ? undefined : "non-scaling-stroke"} />
+      {snake && geometry && hydrated && !reduced && pathLength > 0
+        ? <motion.path d={routePath} className={styles.progress} style={{ strokeDasharray: `${pathLength} ${pathLength * 2}`, strokeDashoffset: dashOffset }} />
+        : !snake && hydrated && !reduced
+          ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: scrollYProgress }} />
+          : <path d={routePath} className={styles.progress} vectorEffect={snake && geometry ? undefined : "non-scaling-stroke"} />}
     </svg>
     {children}
   </div>;
