@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake } from "lucide-react";
+import styles from "./process.module.css";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
 
 export const metadata: Metadata = {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
   description:
     "Five written phases from Discovery & Scope to Launch & Care. Approve each step before we bill the next.",
 };
+
+const PHASE_ICONS = [Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake];
 
 const GUARANTEES = [
   {
@@ -45,55 +48,29 @@ export default function ProcessPage() {
               Just a clear path.
             </span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-[var(--ink-secondary)]">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--ink-secondary)]">
             Every project follows five written phases. You approve each step
             before we bill the next.
           </p>
+          <div className={styles.heroActions}><a href="#the-journey">Explore the five phases <ArrowRight size={16}/></a><span>01 — 05 · FROM IDEA TO LAUNCH</span></div>
+          <svg className={styles.heroArt} viewBox="0 0 260 260" aria-hidden="true" fill="none"><circle cx="130" cy="130" r="104"/><circle cx="130" cy="130" r="70"/><path d="M26 130h208M130 26v208M58 58l144 144M202 58L58 202"/><circle cx="130" cy="130" r="12"/></svg>
         </div>
       </section>
 
-      {/* 5 Phases Timeline */}
-      <section className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-            {PROCESS_PHASES.map((phase) => (
-              <article
-                key={phase.number}
-                className="grid gap-6 py-10 sm:grid-cols-12 sm:items-start"
-              >
-                <div className="sm:col-span-3">
-                  <span className="font-serif-display tabular-nums text-5xl text-[var(--accent-terracotta)]">
-                    {phase.number}
-                  </span>
-                  <p className="font-mono-tech mt-2 text-sm uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                    {phase.week}
-                  </p>
-                </div>
-
-                <div className="sm:col-span-6">
-                  <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
-                    {phase.title}
-                  </h2>
-                  <p className="mt-2 text-base font-medium text-[var(--ink-primary)]">
-                    {phase.summary}
-                  </p>
-                  <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
-                    {phase.detail}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 sm:col-span-3 sm:justify-end">
-                  {phase.deliverables.map((d) => (
-                    <span
-                      key={d}
-                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-sm text-[var(--ink-primary)]"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
+      {/* A readable journey first; motion progressively enhances it. */}
+      <section id="the-journey" className={styles.journey}>
+        <div className={styles.journeyInner}>
+          <div className={styles.intro}><div><p className={styles.eyebrow}>THE ROADMAP · NJIA YETU</p><h2>Five phases.<br/><span>One shared direction.</span></h2></div><p>From the first conversation to the support after launch, here is what happens at each step. Timelines vary with the project and the agreed scope.</p></div>
+          <nav aria-label="Jump to a project phase" className={styles.phaseNav}>{PROCESS_PHASES.map(phase => <a key={phase.number} href={`#phase-${phase.number}`}><span>{phase.number}</span><span>{phase.title}</span></a>)}</nav>
+          <div className={styles.timeline}>
+            <div className={styles.rail} aria-hidden="true"><span/></div>
+            {PROCESS_PHASES.map((phase, index) => {
+              const Icon = PHASE_ICONS[index];
+              return <article id={`phase-${phase.number}`} key={phase.number} className={styles.phase}>
+                <div className={styles.phaseIndex}><span className={styles.node}/><span>{phase.number}</span><small>PHASE</small></div>
+                <div className={styles.phaseCard}><div className={styles.phaseTop}><span>{phase.week} · ESTIMATED</span><Icon size={25} strokeWidth={1.4} aria-hidden="true"/></div><h3>{phase.title}</h3><p className={styles.summary}>{phase.summary}</p><p className={styles.detail}>{phase.detail}</p><div className={styles.outputs}><span>DELIVERABLES</span><div>{phase.deliverables.map(d => <span key={d}>{d}</span>)}</div></div></div>
+              </article>;
+            })}
           </div>
         </div>
       </section>
@@ -153,7 +130,7 @@ export default function ProcessPage() {
       </section>
 
       {/* Bottom CTA */}
-      <section>
+      <section className={styles.finalSection}>
         <div className="mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
           <h2 className="font-serif-display text-4xl text-[var(--ink-primary)] sm:text-5xl">
             Ready to walk the <span className="italic">path</span> with us?
@@ -165,7 +142,7 @@ export default function ProcessPage() {
           <div className="mt-8">
             <Link
               href="/contact"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#000000] px-7 py-3.5 text-base font-medium text-white transition hover:opacity-80 dark:bg-[#e84a27]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#e84a27] px-7 py-3.5 text-base font-medium text-white transition-colors hover:bg-[#c93a1b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e84a27]"
             >
               <span>Begin phase 01 — Discovery</span>
               <ArrowRight className="h-4 w-4" />

@@ -2,17 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
 import motionStyles from "@/components/PageMotion.module.css";
+import styles from "./services.module.css";
 
 import { cn } from "@/lib/utils";
 
 export default function ServicesPage() {
   const { formatPrice } = useApp();
   const [selectedId, setSelectedId] = useState<string>(SERVICES[0].id);
+  const icons = [Globe2, Smartphone, Layers3];
   const activeCraft =
     SERVICES.find((s) => s.id === selectedId) ?? SERVICES[0];
 
@@ -37,23 +39,26 @@ export default function ServicesPage() {
             operation. Select each craft below to preview deliverables, speed
             targets, and starting investment.
           </p>
+          <a href="#service-selector" className={styles.heroLink}>Explore our services <ArrowDown size={16}/></a>
+          <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="25" y="35" width="135" height="110" rx="12"/><rect x="120" y="80" width="70" height="110" rx="12"/><path d="M25 65h135M40 50h4m8 0h4m8 0h4M132 108h46M132 121h34M145 177h20"/></svg>
         </div>
       </section>
 
       {/* Interactive Craft Selector */}
-      <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
+      <section id="service-selector" className="scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             WHAT WE BUILD
           </p>
           <h2 className="font-serif-display mt-2 text-3xl text-[var(--ink-primary)] sm:text-4xl">
             Find what fits your project.
-          </h2>
+          </h2><p className={styles.sectionHint}>Select a service to see an overview. Prices are starting points; scope and timelines are agreed for each project.</p>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-12">
             {/* Craft Tabs */}
             <div className="space-y-3 lg:col-span-5">
-              {SERVICES.map((svc) => {
+              {SERVICES.map((svc, index) => {
+                const Icon = icons[index];
                 const active = svc.id === activeCraft.id;
                 return (
                   <button
@@ -61,6 +66,7 @@ export default function ServicesPage() {
                     type="button"
                     onClick={() => setSelectedId(svc.id)}
                     aria-pressed={active}
+                    aria-controls="service-overview"
                     className={cn(
                       "w-full rounded-2xl border p-5 text-left transition duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-terracotta)] motion-reduce:transform-none",
                       active
@@ -69,6 +75,7 @@ export default function ServicesPage() {
                     )}
                   >
                     <div className="flex items-center justify-between">
+                      <span className={styles.cardIndex}><Icon size={19} aria-hidden="true"/>
                       <span
                         className={cn(
                           "font-mono-tech text-sm font-semibold",
@@ -78,7 +85,7 @@ export default function ServicesPage() {
                         )}
                       >
                         {svc.number}
-                      </span>
+                      </span></span>
                       <span
                         className={cn(
                           "font-mono-tech text-sm",
@@ -105,7 +112,8 @@ export default function ServicesPage() {
             </div>
 
             {/* Active Craft Detail */}
-            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 sm:p-9 lg:col-span-7">
+            <div id="service-overview" className={`${styles.overview} rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 sm:p-9 lg:col-span-7`}>
+              <p className={styles.selection} aria-live="polite">Showing: {activeCraft.title}</p>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-1.5">
                   {activeCraft.tags.map((tag) => (
@@ -157,6 +165,10 @@ export default function ServicesPage() {
                   <ArrowDown className="h-3.5 w-3.5" />
                 </a>
                 <Link
+                  href={`/contact?package=${encodeURIComponent(activeCraft.id)}`}
+                  className={styles.briefLink}
+                >Discuss {activeCraft.title} <ArrowRight size={15}/></Link>
+                <Link
                   href="/pricing"
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)]"
                 >
@@ -175,7 +187,7 @@ export default function ServicesPage() {
           <div
             key={svc.id}
             id={svc.id}
-            className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+            className={`${styles.detailSection} mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20`}
           >
             <div className="grid items-start gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
@@ -198,7 +210,8 @@ export default function ServicesPage() {
                   </span>
                 </div>
 
-                <ul className="mt-7 space-y-4">
+                <p className={styles.detailLabel}>WHAT WE CAN INCLUDE</p>
+                <ul className="mt-4 space-y-4">
                   {svc.pillars.map((pillar) => (
                     <li
                       key={pillar.title}
@@ -221,19 +234,20 @@ export default function ServicesPage() {
                     </li>
                   ))}
                 </ul>
+                <Link href={`/contact?package=${encodeURIComponent(svc.id)}`} className={styles.detailCta}>Start a {svc.title.toLowerCase()} brief <ArrowRight size={16}/></Link>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2 lg:col-span-6">
                 {svc.images.map((img) => (
                   <div
                     key={img.caption}
-                    className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5"
+                    className={`${styles.imageCard} overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5`}
                   >
                     <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-muted)]">
                       <img
                         src={img.src}
-                        alt={img.caption}
-                        className="h-full w-full object-cover"
+                        alt={img.caption} loading="lazy" decoding="async"
+                        className={styles.image}
                       />
                     </div>
                     <p className="px-2 py-2 text-sm font-medium text-[var(--ink-secondary)]">

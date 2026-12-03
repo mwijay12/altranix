@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, X, CheckCircle2, Quote } from "lucide-react";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
 import { cn } from "@/lib/utils";
+import styles from "./impact.module.css";
 
 const CATEGORIES = [
   "All",
@@ -30,6 +31,14 @@ export default function ImpactPage() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !selectedProject) return;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [selectedProject]);
 
   const visibleProjects =
     category === "All"
@@ -74,8 +83,8 @@ export default function ImpactPage() {
               </h2>
               <p className="mt-2 text-base text-[var(--ink-secondary)]">
                 Websites, apps, and enterprise systems — in production, serving
-                real users across Tanzania and beyond. Click any card to inspect
-                full specifications.
+                made for different needs. Explore each project for its story
+                and selected features.
               </p>
             </div>
           </div>
@@ -87,8 +96,9 @@ export default function ImpactPage() {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
+                aria-pressed={category === cat}
                 className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm font-medium transition",
+                  "min-h-[44px] rounded-full border px-4 py-1.5 text-sm font-medium transition",
                   category === cat
                     ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -99,80 +109,20 @@ export default function ImpactPage() {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <p className={styles.results} aria-live="polite">Showing {visibleProjects.length} {visibleProjects.length === 1 ? "project" : "projects"}</p>
+          <div className={styles.projects}>
             {visibleProjects.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => setSelectedProject(project)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    setSelectedProject(project);
-                  }
-                }}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition hover:-translate-y-1 hover:border-[var(--accent-terracotta)] hover:shadow-lg"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden bg-[var(--bg-muted)]">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute left-3 top-3 flex items-center gap-2">
-                    <span className="font-mono-tech rounded-full bg-[#000000]/85 px-2.5 py-1 text-[13px] text-white">
-                      {project.number}
-                    </span>
-                    {project.featured && (
-                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-1 text-[12px] font-semibold text-white">
-                        FEATURED
-                      </span>
-                    )}
-                  </div>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="font-mono-tech absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 px-2.5 py-1 text-[12px] font-semibold uppercase text-white hover:bg-emerald-400"
-                  >
-                    LIVE <ArrowUpRight className="h-3 w-3" />
-                  </a>
+              <article key={project.id} className={styles.project}>
+                <div className={styles.media}>
+                  <img src={project.image} alt={`Preview of ${project.title}`} loading="lazy" decoding="async" className={styles.image} />
+                  <span className={styles.number}>{project.number} / {project.category}</span>
+                  <svg className={styles.graphic} viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg>
                 </div>
-
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <p className="font-mono-tech text-[13px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                      {project.category} · {project.year}
-                    </p>
-                    <h3 className="mt-1.5 text-lg font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-terracotta)]">
-                      {project.title}
-                    </h3>
-                    <p className="text-sm font-medium text-[var(--accent-terracotta)]">
-                      {project.client}
-                    </p>
-                    <p className="mt-2 line-clamp-3 text-base text-[var(--ink-secondary)]">
-                      {project.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="font-mono-tech rounded-full bg-[var(--bg-canvas)] px-2.5 py-0.5 text-[12px] text-[var(--ink-secondary)]"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-3 text-sm font-semibold text-[var(--ink-primary)]">
-                      View full details →
-                    </p>
-                  </div>
+                <div className={styles.projectBody}>
+                  <div><p className={styles.meta}>{project.category} · {project.year}</p><h3>{project.title}</h3><p className={styles.client}>{project.client}</p><p className={styles.summary}>{project.summary}</p></div>
+                  <div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit ${project.title} website`}>Visit site <ArrowUpRight size={15}/></a></div></div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -262,7 +212,7 @@ export default function ImpactPage() {
                 <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                   Maintenance &amp; Support Plans — After Launch
                 </p>
-                <h3 className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
+                <h3 id="project-dialog-title" className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
                   Support that stays.
                 </h3>
               </div>
@@ -306,14 +256,8 @@ export default function ImpactPage() {
 
       {/* Project Detail Modal */}
       {selectedProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog ref={dialogRef} aria-labelledby="project-dialog-title" className={styles.dialog} onCancel={e => { e.preventDefault(); setSelectedProject(null); }} onClick={e => { if (e.target === e.currentTarget) setSelectedProject(null); }}>
+          <div className={styles.dialogBody}>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[var(--accent-terracotta)]">
@@ -341,7 +285,7 @@ export default function ImpactPage() {
               <img
                 src={selectedProject.image}
                 alt={selectedProject.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             </div>
 
@@ -349,7 +293,8 @@ export default function ImpactPage() {
               {selectedProject.summary}
             </p>
 
-            <div className="mt-5 space-y-2">
+            <p className="font-mono-tech mt-6 text-sm uppercase tracking-wider text-[var(--accent-terracotta)]">What it includes</p>
+            <div className="mt-3 space-y-2">
               {selectedProject.highlights.map((h) => (
                 <div
                   key={h}
@@ -378,7 +323,7 @@ export default function ImpactPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

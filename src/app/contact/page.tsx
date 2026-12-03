@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   MapPin,
@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
 import { cn } from "@/lib/utils";
+import styles from "./contact.module.css";
 
 const PROJECT_TYPES = [
   "Business Website",
   "Web / Mobile App",
+  "Business System",
   "Faida POS (Retail OS)",
   "CareTrack / School System",
   "Custom Integration (M-Pesa / AI)",
@@ -45,6 +47,13 @@ function ContactBriefForm() {
 
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step, submitted]);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -54,6 +63,7 @@ function ContactBriefForm() {
     if (initialPkg.includes("faida")) return "Faida POS (Retail OS)";
     if (initialPkg.includes("caretrack")) return "CareTrack / School System";
     if (initialPkg.includes("app")) return "Web / Mobile App";
+    if (initialPkg.includes("system")) return "Business System";
     return PROJECT_TYPES[0];
   });
   const [notes, setNotes] = useState(() => {
@@ -65,14 +75,22 @@ function ContactBriefForm() {
     if (initialPkg.includes("faida")) return BUDGET_RANGES[2];
     if (initialPkg.includes("caretrack")) return BUDGET_RANGES[3];
     if (initialPkg.includes("app")) return BUDGET_RANGES[1];
+    if (initialPkg.includes("system")) return BUDGET_RANGES[2];
     return BUDGET_RANGES[0];
   });
   const [timeline, setTimeline] = useState(TIMELINES[1]);
 
   const canStep1 =
     name.trim().length > 1 &&
-    phone.trim().length > 5 &&
-    email.trim().includes("@");
+    phone.replace(/\D/g, "").length >= 6 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const nameError = name.trim().length <= 1;
+  const phoneError = phone.replace(/\D/g, "").length < 6;
+  const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const advance = () => {
+    if (step === 1 && !canStep1) { setAttempted(true); return; }
+    setStep(s => Math.min(4, s + 1));
+  };
 
   const whatsappSummaryUrl = `https://wa.me/255792867427?text=${encodeURIComponent(
     `Habari Altraware! Name: ${name || "—"} | Org: ${
@@ -86,16 +104,18 @@ function ContactBriefForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (step < 4) { advance(); return; }
+    if (!canStep1) { setStep(1); setAttempted(true); return; }
     setSubmitted(true);
   };
 
   if (submitted) {
     return (
-      <div className="rounded-3xl bg-[var(--bg-surface)] p-8 text-center shadow-[0_20px_50px_-24px_rgba(11,13,18,0.16)]">
+      <div role="status" className="rounded-3xl bg-[var(--bg-surface)] p-8 text-center shadow-[0_20px_50px_-24px_rgba(11,13,18,0.16)]">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
           <CheckCircle2 className="h-7 w-7" />
         </div>
-        <h2 className="font-serif-display mt-5 text-3xl text-[var(--ink-primary)]">
+        <h2 ref={headingRef} tabIndex={-1} className="font-serif-display mt-5 text-3xl text-[var(--ink-primary)]">
           Your brief is ready, {name}.
         </h2>
         <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -130,8 +150,11 @@ function ContactBriefForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl bg-[var(--bg-surface)] p-6 shadow-[0_20px_50px_-24px_rgba(11,13,18,0.12)] sm:p-9"
+      noValidate
+      className={`${styles.briefForm} rounded-3xl bg-[var(--bg-surface)] p-6 shadow-[0_20px_50px_-24px_rgba(11,13,18,0.12)] sm:p-9`}
     >
+      <div className={styles.formIntro}><span>YOUR PROJECT BRIEF</span><span aria-live="polite">STEP {step} OF 4</span></div>
+      <div className={styles.progress} aria-hidden="true"><span style={{ transform: `scaleX(${step / 4})` }}/></div>
       {/* Stepper */}
       <div className="grid grid-cols-4 gap-2 border-b border-[var(--border-hairline)] pb-6">
         {[
@@ -149,7 +172,10 @@ function ContactBriefForm() {
               onClick={() => {
                 if (item.n < step || canStep1) setStep(item.n);
               }}
-              className="min-h-[44px] text-left"
+              aria-current={active ? "step" : undefined}
+              aria-label={`${item.title}, step ${item.n} of 4${active ? ", current step" : ""}`}
+              disabled={item.n > step && !canStep1}
+              className="min-h-[44px] text-left disabled:opacity-50"
             >
               <div className="flex items-center gap-2">
                 <span
@@ -180,14 +206,15 @@ function ContactBriefForm() {
       {step === 1 && (
         <div className="mt-6 space-y-5">
           <div>
-            <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
+            <h2 ref={headingRef} tabIndex={-1} className="font-serif-display text-3xl text-[var(--ink-primary)]">
               About you
             </h2>
             <p className="mt-1 text-base text-[var(--ink-secondary)]">
-              Enter your contact information so we can get back to you.
+              Enter your contact information so we can get back to you. Fields marked * are required.
             </p>
           </div>
 
+          {attempted && !canStep1 && <div className={styles.errorSummary} role="alert">Please check the following: <ul>{nameError && <li><a href="#contact-name">Enter your name (at least 2 characters).</a></li>}{phoneError && <li><a href="#contact-phone">Enter a phone number with at least 6 digits.</a></li>}{emailError && <li><a href="#contact-email">Enter a valid email address.</a></li>}</ul></div>}
           <div>
             <label
               htmlFor="contact-name"
@@ -197,13 +224,14 @@ function ContactBriefForm() {
             </label>
             <input
               id="contact-name"
-              type="text"
+              type="text" autoComplete="name" aria-invalid={attempted && nameError} aria-describedby={attempted && nameError ? "name-error" : undefined}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Amina Hassan"
               className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-base outline-none focus:border-[var(--accent-terracotta)]"
             />
+              {attempted && nameError && <p id="name-error" className={styles.error}>Enter at least 2 characters.</p>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -216,13 +244,14 @@ function ContactBriefForm() {
               </label>
               <input
                 id="contact-phone"
-                type="tel"
+                type="tel" autoComplete="tel" aria-invalid={attempted && phoneError} aria-describedby={attempted && phoneError ? "phone-error" : undefined}
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+255 7XX XXX XXX"
                 className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-base outline-none focus:border-[var(--accent-terracotta)]"
               />
+              {attempted && phoneError && <p id="phone-error" className={styles.error}>Enter at least 6 digits.</p>}
             </div>
             <div>
               <label
@@ -233,13 +262,14 @@ function ContactBriefForm() {
               </label>
               <input
                 id="contact-email"
-                type="email"
+                type="email" autoComplete="email" aria-invalid={attempted && emailError} aria-describedby={attempted && emailError ? "email-error" : undefined}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.co.tz"
                 className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-base outline-none focus:border-[var(--accent-terracotta)]"
               />
+              {attempted && emailError && <p id="email-error" className={styles.error}>Enter a valid email address.</p>}
             </div>
           </div>
 
@@ -252,7 +282,7 @@ function ContactBriefForm() {
             </label>
             <input
               id="contact-company"
-              type="text"
+              type="text" autoComplete="organization"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="Optional"
@@ -266,7 +296,7 @@ function ContactBriefForm() {
       {step === 2 && (
         <div className="mt-6 space-y-5">
           <div>
-            <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
+            <h2 ref={headingRef} tabIndex={-1} className="font-serif-display text-3xl text-[var(--ink-primary)]">
               The project
             </h2>
             <p className="mt-1 text-base text-[var(--ink-secondary)]">
@@ -279,7 +309,7 @@ function ContactBriefForm() {
               <button
                 key={type}
                 type="button"
-                onClick={() => setProjectType(type)}
+                onClick={() => setProjectType(type)} aria-pressed={projectType === type}
                 className={cn(
                   "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition",
                   projectType === type
@@ -315,7 +345,7 @@ function ContactBriefForm() {
       {step === 3 && (
         <div className="mt-6 space-y-6">
           <div>
-            <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
+            <h2 ref={headingRef} tabIndex={-1} className="font-serif-display text-3xl text-[var(--ink-primary)]">
               Budget &amp; time
             </h2>
             <p className="mt-1 text-base text-[var(--ink-secondary)]">
@@ -332,7 +362,7 @@ function ContactBriefForm() {
                 <button
                   key={b}
                   type="button"
-                  onClick={() => setBudget(b)}
+                  onClick={() => setBudget(b)} aria-pressed={budget === b}
                   className={cn(
                     "min-h-[44px] rounded-xl border p-3.5 text-left text-sm font-semibold tabular-nums transition",
                     budget === b
@@ -355,7 +385,7 @@ function ContactBriefForm() {
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setTimeline(t)}
+                  onClick={() => setTimeline(t)} aria-pressed={timeline === t}
                   className={cn(
                     "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition",
                     timeline === t
@@ -374,7 +404,7 @@ function ContactBriefForm() {
       {/* Step 4 */}
       {step === 4 && (
         <div className="mt-6 space-y-4">
-          <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">
+          <h2 ref={headingRef} tabIndex={-1} className="font-serif-display text-3xl text-[var(--ink-primary)]">
             Review &amp; send
           </h2>
           <div className="space-y-2 border-y border-[var(--border-hairline)] py-5 text-base">
@@ -431,8 +461,7 @@ function ContactBriefForm() {
         {step < 4 ? (
           <button
             type="button"
-            disabled={step === 1 && !canStep1}
-            onClick={() => setStep((s) => Math.min(4, s + 1))}
+            onClick={advance}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[#e84a27]"
           >
             Continue <ArrowRight className="h-3.5 w-3.5" />
@@ -442,7 +471,7 @@ function ContactBriefForm() {
             type="submit"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#c93b1c]"
           >
-            Confirm &amp; submit brief <ArrowRight className="h-3.5 w-3.5" />
+            Prepare WhatsApp message <ArrowRight className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
@@ -467,9 +496,11 @@ export default function ContactPage() {
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
-            Send your brief in four simple steps. We reply within one business
-            day — in English or Swahili.
+            Prepare your brief in four simple steps, then send it on WhatsApp.
+            We aim to reply within one business day, in English or Kiswahili.
           </p>
+          <div className={styles.heroNote}><span aria-hidden="true" className={styles.cursor}>→</span><span>From an idea to a clear plan.</span></div>
+          <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="35" y="35" width="150" height="150" rx="24"/><path d="M65 80h90M65 110h65M65 140h40"/><circle cx="165" cy="155" r="25"/><path d="M155 155h20m-10-10v20"/></svg>
         </div>
       </section>
 
@@ -567,10 +598,9 @@ export default function ContactPage() {
                   <span>Privacy &amp; Data Promise</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Your data is 100% yours. Encrypted storage, role-based access,
-                  written data agreements (PDPA 2022 compliant). We never share
-                  client data —{" "}
-                  <span className="italic">hatutashiriki taarifa zako.</span>
+                  Your brief stays on this page until you choose to open WhatsApp.
+                  Review the message before sending and avoid including passwords
+                  or other sensitive information.
                 </p>
               </div>
             </div>
