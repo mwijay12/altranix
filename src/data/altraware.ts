@@ -341,12 +341,12 @@ export const SERVICES = [
     ],
     images: [
       {
-        src: "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=900&auto=format&fit=crop",
-        caption: "Web design and development",
+        src: "/images/web-development-photo.webp",
+        caption: "Development in practice",
       },
       {
-        src: "https://images.unsplash.com/photo-1522542550221-31fd19575a2d?q=80&w=900&auto=format&fit=crop",
-        caption: "Web app UI craft",
+        src: "/images/web-design-photo.webp",
+        caption: "From sketch to interface",
       },
     ],
   },

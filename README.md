@@ -93,3 +93,8 @@ pixels. The footer remains readable without JavaScript and respects reduced
 motion. It uses existing React, Next.js and CSS modules; no new dependency is
 needed. TypeScript and Tailwind are already configured; shadcn CLI setup is
 explained above.
+
+The two website service photographs are sourced from Unsplash (web development
+workspace: photo 1498050108023-c5249f4df085; wireframe sketch: photo
+1600132806608-231446b2e7af). They are illustrative stock photographs, not
+images of the Altraware team or its own work.
