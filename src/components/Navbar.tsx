@@ -1,133 +1,30 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, ArrowUpRight } from "lucide-react";
 import { useApp } from "./Providers";
-import { cn } from "@/lib/utils";
 import { MobileMenu } from "./MobileMenu";
+import styles from "./Navbar.module.css";
 
-const NAV_LINKS = [
-  { href: "/about", labelEn: "About", labelSw: "Kuhusu" },
-  { href: "/services", labelEn: "Services", labelSw: "Huduma" },
-  { href: "/platforms", labelEn: "Platforms", labelSw: "Mifumo" },
-  { href: "/impact", labelEn: "Impact", labelSw: "Kazi" },
-  { href: "/pricing", labelEn: "Pricing", labelSw: "Bei" },
-  { href: "/process", labelEn: "Process", labelSw: "Mchakato" },
-  { href: "/contact", labelEn: "Contact", labelSw: "Wasiliana" },
+const left = [
+  { href: "/about", en: "About", sw: "Kuhusu" }, { href: "/services", en: "Services", sw: "Huduma" },
+  { href: "/platforms", en: "Platforms", sw: "Mifumo" }, { href: "/impact", en: "Work", sw: "Kazi" },
 ];
+const right = [ { href: "/pricing", en: "Pricing", sw: "Bei" }, { href: "/process", en: "Process", sw: "Mchakato" } ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { currency, toggleCurrency, theme, toggleTheme, lang, toggleLang } =
-    useApp();
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-80"
-        >
-          <span className="inline-flex items-center justify-center rounded-lg bg-[#F7F5F0] px-2 py-1 dark:ring-1 dark:ring-white/15">
-            <img
-              src="/altraware-logo.png"
-              alt="Altraware Technology"
-              width={32}
-              height={23}
-              className="h-5 w-auto object-contain"
-            />
-          </span>
-          <span className="hidden min-[400px]:inline text-[15px] font-medium tracking-[-0.03em]">
-            altraware
-          </span>
-        </Link>
-
-        {/* Desktop Nav */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
-        >
-          {NAV_LINKS.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-[40px] items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition-colors duration-200",
-                  active
-                    ? "bg-[var(--bg-muted)] text-[var(--ink-primary)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                )}
-              >
-                {active && (
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-[#E84A27]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span>{lang === "SW" ? item.labelSw : item.labelEn}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Controls */}
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center rounded-full border border-[var(--border-hairline)] p-0.5 sm:inline-flex">
-            <button
-              type="button"
-              onClick={toggleCurrency}
-              aria-label="Toggle Currency TZS / USD"
-              className="font-mono-tech inline-flex min-h-[38px] items-center rounded-full px-3 text-xs text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-muted)]"
-            >
-              {currency}
-            </button>
-            <span
-              className="h-3.5 w-px bg-[var(--border-hairline)]"
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label="Toggle Language EN / SW"
-              className="font-mono-tech inline-flex min-h-[38px] items-center rounded-full px-3 text-xs text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-muted)]"
-            >
-              {lang}
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle light or dark theme"
-            className="hidden min-[360px]:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--ink-primary)] transition-opacity hover:opacity-75"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
-
-          <Link
-            href="/contact"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-3 sm:px-4 text-xs font-medium text-white transition-opacity hover:opacity-80"
-          >
-            <span>{lang === "SW" ? "Anza Mradi" : "Start project"}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-
-          <MobileMenu pathname={pathname} />
-        </div>
-      </div>
-
-    </header>
-  );
+  const { currency, toggleCurrency, theme, toggleTheme, lang, toggleLang } = useApp();
+  const links = (items: typeof left) => items.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}>{lang === "SW" ? item.sw : item.en}</Link>);
+  return <header className={styles.header}><div className={styles.inner}>
+    <nav className={`${styles.pill} ${styles.desktop}`} aria-label="Primary navigation">{links(left)}</nav>
+    <Link href="/" className={styles.brand} aria-label="Altraware home"><span><img src="/altraware-logo.png" alt="" width="32" height="23"/></span><strong>altraware</strong></Link>
+    <div className={styles.right}>
+      <nav className={`${styles.pill} ${styles.desktop}`} aria-label="Engagement links">{links(right)}</nav>
+      <div className={`${styles.pill} ${styles.controls}`} aria-label="Display preferences"><button type="button" onClick={toggleCurrency} aria-label="Toggle currency TZS / USD">{currency}</button><button type="button" onClick={toggleLang} aria-label="Toggle language EN / SW">{lang}</button><button type="button" onClick={toggleTheme} aria-label="Toggle light or dark theme">{theme === "dark" ? <Sun size={15}/> : <Moon size={15}/>}</button></div>
+      <Link href="/contact" className={styles.cta}>{lang === "SW" ? "Anza Mradi" : "Start project"}<ArrowUpRight size={14}/></Link>
+      <MobileMenu pathname={pathname} extended />
+    </div>
+  </div></header>;
 }
