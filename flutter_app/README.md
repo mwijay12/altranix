@@ -49,3 +49,8 @@ prices and claims with the team. Check asset and dependency licenses and test
 accessibility, performance and real network conditions. Package versions are
 specified in `pubspec.yaml`; resolve and commit the lockfile when Flutter is
 available so builds are reproducible.
+
+The dashboard icon opens a static **admin design preview**. It has no login,
+backend connection or real client data. The company screens remain accessible.
+See `../docs/firebase-integration-plan.md` for the planned web/mobile Firebase
+integration and security prerequisites; it is not configured or deployed.

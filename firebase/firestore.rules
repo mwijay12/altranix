@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safe starting point only: no client can access any document yet.
+    // Do not relax until authenticated roles, validation and emulator tests exist.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
