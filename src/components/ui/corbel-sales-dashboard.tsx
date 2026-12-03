@@ -1,10 +1,10 @@
 "use client";
 
 /** Altraware studio workspace, inspired by Corbel by Code and Chill. */
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, CircleHelp, ClipboardList, FileText, LayoutGrid, Menu, Moon, Pencil, Plus, Search, Settings2, Sun, Trash2, Users, X } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, CircleHelp, ClipboardList, FileText, LayoutGrid, Menu, Moon, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Search, Settings2, Sun, Trash2, Users, X } from "lucide-react";
 import { ClientForm, ProjectForm } from "./admin-forms";
 import { Dialog } from "./admin-dialog";
 import { Documents } from "./admin-documents";
@@ -31,6 +31,60 @@ export default function CorbelDashboard() {
   const [documentDirty, setDocumentDirty] = useState(false);
   const onDirtyChange = useCallback((dirty: boolean) => setDocumentDirty(dirty), []);
   const [menu, setMenu] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(238);
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const [mobile, setMobile] = useState(false);
+  const [drawerOffset, setDrawerOffset] = useState(0);
+  const touchStart = useRef<{x:number; y:number} | null>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{startX: number; startWidth: number; lastX: number; lastTime: number; velocity: number} | null>(null);
+  /* eslint-disable react-hooks/set-state-in-effect -- restore saved layout and subscribe to viewport after hydration. */
+  useEffect(() => {
+    try { const saved = JSON.parse(localStorage.getItem("altraware-sidebar-layout") || "null"); if (saved && typeof saved.collapsed === "boolean" && typeof saved.width === "number" && Number.isFinite(saved.width)) { setCollapsed(saved.collapsed); setSidebarWidth(Math.max(220, Math.min(360, saved.width))); } } catch { /* optional preference */ }
+    const media = window.matchMedia("(max-width: 760px)");
+    const sync = () => setMobile(media.matches); sync(); media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+  const saveSidebar = (folded: boolean, width: number) => { try { localStorage.setItem("altraware-sidebar-layout", JSON.stringify({collapsed: folded, width})); } catch { /* optional preference */ } };
+  const toggleSidebar = () => { const next = !collapsed; setCollapsed(next); saveSidebar(next, sidebarWidth); };
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b" && !target.closest("input,textarea,select,[contenteditable=true]")) { event.preventDefault(); if (mobile) setMenu(value => !value); else { const next = !collapsed; setCollapsed(next); saveSidebar(next, sidebarWidth); } }
+    };
+    document.addEventListener("keydown", key); return () => document.removeEventListener("keydown", key);
+  }, [mobile, sidebarWidth, collapsed]);
+  useEffect(() => {
+    if (!mobile || !menu) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const trigger = menuTrigger.current;
+    sidebarRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); setMenu(false); }
+      if (event.key === "Tab") {
+        const items = Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? []).filter(el => el.getClientRects().length > 0);
+        if (!items.length) return;
+        if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items[items.length-1].focus(); }
+        else if (!event.shiftKey && document.activeElement === items[items.length-1]) { event.preventDefault(); items[0].focus(); }
+      }
+    };
+    document.addEventListener("keydown", key); return () => { document.removeEventListener("keydown", key); (trigger ?? previous)?.focus(); };
+  }, [mobile, menu]);
+  useEffect(() => {
+    if (!mobile || menu) return;
+    let start: {x:number; y:number} | null = null;
+    const down = (event: TouchEvent) => { const t = event.touches[0]; start = t.clientX < 24 ? {x:t.clientX, y:t.clientY} : null; };
+    const up = (event: TouchEvent) => { const t = event.changedTouches[0]; if (start && t.clientX - start.x > 70 && Math.abs(t.clientY - start.y) < 60) setMenu(true); start = null; };
+    document.addEventListener("touchstart", down, {passive:true}); document.addEventListener("touchend", up, {passive:true});
+    return () => { document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
+  }, [mobile, menu]);
+  const beginResize = (event: ReactPointerEvent<HTMLDivElement>) => { if (mobile) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = {startX:event.clientX, startWidth:collapsed ? 64 : sidebarWidth, lastX:event.clientX, lastTime:performance.now(), velocity:0}; setDragWidth(collapsed ? 64 : sidebarWidth); };
+  const moveResize = (event: ReactPointerEvent<HTMLDivElement>) => { const d = drag.current; if (!d) return; const now = performance.now(); d.velocity = (event.clientX-d.lastX) / Math.max(1, now-d.lastTime); d.lastX = event.clientX; d.lastTime = now; setDragWidth(Math.max(64, Math.min(360, d.startWidth + event.clientX - d.startX))); };
+  const endResize = (event: ReactPointerEvent<HTMLDivElement>) => { const d = drag.current; if (!d) return; const current = Math.max(64, Math.min(360, d.startWidth + event.clientX - d.startX)); const projected = current + d.velocity * 100; const fold = projected < 142; const width = Math.max(220, Math.min(360, current)); setCollapsed(fold); if (!fold) setSidebarWidth(width); saveSidebar(fold, fold ? sidebarWidth : width); drag.current = null; setDragWidth(null); };
+
   const [taskProjectFilter, setTaskProjectFilter] = useState("");
   const [documentProject, setDocumentProject] = useState<Project | undefined>();
   const [search, setSearch] = useState("");
@@ -99,12 +153,12 @@ export default function CorbelDashboard() {
   };
   if (!ready) return <div className={s.loading}>Loading workspace…</div>;
   return <MotionConfig reducedMotion="user"><div className={s.app} data-theme={workspace.theme}>
-    <aside className={`${s.sidebar} ${menu ? s.sidebarOpen : ""}`}><div className={s.brand}><img src="/altraware-logo.png" alt=""/><div><strong>altraware<span>.</span></strong><small>STUDIO WORKSPACE</small></div><button className={s.closeMenu} onClick={() => setMenu(false)} aria-label="Close menu"><X size={20}/></button></div>
+    <aside id="admin-sidebar" ref={sidebarRef} className={`${s.sidebar} ${menu ? s.sidebarOpen : ""} ${collapsed && !mobile ? s.sidebarCollapsed : ""} ${dragWidth !== null ? s.sidebarDragging : ""}`} style={{ "--sidebar-width": `${dragWidth ?? (collapsed ? 64 : sidebarWidth)}px`, "--drawer-offset": `${drawerOffset}px` } as CSSProperties} onTouchStart={event => { if (mobile && menu) { const t = event.touches[0]; touchStart.current = {x:t.clientX,y:t.clientY}; } }} onTouchMove={event => { const start = touchStart.current; if (!start) return; const t = event.touches[0]; const dx = t.clientX-start.x; if (dx < 0 && Math.abs(dx) > Math.abs(t.clientY-start.y)) setDrawerOffset(Math.max(-280, dx)); }} onTouchEnd={() => { if (drawerOffset < -70) setMenu(false); setDrawerOffset(0); touchStart.current = null; }} onTouchCancel={() => { setDrawerOffset(0); touchStart.current = null; }} inert={mobile && !menu} role={mobile && menu ? "dialog" : undefined} aria-modal={mobile && menu ? true : undefined} aria-label={mobile && menu ? "Workspace navigation" : undefined}><div className={s.brand}><img src="/altraware-logo.png" alt=""/><div><strong>altraware<span>.</span></strong><small>STUDIO WORKSPACE</small></div><button className={s.closeMenu} onClick={() => setMenu(false)} aria-label="Close menu"><X size={20}/></button></div>
       <div className={s.workspace}><span className={s.workspaceIcon}>A</span><div><strong>{workspace.studio}</strong><small>Local demo workspace</small></div><span className={s.onlineDot}/></div>
       <p className={s.navLabel}>WORKSPACE <span>01</span></p><nav aria-label="Admin navigation" className={s.nav}>{nav.map(({name, icon: Icon}) => <button key={name} type="button" aria-label={name} onClick={() => go(name)} aria-current={view === name ? "page" : undefined} className={view === name ? s.activeNav : ""}><Icon size={18}/><span>{name}</span>{name === "Projects" && <small>{projects.length}</small>}{name === "Documents" && quotes.length > 0 && <small>{quotes.length}</small>}{name === "Tasks" && tasks.length > 0 && <small>{tasks.filter(t => t.status !== "Done").length}</small>}</button>)}</nav>
-      <div className={s.sidebarBottom}><div className={s.sideNote}><span>✳</span><strong>Good work starts here.</strong><p>Your studio, projects and paperwork in one thoughtful space.</p><a href="mailto:altrawaretechnology@gmail.com">Need help? <ArrowUpRight size={13}/></a></div><div className={s.profile}><div className={s.avatar}>AT</div><div><strong>Altraware team</strong><small>Demo workspace</small></div><button className={s.iconButton} aria-label={workspace.theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={() => setWorkspace(w => ({ ...w, theme: w.theme === "light" ? "dark" : "light" }))}>{workspace.theme === "light" ? <Moon size={18}/> : <Sun size={18}/>}</button></div></div></aside>
+      <div className={s.sidebarBottom}><div className={s.sideNote}><span>✳</span><strong>Good work starts here.</strong><p>Your studio, projects and paperwork in one thoughtful space.</p><a href="mailto:altrawaretechnology@gmail.com">Need help? <ArrowUpRight size={13}/></a></div><div className={s.profile}><div className={s.avatar}>AT</div><div><strong>Altraware team</strong><small>Demo workspace</small></div><button className={s.iconButton} aria-label={workspace.theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={() => setWorkspace(w => ({ ...w, theme: w.theme === "light" ? "dark" : "light" }))}>{workspace.theme === "light" ? <Moon size={18}/> : <Sun size={18}/>}</button></div></div><div className={s.resizeHandle} role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={64} aria-valuemax={360} aria-valuenow={collapsed ? 64 : sidebarWidth} tabIndex={0} onPointerDown={beginResize} onPointerMove={moveResize} onPointerUp={endResize} onPointerCancel={() => { drag.current = null; setDragWidth(null); }} onDoubleClick={toggleSidebar} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); toggleSidebar(); } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); const width = Math.max(220, Math.min(360, (collapsed ? 220 : sidebarWidth) + (event.key === "ArrowRight" ? 16 : -16))); setCollapsed(false); setSidebarWidth(width); saveSidebar(false, width); } }}/></aside>
     {menu && <button className={s.scrim} aria-label="Close navigation" onClick={() => setMenu(false)}/>}
-    <div className={s.main}><header className={s.topbar}><div className={s.topLeft}><button className={s.menuButton} onClick={() => setMenu(true)} aria-label="Open navigation"><Menu size={20}/></button><span className={s.breadcrumb}>Workspace <ChevronRight size={14}/> <b>{view}</b></span></div><div className={s.topRight}><Link href="/admin" className={s.demoPill} onClick={event => { if (view === "Documents" && documentDirty && !window.confirm("Leave without saving your document?")) event.preventDefault(); }}>← ACCESS</Link><Link href="/admin/email-preview" className={s.demoPill} onClick={event => { if (view === "Documents" && documentDirty && !window.confirm("Leave without saving your document?")) event.preventDefault(); }}>EMAIL PREVIEW</Link><span className={s.demoPill}><i/> LOCAL DEMO</span><button className={s.iconButton} aria-label={workspace.theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={() => setWorkspace(w => ({ ...w, theme: w.theme === "light" ? "dark" : "light" }))}>{workspace.theme === "light" ? <Moon size={18}/> : <Sun size={18}/>}</button><span className={s.topAvatar}>AT</span></div></header>
+    <div className={s.main} inert={mobile && menu}><header className={s.topbar}><div className={s.topLeft}><button ref={menuTrigger} className={s.menuButton} onClick={() => setMenu(true)} aria-label="Open navigation" aria-controls="admin-sidebar" aria-expanded={menu}><Menu size={20}/></button><button className={s.foldButton} onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-controls="admin-sidebar" aria-expanded={!collapsed}>{collapsed ? <PanelLeftOpen size={20}/> : <PanelLeftClose size={20}/>}</button><span className={s.breadcrumb}>Workspace <ChevronRight size={14}/> <b>{view}</b></span></div><div className={s.topRight}><Link href="/admin" className={s.demoPill} onClick={event => { if (view === "Documents" && documentDirty && !window.confirm("Leave without saving your document?")) event.preventDefault(); }}>← ACCESS</Link><Link href="/admin/email-preview" className={s.demoPill} onClick={event => { if (view === "Documents" && documentDirty && !window.confirm("Leave without saving your document?")) event.preventDefault(); }}>EMAIL PREVIEW</Link><span className={s.demoPill}><i/> LOCAL DEMO</span><button className={s.iconButton} aria-label={workspace.theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={() => setWorkspace(w => ({ ...w, theme: w.theme === "light" ? "dark" : "light" }))}>{workspace.theme === "light" ? <Moon size={18}/> : <Sun size={18}/>}</button><span className={s.topAvatar}>AT</span></div></header>
       <main className={s.content}>{storageError && <div className={s.errorBar} role="alert">{storageError}</div>}
       <AnimatePresence mode="wait"><motion.div key={view} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22}}>
       {view === "Overview" && <><div className={s.pageHead}><div><p className={s.kicker}><span>✳</span> YOUR STUDIO AT A GLANCE</p><h1>Habari, team <span>✳</span></h1><p>Here’s what’s happening in your workspace.</p></div><div className={s.headActions}><button className={s.secondary} onClick={() => exportProjects(projects, clients)}><ArrowDownToLine size={16}/> Export projects</button><button className={s.primary} onClick={() => { setSelectedProject(undefined); setModal("project"); }}><Plus size={17}/> New project</button></div></div>

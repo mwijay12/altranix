@@ -18,3 +18,23 @@
 @media(max-height:780px){.sidebar{padding-top:12px}.brand{padding-bottom:12px}.workspace{margin-bottom:12px}.sideNote{display:none}.sidebarBottom{padding-top:8px}}
 @media(max-height:560px){.workspace{display:none}.nav button{min-height:40px}}
 @media(max-width:480px){.topRight{gap:8px}.topRight .demoPill:nth-child(3){display:none}}
+/* The workspace folds into a stable icon rail; the handle also supports keyboard resizing. */
+@media(min-width:761px){
+ .sidebar{width:var(--sidebar-width,238px);padding:18px 10px 14px;overflow:visible;transition:width .32s cubic-bezier(.22,1,.36,1)}
+ .sidebarDragging{transition:none;user-select:none}
+ .brand{padding-left:2px;white-space:nowrap}.brand img{flex:none}.brand>div,.workspace>div,.profile>div:nth-child(2),.navLabel,.sideNote,.profile>.iconButton,.onlineDot{transition:opacity .18s;white-space:nowrap}
+ .workspace{padding:3px;border-color:transparent;min-height:44px;overflow:hidden}.workspaceIcon{flex:none}.nav button{position:relative;min-width:44px;white-space:nowrap}.nav button svg{flex:none}.nav button span{overflow:hidden}.nav button small{flex:none}
+ .sidebarCollapsed .brand>div,.sidebarCollapsed .workspace>div,.sidebarCollapsed .onlineDot,.sidebarCollapsed .profile>div:nth-child(2),.sidebarCollapsed .profile>.iconButton,.sidebarCollapsed .sideNote{opacity:0;pointer-events:none;visibility:hidden}
+ .sidebarCollapsed .brand>div,.sidebarCollapsed .profile>div:nth-child(2){width:0;overflow:hidden}.sidebarCollapsed .navLabel{font-size:0;height:1px;width:16px;background:var(--line);margin:12px}.sidebarCollapsed .navLabel span{display:none}
+ .sidebarCollapsed .nav button{width:44px}.sidebarCollapsed .nav button>span{position:absolute;left:44px;top:0;display:flex;align-items:center;width:max-content;min-height:42px;padding:0 15px 0 8px;border-radius:0 9px 9px 0;background:var(--well);opacity:0;transform:translateX(-8px);pointer-events:none;transition:opacity .2s,transform .3s;z-index:3;box-shadow:10px 8px 15px -12px #0005}
+ .sidebarCollapsed .nav button:hover>span,.sidebarCollapsed .nav button:focus-visible>span{opacity:1;transform:translateX(0)}
+ .sidebarCollapsed .nav button small{position:absolute;top:0;right:0;font-size:9px;background:var(--pill);color:var(--onpill);border:2px solid var(--surface);border-radius:99px;min-width:17px;line-height:14px;text-align:center;opacity:1}
+ .sidebarCollapsed .profile{padding-left:3px}.sidebarCollapsed .sidebarBottom{overflow:hidden}
+ .resizeHandle{position:absolute;right:-5px;top:0;bottom:0;width:10px;cursor:col-resize;touch-action:none;z-index:10}.resizeHandle:after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent}.resizeHandle:hover:after,.resizeHandle:focus-visible:after{background:#e84a27}.resizeHandle:focus-visible{outline:2px solid #e84a27;outline-offset:-2px}
+ .foldButton{display:inline-grid;place-items:center;width:42px;height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted)}.foldButton:hover{background:var(--well);color:var(--ink)}
+}
+@media(max-width:760px){.foldButton,.resizeHandle{display:none}.sidebar{width:min(280px,85vw);overflow-y:auto}.sidebar .brand>div{min-width:0}}
+@media(max-height:600px) and (min-width:761px){.sidebar{overflow-y:auto;overflow-x:hidden}}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar *{transition:none!important}}
+
+@media(max-width:760px){.sidebarOpen{transform:translateX(var(--drawer-offset, 0px));touch-action:pan-y}}
