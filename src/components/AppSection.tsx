@@ -169,7 +169,13 @@ export function AppSection() {
             <div className={styles.label}>
               The Altraware studio · Dar es Salaam · 6.7924° S
             </div>
-            <span className={styles.studioMeta}>{SITE_INFO.hours}</span>
+            <div className={styles.studioTools}>
+              <span className={styles.studioMeta}>{SITE_INFO.hours}</span>
+              <div className={styles.desktopTools} aria-label="Display preferences">
+                <button type="button" onClick={toggleCurrency} aria-label="Toggle currency TZS or USD">{currency}</button>
+                <button type="button" onClick={toggleTheme} aria-label="Toggle light or dark theme">{theme === "dark" ? <Sun size={15}/> : <Moon size={15}/>}</button>
+              </div>
+            </div>
           </div>
         </div>
 
