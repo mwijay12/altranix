@@ -405,8 +405,11 @@ export function WordDrum({
     };
     const onMove = (e: PointerEvent) => {
       if (!hand || e.pointerId !== hand.id) return;
-      const d = along(e);
-      if (!held && Math.abs(d) < 6) return;
+      // On touch screens vertical gestures belong to the page; only horizontal
+      // swipes control the carousel. This keeps the footer reachable naturally.
+      if (e.pointerType === "touch" && !held && Math.abs(e.clientY - hand.y) > Math.abs(e.clientX - hand.x)) { hand = null; return; }
+      const d = e.pointerType === "touch" ? hand.x - e.clientX : along(e);
+      if (!held && Math.abs(d) < (e.pointerType === "touch" ? 12 : 6)) return;
       if (!held) {
         held = true;
         try {
@@ -467,7 +470,7 @@ export function WordDrum({
           : e.key === "ArrowUp" || e.key === "ArrowLeft"
             ? -1
             : 0;
-      if (!d) return;
+      if (!d || e.target !== el) return;
       e.preventDefault();
       nav.current.step(d);
     };
@@ -507,7 +510,7 @@ export function WordDrum({
       tabIndex={0}
       aria-roledescription="carousel"
       aria-label="Titles. Use the arrow keys to turn the drum."
-      className={`relative h-svh cursor-grab touch-none overflow-hidden bg-black text-white select-none active:cursor-grabbing group/slider focus-visible:outline-none ${className}`}
+      className={`relative h-[min(720px,80svh)] min-h-[520px] cursor-grab touch-pan-y overflow-hidden bg-[#111820] text-white select-none active:cursor-grabbing group/slider focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white md:h-svh md:min-h-0 md:touch-none ${className}`}
     >
       {/* The photos, on a pool of layers in a stacking context of their own, under the drum and the controls,
           however many are moving. The current photo is described to screen readers once, here. */}
@@ -524,7 +527,7 @@ export function WordDrum({
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="absolute inset-0 size-full origin-center object-cover"
+            className="absolute inset-0 size-full origin-center object-contain object-center md:object-cover"
             style={{ visibility: i === 0 ? undefined : "hidden", zIndex: 1 }}
           />
         ))}
@@ -532,17 +535,17 @@ export function WordDrum({
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[100] bg-[radial-gradient(55%_26%_at_100%_52%,rgba(0,0,0,0.68),rgba(0,0,0,0)_100%),linear-gradient(90deg,rgba(0,0,0,0.68),rgba(0,0,0,0.18)_70%),linear-gradient(0deg,rgba(0,0,0,0.55),rgba(0,0,0,0)_38%)]"
+        className="absolute inset-0 z-[100] bg-[linear-gradient(0deg,rgba(9,15,22,0.98),rgba(9,15,22,0.48)_48%,rgba(9,15,22,0.45))] md:bg-[radial-gradient(55%_26%_at_100%_52%,rgba(0,0,0,0.68),rgba(0,0,0,0)_100%),linear-gradient(90deg,rgba(0,0,0,0.68),rgba(0,0,0,0.18)_70%),linear-gradient(0deg,rgba(0,0,0,0.55),rgba(0,0,0,0)_38%)]"
       />
       {/* The window the front title sits in. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[5vw] top-1/2 z-[101] h-[1.3em] -translate-y-1/2 border-y border-white/30 text-[clamp(2.4rem,6.8vw,6.4rem)]"
+        className="pointer-events-none absolute inset-x-[5vw] top-1/2 z-[101] h-[1.3em] -translate-y-1/2 border-y border-white/30 text-[clamp(1.75rem,7vw,2.7rem)] md:text-[clamp(2.4rem,6.8vw,6.4rem)]"
       />
       <div className="absolute inset-0 z-[102] [perspective:1100px]">
         <div
           ref={drum}
-          className="absolute top-1/2 left-[5vw] text-[clamp(2.4rem,6.8vw,6.4rem)] leading-none font-semibold tracking-[-0.045em] [transform-style:preserve-3d]"
+          className="absolute top-1/2 left-[5vw] text-[clamp(1.75rem,7vw,2.7rem)] md:text-[clamp(2.4rem,6.8vw,6.4rem)] leading-none font-semibold tracking-[-0.045em] [transform-style:preserve-3d]"
         >
           {items.map((it, i) => (
             <button
@@ -563,12 +566,12 @@ export function WordDrum({
       {/* How to move, top right. */}
       <p className="pointer-events-none absolute top-[max(4vh,1.25rem)] right-[5vw] z-[103] text-[13px] font-medium opacity-75">
         <span className="[@media(pointer:coarse)]:hidden">Swipe or scroll</span>
-        <span className="hidden [@media(pointer:coarse)]:inline">Swipe</span>
+        <span className="hidden [@media(pointer:coarse)]:inline">Swipe sideways · scroll down</span>
       </p>
 
       {/* The front title's caption, right-aligned between the two hairlines. On phones the drum fills the band
           and the titles above and below it, so it sits bottom left, over the controls. */}
-      <div className="pointer-events-none absolute bottom-[calc(max(5vh,1.5rem)+3.5rem)] left-[5vw] z-[103] md:top-1/2 md:right-[5vw] md:bottom-auto md:left-auto md:-translate-y-1/2">
+      <div className="pointer-events-none absolute bottom-[10rem] left-[5vw] z-[103] md:top-1/2 md:right-[5vw] md:bottom-auto md:left-auto md:-translate-y-1/2">
         <p
           aria-live="polite"
           className="max-w-[18rem] py-[0.1em] text-[15px] leading-[22px] [clip-path:inset(0_-0.3em)] md:text-right md:text-[16px]"
@@ -587,7 +590,7 @@ export function WordDrum({
       </div>
 
       {/* Optional live site link + count, bars and arrows bottom row. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[103] flex flex-wrap items-center justify-between gap-4 px-[5vw] pb-[max(5vh,1.5rem)]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[103] flex flex-wrap items-center justify-between gap-2 px-[5vw] pb-[max(1.25rem,env(safe-area-inset-bottom))] md:gap-4 md:pb-[max(5vh,1.5rem)]">
         <div className="pointer-events-auto">
           {item?.href && (
             <a
@@ -602,7 +605,7 @@ export function WordDrum({
           )}
         </div>
 
-        <div className="pointer-events-auto flex w-full shrink-0 items-center justify-between gap-6 md:w-auto md:justify-end">
+        <div className="pointer-events-auto flex w-full shrink-0 items-center justify-between gap-2 md:w-auto md:justify-end md:gap-6">
           <div className="flex items-center gap-3 md:gap-4">
             <span
               aria-hidden="true"
@@ -620,7 +623,7 @@ export function WordDrum({
                 / {String(n).padStart(2, "0")}
               </span>
             </span>
-            <div className="flex items-center">
+            <div className="hidden items-center min-[400px]:flex">
               {items.map((it, i) => (
                 <button
                   key={i}
