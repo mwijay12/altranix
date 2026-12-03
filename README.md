@@ -98,3 +98,20 @@ The two website service photographs are sourced from Unsplash (web development
 workspace: photo 1498050108023-c5249f4df085; wireframe sketch: photo
 1600132806608-231446b2e7af). They are illustrative stock photographs, not
 images of the Altraware team or its own work.
+
+## Project brief acknowledgement email
+
+`/admin/email-preview` shows a fictional preview of the client acknowledgement;
+it sends nothing and stores no enquiry. `src/lib/email/project-received.ts`
+provides the subject, plain-text and escaped, responsive HTML versions ready to
+pass to a future server-side Nodemailer `sendMail`. The contact form currently
+prepares a WhatsApp message only; opening or sending it does not trigger this
+email. Nodemailer, SMTP credentials, an API and database are intentionally not
+configured yet.
+
+When the backend is built, validate and store the brief server-side, then send
+the acknowledgement only after confirmed acceptance, to the validated address.
+Keep SMTP credentials and a verified sender on the server, add rate limiting,
+anti-spam and idempotency to prevent abuse/duplicate messages, handle delivery
+failures separately from persistence, and test actual rendering/deliverability
+with the chosen provider. Do not claim receipt or success before confirmation.
