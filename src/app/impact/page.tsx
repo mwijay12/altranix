@@ -11,6 +11,8 @@ import {
   ProjectItem,
 } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
+import { ScrollStatement } from "@/components/ScrollStatement";
+import { ScrollHeading } from "@/components/ScrollHeading";
 import { cn } from "@/lib/utils";
 import styles from "./impact.module.css";
 
@@ -78,12 +80,10 @@ export default function ImpactPage() {
               <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                 The portfolio
               </p>
-              <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
-                A closer look at our work.
-              </h2>
+              <ScrollHeading first="A closer look" accent="at our work." className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]" />
               <p className="mt-2 text-base text-[var(--ink-secondary)]">
-                Websites, apps, and enterprise systems — in production, serving
-                made for different needs. Explore each project for its story
+                Websites, apps and business systems made for different needs.
+                Explore each project for its story
                 and selected features.
               </p>
             </div>
@@ -127,6 +127,8 @@ export default function ImpactPage() {
           </div>
         </div>
       </section>
+
+      <ScrollStatement eyebrow="THE WORK BEHIND THE WORK" number="03" lines={["Different ideas.", "Shared ambition.", "Made real."]} description="A closer look at the people and projects behind the things we build." />
 
       {/* Client Voices */}
       <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">

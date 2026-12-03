@@ -1,5 +1,7 @@
 "use client";
 
+import { ScrollHeading } from "@/components/ScrollHeading";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -301,9 +303,7 @@ export default function PricingPage() {
               <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                 Instant Estimator · LIVE · {currency}
               </p>
-              <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
-                Build your own estimate.
-              </h2><p className={styles.estimatorIntro}>Choose a starting point and optional features. The range is indicative, not a quote; tax and ongoing support depend on your agreement.</p>
+              <ScrollHeading first="Build your own" accent="estimate." className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]" /><p className={styles.estimatorIntro}>Choose a starting point and optional features. The range is indicative, not a quote; tax and ongoing support depend on your agreement.</p>
             </div>
           </div>
 
