@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { TransitionLink as Link } from "./RouteCurtain";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import styles from "./MobileMenu.module.css";
 import { useApp } from "./Providers";

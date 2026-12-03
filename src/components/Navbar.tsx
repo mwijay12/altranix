@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TransitionLink as Link } from "./RouteCurtain";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, ArrowUpRight } from "lucide-react";
 import { useApp } from "./Providers";

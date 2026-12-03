@@ -41,8 +41,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <Providers>
-          <RouteCurtain />
-          <SiteChrome>{children}</SiteChrome>
+          <RouteCurtain><SiteChrome>{children}</SiteChrome></RouteCurtain>
         </Providers>
       </body>
     </html>
