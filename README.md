@@ -198,3 +198,8 @@ stored in this browser only. On phones, use the menu button or swipe in from
 the left edge; swipe left, press Escape, or tap the backdrop to close it.
 This is an adaptation of the supplied Hairline sidebar interaction, not the
 Hairline registry component, and does not add accounts or synced workspaces.
+
+The acknowledgement email uses the Altraware logo from the public site over HTTPS;
+set `NEXT_PUBLIC_SITE_URL` to the public production origin before enabling sending.
+The local preview loads the logo from the same site. Some mail clients block
+remote images, so the wordmark and alt text remain visible as fallbacks.

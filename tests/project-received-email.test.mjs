@@ -19,3 +19,11 @@ test('HTML input is escaped and subject cannot be injected', () => {
 test('blank name has a friendly fallback', () => {
   assert.match(projectReceivedEmail('  ').text, /Hi there,/);
 });
+
+test('the preview uses the local logo and outgoing email uses an absolute HTTPS logo', () => {
+  const preview = projectReceivedEmail('Amina', { preview: true });
+  assert.match(preview.html, /<img src="\/altraware-logo\.png" alt="Altraware logo"/);
+  const email = projectReceivedEmail('Amina');
+  assert.match(email.html, /<img src="https:\/\/[^"\s]+\/altraware-logo\.png" alt="Altraware logo"/);
+  assert.match(email.text, /Altraware team/);
+});
