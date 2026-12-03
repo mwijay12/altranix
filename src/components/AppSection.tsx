@@ -67,12 +67,14 @@ export function AppSection() {
       <div className={styles.stickyBar}>
         <div className={styles.stickyInner}>
           <Link href="#top" className={styles.stickyBrand}>
-            <img
-              src="/altraware-logo.png"
-              alt="Altraware"
-              width={36}
-              height={26}
-            />
+            <span className={styles.stickyLogoPlate}>
+              <img
+                src="/altraware-logo.png"
+                alt="Altraware"
+                width={32}
+                height={23}
+              />
+            </span>
             <span>altraware</span>
           </Link>
 
