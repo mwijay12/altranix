@@ -135,7 +135,9 @@ export default function ProcessPage() {
 
       {/* Bottom CTA */}
       <section className={styles.finalSection}>
-        <div className="mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
+        <svg className={styles.finalArt} viewBox="0 0 800 400" fill="none" aria-hidden="true"><path className={styles.finalPath} d="M-20 310C140 310 106 92 270 92S397 297 532 297 642 80 820 80"/><circle cx="270" cy="92" r="8"/><circle cx="532" cy="297" r="8"/><path d="M240 92h60M270 62v60M502 297h60M532 267v60"/></svg>
+        <div className={`${styles.finalContent} mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24`}>
+          <p className={styles.finalEyebrow}>YOUR NEXT CHAPTER · 01 / 05</p>
           <TextScrollReveal as="h2" text="Ready to walk the path with us?" preset="slide" className="!max-w-none !px-0 !py-0"/>
           <p className="mx-auto mt-4 max-w-xl text-base text-[var(--ink-secondary)]">
             Phase one costs you a conversation. Everything after that is

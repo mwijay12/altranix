@@ -79,3 +79,17 @@ client records until authentication, server-side authorization, a database and
 secure per-client access are implemented and reviewed. The UI uses existing
 Tailwind, TypeScript and lucide-react; no external image or animation CSS
 dependency is required.
+
+## Poster footer
+
+`src/components/ui/wild-hunt-footer.tsx` adapts the supplied Wild Hunt poster
+concept to Altraware; `wild-hunt-footer-demo.tsx` shows an example. The live
+site passes its existing routes and contact details through `RevealFooter`.
+Props allow a wordmark, background image and optional cutout, tagline, side
+note, link columns, legal text, back-to-top link, preset and custom colors.
+The local studio image replaces the supplied embedded artwork. Two original
+inline tech SVGs are decorative; the optional canvas dither does not read image
+pixels. The footer remains readable without JavaScript and respects reduced
+motion. It uses existing React, Next.js and CSS modules; no new dependency is
+needed. TypeScript and Tailwind are already configured; shadcn CLI setup is
+explained above.
