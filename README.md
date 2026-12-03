@@ -188,3 +188,13 @@ the desktop WebGL story is unchanged. The mobile illustration is an SVG
 interpretation rather than the desktop shader. Reduced-motion users keep the
 shorter static introduction, and the mobile chapters remain readable without
 JavaScript. Scroll effects are progressive enhancements.
+
+### Workspace sidebar
+
+The local demo workspace sidebar can be collapsed with the header control or
+Ctrl/⌘+B. On desktop, drag its edge (or use the focused separator's arrow keys)
+to resize it; Enter or double-click folds it. The width and folded state are
+stored in this browser only. On phones, use the menu button or swipe in from
+the left edge; swipe left, press Escape, or tap the backdrop to close it.
+This is an adaptation of the supplied Hairline sidebar interaction, not the
+Hairline registry component, and does not add accounts or synced workspaces.
