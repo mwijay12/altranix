@@ -1,4 +1,22 @@
 .curtain{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;visibility:hidden}
-.back,.front{position:absolute;inset:0;width:100%;height:115%;display:block}.back{fill:#e88542}.front{fill:#17191b}.label{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;color:#f7f5f0}.label span{font:600 11px var(--font-mono);letter-spacing:.17em}.label strong{font-size:clamp(55px,11vw,150px);font-weight:400;line-height:1;letter-spacing:-.06em}.label i{color:#e84a27;font-style:normal}
-@media(prefers-reduced-motion:no-preference){.curtain{animation:curtainVisibility 1s both}.back{animation:curtainLift .8s cubic-bezier(.76,0,.24,1) .13s both}.front{animation:curtainLift .8s cubic-bezier(.76,0,.24,1) .04s both}.label{animation:labelLift .55s cubic-bezier(.76,0,.24,1) both}}
-@keyframes curtainVisibility{0%,99%{visibility:visible}100%{visibility:hidden}}@keyframes curtainLift{from{transform:translateY(0)}to{transform:translateY(-110%)}}@keyframes labelLift{0%,20%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-48px)}}
+.back,.front{position:absolute;inset:0;width:100%;height:115%;display:block;transform:translateY(-115%)}
+.back{fill:#f17a3e}.front{fill:#171613}
+.label{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;color:#f7f5f0;opacity:0}
+.label>span{font:600 10px var(--font-mono);letter-spacing:.17em}.label strong{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(64px,11vw,150px);font-weight:400;line-height:1;letter-spacing:-.04em}.label i{color:#ff7744;font-style:normal}.rule{width:48px;height:2px;background:#ff7744;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .curtain[data-phase="cover"],.curtain[data-phase="reveal"]{visibility:visible}
+ .curtain[data-phase="cover"] .back{animation:cover .38s cubic-bezier(.76,0,.24,1) both}
+ .curtain[data-phase="cover"] .front{animation:cover .34s cubic-bezier(.76,0,.24,1) .04s both}
+ .curtain[data-phase="cover"] .label{animation:label-in .22s ease-out .16s both}
+ .curtain[data-phase="reveal"]{animation:hide .85s step-end both}
+ .curtain[data-phase="reveal"] .front{animation:lift .65s cubic-bezier(.76,0,.24,1) .05s both}
+ .curtain[data-phase="reveal"] .back{animation:lift .7s cubic-bezier(.76,0,.24,1) .12s both}
+ .curtain[data-phase="reveal"] .label{animation:label-out .3s ease-in both}
+ .curtain[data-phase="reveal"] .rule{animation:rule-out .3s ease-in both}
+}
+@keyframes cover{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes lift{from{transform:translateY(0)}to{transform:translateY(-115%)}}
+@keyframes label-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes label-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-28px)}}
+@keyframes rule-out{to{transform:scaleX(0)}}
+@keyframes hide{to{visibility:hidden}}
