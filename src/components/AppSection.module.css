@@ -442,3 +442,12 @@
     height: auto;
   }
 }
+@media (max-width: 1023px) {
+  .stickyNav { display: none; }
+  .stickyActions .stickyCta { display: none; }
+}
+@media (max-width: 420px) {
+  .stickyActions { gap: 6px; }
+  .stickyActions .pillControl { padding: 0 10px; }
+  .stickyInner { gap: 8px; }
+}

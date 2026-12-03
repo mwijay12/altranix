@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, CheckCircle2 } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
+import motionStyles from "@/components/PageMotion.module.css";
 
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ export default function ServicesPage() {
     SERVICES.find((s) => s.id === selectedId) ?? SERVICES[0];
 
   return (
-    <>
+    <div className={motionStyles.page}>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
         
@@ -59,8 +60,9 @@ export default function ServicesPage() {
                     key={svc.id}
                     type="button"
                     onClick={() => setSelectedId(svc.id)}
+                    aria-pressed={active}
                     className={cn(
-                      "w-full rounded-2xl border p-5 text-left transition",
+                      "w-full rounded-2xl border p-5 text-left transition duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-terracotta)] motion-reduce:transform-none",
                       active
                         ? "border-[var(--accent-terracotta)] bg-[#000000] text-white shadow-lg"
                         : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--accent-terracotta)]"
@@ -292,6 +294,6 @@ export default function ServicesPage() {
         title="Not sure which craft fits?"
         subtitle="Tell us the problem — we'll recommend the honest solution, even if it's smaller than you expected."
       />
-    </>
+    </div>
   );
 }

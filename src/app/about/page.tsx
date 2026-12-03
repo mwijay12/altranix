@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
+import motionStyles from "@/components/PageMotion.module.css";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ const THREE_AREAS = [
 
 export default function AboutPage() {
   return (
-    <>
+    <div className={motionStyles.page}>
       {/* Header */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
         
@@ -249,6 +250,6 @@ export default function AboutPage() {
         title="let’s write your story next."
         subtitle="Tell us what you are building — whether a clean business website, an operational mobile app, or a full retail or school system."
       />
-    </>
+    </div>
   );
 }

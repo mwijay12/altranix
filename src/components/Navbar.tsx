@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Moon, Sun, ArrowUpRight } from "lucide-react";
+import { Moon, Sun, ArrowUpRight } from "lucide-react";
 import { useApp } from "./Providers";
 import { cn } from "@/lib/utils";
+import { MobileMenu } from "./MobileMenu";
 
 const NAV_LINKS = [
   { href: "/about", labelEn: "About", labelSw: "Kuhusu" },
@@ -21,7 +22,6 @@ export function Navbar() {
   const pathname = usePathname();
   const { currency, toggleCurrency, theme, toggleTheme, lang, toggleLang } =
     useApp();
-  const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-xl">
@@ -30,7 +30,6 @@ export function Navbar() {
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ink-primary)] transition-opacity hover:opacity-80"
-          onClick={() => setOpen(false)}
         >
           <span className="inline-flex items-center justify-center rounded-lg bg-[#F7F5F0] px-2 py-1 dark:ring-1 dark:ring-white/15">
             <img
@@ -124,67 +123,10 @@ export function Navbar() {
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Open Navigation Menu"
-            aria-expanded={open}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--ink-primary)] lg:hidden"
-          >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+          <MobileMenu pathname={pathname} />
         </div>
       </div>
 
-      {open && (
-        <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 pb-6 pt-3 lg:hidden">
-          <div className="divide-y divide-[var(--border-hairline)]">
-            <Link
-              href="/"
-              onClick={() => setOpen(false)}
-              className="flex min-h-[44px] items-center justify-between py-2.5 text-sm text-[var(--ink-primary)]"
-            >
-              <span>Home (WebGL Journey)</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-50" />
-            </Link>
-            {NAV_LINKS.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex min-h-[44px] items-center justify-between py-2.5 text-sm",
-                    active
-                      ? "font-medium text-[#E84A27]"
-                      : "text-[var(--ink-primary)]"
-                  )}
-                >
-                  <span>{lang === "SW" ? item.labelSw : item.labelEn}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-50" />
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mt-4 flex items-center gap-2 pt-2">
-            <button
-              type="button"
-              onClick={toggleCurrency}
-              className="font-mono-tech min-h-[44px] rounded-full border border-[var(--border-hairline)] px-4 text-xs"
-            >
-              Currency: {currency}
-            </button>
-            <button
-              type="button"
-              onClick={toggleLang}
-              className="font-mono-tech min-h-[44px] rounded-full border border-[var(--border-hairline)] px-4 text-xs"
-            >
-              Language: {lang}
-            </button>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
