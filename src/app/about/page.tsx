@@ -3,6 +3,7 @@ import React from "react";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
 import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
+import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 
 export const metadata: Metadata = {
   title: "About — Our Roots",
@@ -155,6 +156,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* IrisScroll Full-Screen Visual Reveal */}
+      <AboutIrisShowcase />
 
       {/* Why Altraware */}
       <section className="border-b border-[var(--border-hairline)]">
