@@ -32,3 +32,13 @@ components, run `npx shadcn@latest init` and select the existing TypeScript,
 Tailwind CSS and `@/components/ui` paths. Keeping reusable UI components there
 makes CLI-generated imports predictable and separates them from app-specific
 components. No additional Tailwind or TypeScript setup is required.
+
+## Aperture scroll section
+
+The reusable `ApertureScroll` is in `src/components/ui/aperture-scroll-hero.tsx`;
+`src/components/ui/aperture-scroll-demo.tsx` shows its props. The About page uses it
+as a chapter within the existing page, not as a replacement for the Home journey.
+It uses the existing `motion` and `lucide-react` dependencies. Desktop reveals the
+section on scroll; small screens, reduced-motion preferences and no-JavaScript
+browsers receive a static version with the same links and content. No stock images
+or extra providers are required.
