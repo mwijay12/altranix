@@ -161,13 +161,23 @@ The original About iris photograph-and-dot reveal is restored ahead of the Faida
 story; the retail image is an AI-generated illustration, not a documentary
 photograph. Desktop opens the dot on scroll. Small screens, reduced-motion
 settings and no JavaScript show the same content as a static image section.
-The Process page also includes a prominent, thick scroll-drawn loop adapted from
-the supplied SVG path, alongside the existing five-phase progress route. The
-loop starts partially drawn and completes as the section enters the viewport;
-its readable content and static path do not depend on motion support.
+The Process page uses bold scroll-drawn loops around the five phase cards,
+alongside the existing progress route. The loops start partially drawn and
+complete as each card enters the viewport; content and static paths do not
+depend on motion support. The original poster-stroke example remains in the
+reusable component.
 
 ## Flutter company app
 
 A separate local-demo Flutter app is in `flutter_app/`; see its README for
 platform setup and commands. It includes services, projects, pricing, process
 and a WhatsApp brief without a backend. The Next.js website remains independent.
+
+## Firebase preparation
+
+The proposed web and Flutter admin architecture is documented in
+`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules`
+denies all client reads and writes. Firebase is not connected or deployed; the
+website still uses its WhatsApp brief and the web admin remains a local demo.
+The Flutter company app now includes a static admin design preview, not a
+secure login. No real customer records should be entered into either preview.

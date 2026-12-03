@@ -11,10 +11,10 @@ export function AboutIrisShowcase() {
   return <section className={styles.story} aria-labelledby="roots-story-heading">
     <div className={styles.inner}>
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>ROOTED HERE · BUILT FOR EVERYDAY WORK</p>
-        <h2 id="roots-story-heading">Mizizi ya nyumbani.<br/><span>Ufundi wa dunia.</span></h2>
-        <p>From retail operations to education and care, we shape software around the people using it and the connections they rely on.</p>
-        <div className={styles.links}><Link href="/impact">Explore our work <ArrowUpRight size={16}/></Link><Link href="/platforms">See our platforms <ArrowUpRight size={16}/></Link></div>
+        <p className={styles.eyebrow}>A CLOSER LOOK · RETAIL</p>
+        <h2 id="roots-story-heading">A better day<br/><span>at the counter.</span></h2>
+        <p>Faida POS brings sales, stock and receipts together in a practical tool for retail teams.</p>
+        <div className={styles.links}><Link href="/platforms#faida">Explore Faida POS <ArrowUpRight size={16}/></Link><a href={faida.liveUrl} target="_blank" rel="noreferrer">Visit the live site <ArrowUpRight size={16}/></a></div>
       </div>
       <figure className={styles.visual}>
         <div className={styles.imageFrame}><img src={faida.image} alt="Preview of the Faida POS website" loading="lazy" decoding="async"/></div>

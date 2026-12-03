@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'studio_data.dart';
+import 'admin_preview.dart';
 
 const ink = Color(0xff141719);
 const orange = Color(0xffd94322);
@@ -111,7 +112,7 @@ class _StudioShellState extends State<StudioShell> {
       ContactScreen(name: name, brief: brief, projectType: projectType, onType: (value) => setState(() => projectType = value), onSend: _openBrief, onEmail: () => _open(Uri(scheme: 'mailto', path: 'altrawaretechnology@gmail.com'))),
     ];
     return Scaffold(
-      appBar: AppBar(titleSpacing: 20, title: const Brand(), actions: [Padding(padding: const EdgeInsets.only(right: 18), child: Center(child: Text('DAR ES SALAAM', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: muted, letterSpacing: .7))))]),
+      appBar: AppBar(titleSpacing: 20, title: const Brand(), actions: [IconButton(tooltip: 'Open admin preview', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminPreview())), icon: const Icon(Icons.dashboard_outlined)), const SizedBox(width: 8)]),
       body: SafeArea(child: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
         child: KeyedSubtree(key: ValueKey(selected), child: screens[selected]),

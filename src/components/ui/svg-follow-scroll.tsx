@@ -51,3 +51,20 @@ export function ScrollScribble() {
     <svg className={styles.scribbleArt} viewBox="450 -25 835 565" fill="none" aria-hidden="true" focusable="false"><path d={SCRIBBLE} className={styles.scribbleTrack}/>{hydrated && !reduced ? <motion.path d={SCRIBBLE} className={styles.scribbleStroke} style={{ pathLength: length }}/> : <path d={SCRIBBLE} className={styles.scribbleStroke}/>}</svg>
   </section>;
 }
+
+/** A generous looping stroke around each phase, driven by that card's own viewport progress. */
+export function PhaseLoop({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end center"] });
+  const length = useTransform(scrollYProgress, [0, 1], [.4, 1]);
+  const loop = "M4 200 C-8 160 -8 10 15 5 C155 -5 365 8 620 5 C820 5 1050 -40 1025 28 C1008 70 954 36 975 -5 C996 -40 1035 18 1005 120 C1003 210 1015 340 995 395 C830 405 600 388 390 395 C170 402 -30 425 -18 378 C-10 348 30 355 24 388";
+  return <div ref={ref} className={styles.phaseLoop}>
+    <svg className={styles.loopArt} viewBox="0 0 1000 400" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+      <path d={loop} className={styles.loopTrack} vectorEffect="non-scaling-stroke"/>
+      {hydrated && !reduced ? <motion.path d={loop} className={styles.loopStroke} vectorEffect="non-scaling-stroke" style={{ pathLength: length }}/> : <path d={loop} className={styles.loopStroke} vectorEffect="non-scaling-stroke"/>}
+    </svg>
+    <div className={styles.loopContent}>{children}</div>
+  </div>;
+}
