@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import React from "react";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
-import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 
 export const metadata: Metadata = {
@@ -57,10 +56,10 @@ export default function AboutPage() {
     <>
       {/* Header */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <FilmGrain opacity={0.04} />
-        <BlueprintGrid />
+        
+        
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Our Story · Mizizi
           </p>
           <h1 className="font-serif-display mt-4 max-w-4xl text-5xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-6xl lg:text-7xl">
@@ -82,7 +81,7 @@ export default function AboutPage() {
       {/* Three Areas */}
       <section className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             What we do
           </p>
           <h2 className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl">
@@ -95,13 +94,13 @@ export default function AboutPage() {
                 key={area.num}
                 className="border-t border-[var(--border-hairline)] pt-6"
               >
-                <span className="font-mono-tech text-xs font-semibold text-[var(--accent-terracotta)]">
+                <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
                   {area.num}
                 </span>
                 <h3 className="font-serif-display mt-3 text-3xl text-[var(--ink-primary)]">
                   {area.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {area.desc}
                 </p>
               </article>
@@ -113,7 +112,7 @@ export default function AboutPage() {
       {/* The People */}
       <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/35">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             The people
           </p>
           <h2 className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl">
@@ -131,20 +130,20 @@ export default function AboutPage() {
                   />
                 </div>
                 <div className="mt-6">
-                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--accent-terracotta)]">
+                  <p className="font-mono-tech text-[13px] uppercase tracking-[0.14em] text-[var(--accent-terracotta)]">
                     {founder.role}
                   </p>
                   <h3 className="font-serif-display mt-1.5 text-3xl text-[var(--ink-primary)]">
                     {founder.name}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {founder.bio}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {founder.focus.map((f) => (
                       <span
                         key={f}
-                        className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-[11px] text-[var(--ink-secondary)]"
+                        className="font-mono-tech rounded-full border border-[var(--border-hairline)] px-3 py-1 text-[13px] text-[var(--ink-secondary)]"
                       >
                         {f}
                       </span>
@@ -165,7 +164,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+              <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                 Why Altraware
               </p>
               <h2 className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl">
@@ -180,7 +179,7 @@ export default function AboutPage() {
                 <p className="font-serif-display tabular-nums text-5xl text-[var(--ink-primary)]">
                   15+
                 </p>
-                <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                <p className="mt-1 text-base text-[var(--ink-secondary)]">
                   projects delivered across TZ &amp; beyond
                 </p>
               </div>
@@ -192,13 +191,13 @@ export default function AboutPage() {
                   key={item.title}
                   className="border-t border-[var(--border-hairline)] pt-5"
                 >
-                  <span className="font-mono-tech text-xs text-[var(--accent-terracotta)]">
+                  <span className="font-mono-tech text-sm text-[var(--accent-terracotta)]">
                     {item.index}
                   </span>
                   <h3 className="mt-2 text-lg font-medium text-[var(--ink-primary)]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-2 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {item.desc}
                   </p>
                 </article>
@@ -208,7 +207,7 @@ export default function AboutPage() {
 
           {/* Studio in Motion Gallery */}
           <div className="mt-20 border-t border-[var(--border-hairline)] pt-12">
-            <p className="font-mono-tech mb-6 text-xs uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+            <p className="font-mono-tech mb-6 text-sm uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
               The studio in motion
             </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -235,7 +234,7 @@ export default function AboutPage() {
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <figcaption className="mt-2.5 text-xs text-[var(--ink-secondary)]">
+                  <figcaption className="mt-2.5 text-sm text-[var(--ink-secondary)]">
                     {photo.label}
                   </figcaption>
                 </figure>

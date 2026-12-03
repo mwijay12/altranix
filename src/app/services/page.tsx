@@ -2,15 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, CheckCircle2, Terminal } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2 } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
-import {
-  FilmGrain,
-  BlueprintGrid,
-  OfflineSyncTopologySvg,
-} from "@/components/TechTextures";
+
 import { cn } from "@/lib/utils";
 
 export default function ServicesPage() {
@@ -23,16 +19,16 @@ export default function ServicesPage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <FilmGrain opacity={0.04} />
-        <BlueprintGrid />
+        
+        
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             What we build · Tunachojenga
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            Three crafts.{" "}
+            Websites, apps.{" "}
             <span className="italic text-[var(--accent-terracotta)]">
-              One standard: excellent.
+              And systems that work.
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
@@ -46,11 +42,11 @@ export default function ServicesPage() {
       {/* Interactive Craft Selector */}
       <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
-            Act II — What We Build · Three Crafts
+          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
+            WHAT WE BUILD
           </p>
           <h2 className="font-serif-display mt-2 text-3xl text-[var(--ink-primary)] sm:text-4xl">
-            Pick a craft — <span className="italic">see the detail.</span>
+            Find what fits your project.
           </h2>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-12">
@@ -73,7 +69,7 @@ export default function ServicesPage() {
                     <div className="flex items-center justify-between">
                       <span
                         className={cn(
-                          "font-mono-tech text-xs font-semibold",
+                          "font-mono-tech text-sm font-semibold",
                           active
                             ? "text-[#f59e0b]"
                             : "text-[var(--accent-terracotta)]"
@@ -83,7 +79,7 @@ export default function ServicesPage() {
                       </span>
                       <span
                         className={cn(
-                          "font-mono-tech text-xs",
+                          "font-mono-tech text-sm",
                           active ? "text-white/75" : "text-[var(--ink-secondary)]"
                         )}
                       >
@@ -95,7 +91,7 @@ export default function ServicesPage() {
                     </h3>
                     <p
                       className={cn(
-                        "mt-1 text-sm",
+                        "mt-1 text-base",
                         active ? "text-white/80" : "text-[var(--ink-secondary)]"
                       )}
                     >
@@ -113,13 +109,13 @@ export default function ServicesPage() {
                   {activeCraft.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-[11px] font-semibold"
+                      className="font-mono-tech rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-[13px] font-semibold"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <span className="font-mono-tech text-sm font-bold text-[var(--accent-terracotta)]">
+                <span className="font-mono-tech text-base font-bold text-[var(--accent-terracotta)]">
                   Starting from {formatPrice(activeCraft.startingPriceTzs)}
                 </span>
               </div>
@@ -135,15 +131,15 @@ export default function ServicesPage() {
                 {activeCraft.pillars.map((pillar) => (
                   <div
                     key={pillar.title}
-                    className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
+                    className="border-t border-[var(--border-hairline)] pt-4"
                   >
-                    <p className="font-mono-tech text-[11px] font-semibold text-[var(--accent-terracotta)]">
+                    <p className="font-mono-tech text-[13px] font-semibold text-[var(--accent-terracotta)]">
                       {pillar.metric}
                     </p>
-                    <h4 className="mt-1.5 text-sm font-semibold text-[var(--ink-primary)]">
+                    <h4 className="mt-1.5 text-base font-semibold text-[var(--ink-primary)]">
                       {pillar.title}
                     </h4>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {pillar.detail}
                     </p>
                   </div>
@@ -153,14 +149,14 @@ export default function ServicesPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href={`#${activeCraft.id}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#e84a27]"
                 >
                   <span>Jump to {activeCraft.title}</span>
                   <ArrowDown className="h-3.5 w-3.5" />
                 </a>
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)]"
                 >
                   <span>Estimate project cost</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -181,7 +177,7 @@ export default function ServicesPage() {
           >
             <div className="grid items-start gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <span className="font-mono-tech text-xs font-semibold text-[var(--accent-terracotta)]">
+                <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
                   {svc.number} · {svc.timeline}
                 </span>
                 <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)] sm:text-5xl">
@@ -192,7 +188,7 @@ export default function ServicesPage() {
                 </p>
 
                 <div className="mt-6 inline-flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
-                  <span className="text-xs uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <span className="text-sm uppercase tracking-wider text-[var(--ink-secondary)]">
                     Starting from
                   </span>
                   <span className="font-mono-tech text-lg font-bold text-[var(--ink-primary)]">
@@ -209,14 +205,14 @@ export default function ServicesPage() {
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-emerald)]" />
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                          <span className="text-base font-semibold text-[var(--ink-primary)]">
                             {pillar.title}
                           </span>
-                          <span className="font-mono-tech rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] text-[var(--accent-terracotta)]">
+                          <span className="font-mono-tech rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[12px] text-[var(--accent-terracotta)]">
                             {pillar.metric}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                        <p className="mt-1 text-base text-[var(--ink-secondary)]">
                           {pillar.detail}
                         </p>
                       </div>
@@ -238,7 +234,7 @@ export default function ServicesPage() {
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <p className="px-2 py-2 text-xs font-medium text-[var(--ink-secondary)]">
+                    <p className="px-2 py-2 text-sm font-medium text-[var(--ink-secondary)]">
                       {img.caption}
                     </p>
                   </div>
@@ -251,49 +247,22 @@ export default function ServicesPage() {
 
       {/* Global stack. Local sense. */}
       <section className="relative overflow-hidden bg-[#060709] text-[#F7F5F0]">
-        <FilmGrain opacity={0.065} />
+
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mb-12 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.16em] text-[#F59E0B]">
-              Offline-First Sync Architecture · Dar es Salaam Edge
-            </p>
-            <OfflineSyncTopologySvg className="h-auto w-full text-[#F7F5F0]" />
-          </div>
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#f59e0b]">
+              <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[#f59e0b]">
                 Craft — Modern Engineering
               </p>
               <h2 className="font-serif-display mt-3 text-4xl sm:text-5xl">
-                Global stack. <span className="italic">Local sense.</span>
+                Built for the way you work.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/75">
-                We build on Next.js 16 + TypeScript — the same foundation used
-                by world-class teams — then tune every byte for Tanzanian
-                networks, devices and wallets.
+                We choose dependable tools for each project, with attention to
+                the devices, connections and payment methods your customers use.
               </p>
 
-              {/* Build Terminal */}
-              <div className="mt-8 rounded-2xl border border-white/15 bg-black/35 p-5 font-mono-tech text-xs">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3 text-white/60">
-                  <span className="inline-flex items-center gap-2">
-                    <Terminal className="h-3.5 w-3.5 text-[#f59e0b]" />
-                    PRODUCTION · ALTRAWARE CLOUD
-                  </span>
-                  <span className="text-emerald-400">ONLINE</span>
-                </div>
-                <div className="mt-4 space-y-2 text-white/90">
-                  <p>▲ next build — Next.js 16.3</p>
-                  <p className="text-emerald-400">✓ Compiled in 4.2s</p>
-                  <p className="text-emerald-400">✓ 42 routes · 0 errors</p>
-                  <p className="text-emerald-400">
-                    ✓ Lighthouse 98 / 100 / 100 / 100
-                  </p>
-                  <p className="text-sky-300">
-                    ✓ Deployed → Dar es Salaam edge
-                  </p>
-                </div>
-              </div>
+
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
@@ -305,10 +274,10 @@ export default function ServicesPage() {
                   <p className="text-base font-semibold text-white">
                     {item.name}
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  <p className="mt-2 text-base leading-relaxed text-white/70">
                     {item.desc}
                   </p>
-                  <p className="font-mono-tech mt-4 text-[11px] uppercase tracking-wider text-[#f59e0b]">
+                  <p className="font-mono-tech mt-4 text-[13px] uppercase tracking-wider text-[#f59e0b]">
                     {item.meta}
                   </p>
                 </div>

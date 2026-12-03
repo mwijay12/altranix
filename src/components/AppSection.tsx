@@ -30,7 +30,7 @@ const CORE_PILLARS = [
     title: "Faida POS & CareTrack",
     body: "0.8s retail checkout, M-Pesa reconciliation, attendance SMS & school matrices.",
     href: "/platforms",
-    cta: "Try live demos →",
+    cta: "Explore the platforms →",
   },
   {
     index: "04",

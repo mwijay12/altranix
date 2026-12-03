@@ -9,7 +9,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
-  if (isHome) {
+  if (isHome || pathname === "/admin") {
     return <>{children}</>;
   }
 
