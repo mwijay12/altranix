@@ -42,3 +42,14 @@ It uses the existing `motion` and `lucide-react` dependencies. Desktop reveals t
 section on scroll; small screens, reduced-motion preferences and no-JavaScript
 browsers receive a static version with the same links and content. No stock images
 or extra providers are required.
+
+## Pixel heat section
+
+`src/components/ui/kiln-pixel-heat-hero.tsx` adapts the supplied Kiln pixel-field
+idea for the Services page; `kiln-pixel-heat-demo.tsx` is an example composition.
+It uses the existing `motion`, `lucide-react` and `@/lib/utils` `cn` helper, so no
+separate `cn` package or new provider is needed. The section omits the supplied
+placeholder testimonials, social links and availability claims. The canvas pauses
+when offscreen or hidden, honours reduced motion, and has play/pause and intensity
+controls. With JavaScript disabled, the content and links remain available over a
+static background. No images or externally loaded fonts are required.

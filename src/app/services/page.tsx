@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
 import { CtaBand } from "@/components/CtaBand";
+import PixelHeatHero from "@/components/ui/kiln-pixel-heat-hero";
 import motionStyles from "@/components/PageMotion.module.css";
 import styles from "./services.module.css";
 
@@ -303,6 +304,13 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      <PixelHeatHero
+        eyebrow="ALTRAWARE · FROM IDEA TO PRODUCT"
+        title="Good ideas deserve to glow."
+        description="Bring us the challenge. Together we can shape a website, app or system that works for the people who need it."
+        primaryCta={{ label: "Start a project", href: "/contact" }}
+        secondaryCta={{ label: "See our work", href: "/impact" }}
+      />
       <CtaBand
         eyebrow="Honest advice"
         title="Not sure which craft fits?"
