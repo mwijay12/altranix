@@ -81,17 +81,14 @@ export function Journey() {
     {/* Lightweight mobile chapters preserve the desktop story without a WebGL context. */}
     <div className={styles.mobileStory}>
       <section className={styles.mobileIntro} aria-label="Mizizi ya nyumbani">
-        <div className={styles.mobileTop}><Link href="/#top" className={styles.mobileBrand} aria-label="Altraware home"><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware</span></Link><div className={styles.mobileActions}><ThemeControl/><MobileMenu pathname="/" extended/></div></div>
         <p className={styles.mobileIntroWords} aria-hidden="true"><span>mizizi</span><span>ya</span><span>nyumbani</span></p>
         <a href="#mobile-brand-story" className={styles.mobileScrollHint}>Scroll to explore <span aria-hidden="true">↓</span></a>
       </section>
       <section id="mobile-brand-story" className={styles.mobileBrandStory} aria-label="Altraware story">
-        <div className={styles.mobileTop}><Link href="/#top" className={styles.mobileBrand} aria-label="Altraware home"><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware</span></Link><div className={styles.mobileActions}><ThemeControl/><MobileMenu pathname="/" extended/></div></div>
         <div className={styles.mobileArtwork} aria-hidden="true"><svg viewBox="0 0 400 340" fill="none"><defs><linearGradient id="mobile-story-pillow" x1="40" y1="20" x2="360" y2="320" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd47e"/><stop offset=".55" stopColor="#ffa539"/><stop offset="1" stopColor="#e85a28"/></linearGradient></defs><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z" fill="url(#mobile-story-pillow)" stroke="#ffbd68" strokeWidth="3"/></svg><span>altraware</span></div>
         <p className={styles.mobileStoryLine}>Dar es Salaam · Websites, apps &amp; business systems.</p>
       </section>
       <section className={styles.mobilePortal} aria-label="Your vision, brought to life">
-        <div className={styles.mobileTop}><Link href="/#top" className={styles.mobileBrand} aria-label="Altraware home"><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware</span></Link><div className={styles.mobileActions}><ThemeControl/><MobileMenu pathname="/" extended/></div></div>
         <div className={styles.mobilePortalGlow} aria-hidden="true"><span/></div>
         <div className={styles.mobilePortalContent}><h1>your vision,<br/>brought to life.</h1><div className={styles.mobilePortalNotes}><p><b>01 · DAR ES SALAAM</b>Rooted in Dar es Salaam. Thoughtfully designed for the people who use them.</p><p><b>02 · ENGINEERING</b>From websites to Faida POS, we build tools to support your everyday work.</p></div><Link href="/contact" className={styles.mobilePortalCta}>Start project <ArrowUpRight size={16}/></Link></div>
       </section>

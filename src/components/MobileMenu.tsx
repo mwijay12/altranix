@@ -12,7 +12,7 @@ const links = [
   ["/process", "Our process"], ["/contact", "Contact"],
 ];
 
-export function MobileMenu({ pathname, extended = false }: { pathname?: string; extended?: boolean }) {
+export function MobileMenu({ pathname, extended = false, iconOnly = false }: { pathname?: string; extended?: boolean; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const { currency, toggleCurrency, theme, toggleTheme, lang, toggleLang } = useApp();
   const menuId = useId();
@@ -36,7 +36,7 @@ export function MobileMenu({ pathname, extended = false }: { pathname?: string; 
     window.addEventListener("resize", onResize);
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("focusin", onFocus); window.removeEventListener("resize", onResize); };
   }, [open, extended]);
-  return <div className={`${styles.wrap} ${extended ? styles.extended : ""}`}>
+  return <div className={`${styles.wrap} ${extended ? styles.extended : ""} ${iconOnly ? styles.iconOnly : ""}`}>
     <button ref={button} type="button" className={styles.trigger} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={open ? "Close navigation menu" : "Open navigation menu"}>
       <span>{open ? "Close" : "Menu"}</span>{open ? <X size={18}/> : <Menu size={18}/>}
     </button>
