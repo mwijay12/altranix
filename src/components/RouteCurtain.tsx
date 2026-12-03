@@ -14,7 +14,7 @@ const titles: Record<string, [string, string]> = {
 export function RouteCurtain() {
   const pathname = usePathname();
   // Let the existing home intro tell its story without an overlay.
-  if (pathname === "/" || pathname.startsWith("/admin")) return null;
+  if (pathname === "/" || pathname.startsWith("/admin") || pathname === "/portal") return null;
   const [word, label] = titles[pathname] ?? ["Altraware", "DIGITAL STUDIO"];
   return <div key={pathname} className={styles.curtain} aria-hidden="true">
     <svg className={styles.back} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V89Q50 111 0 89Z"/></svg>

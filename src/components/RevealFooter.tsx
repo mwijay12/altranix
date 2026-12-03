@@ -88,6 +88,7 @@ export function RevealFooter() {
                   {SITE_INFO.phone}
                 </a>
                 <span className={styles.metaText}>{SITE_INFO.hours}</span>
+                <Link href="/admin">Workspace preview ↗</Link>
               </div>
             </div>
           </div>

@@ -2,7 +2,12 @@
 
 ## Studio admin demo
 
-Visit `/admin` for the Altraware-branded dashboard, project tasks and document builder. The
+Visit `/admin` for the animated demo access screen, `/admin/workspace` for the
+Altraware-branded dashboard and `/portal` for a sample client portal. These are
+open previews, not a sign-in or protected accounts: no passwords are collected,
+no client-specific data is shared and no server access controls exist. Moving
+the dashboard to `/admin/workspace` does not change its browser storage key.
+The
 project uses Next.js, TypeScript and Tailwind CSS v4. Components live in
 `src/components`, reusable UI components in `src/components/ui`, and global
 styles in `src/app/globals.css` (with additional tokens in `src/styles`). The
@@ -63,3 +68,14 @@ It uses `framer-motion`; TypeScript, Tailwind and the project's `@/components/ui
 alias are already set up. Static text is rendered for reduced-motion users and
 without JavaScript. The scrollbar uses browser-native scrolling and will respect
 forced-colors mode. No images, additional providers, or icon assets are needed.
+
+## Demo workspace access
+
+The access screen is an adaptation of the supplied ring animation in
+`src/components/ui/pro-sign-in-animation.tsx`, with an example in
+`pro-sign-in-demo.tsx`. The client portal is a static, fictional preview; it
+does not read the admin browser's local data. Never use these routes for actual
+client records until authentication, server-side authorization, a database and
+secure per-client access are implemented and reviewed. The UI uses existing
+Tailwind, TypeScript and lucide-react; no external image or animation CSS
+dependency is required.
