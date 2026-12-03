@@ -6,6 +6,7 @@ import styles from "./process.module.css";
 import { PROCESS_PHASES, SITE_INFO } from "@/data/altraware";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 import { ScrollStatement } from "@/components/ScrollStatement";
+import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
 
 export const metadata: Metadata = {
   title: "Our Process — A Clear Njia",
@@ -63,9 +64,9 @@ export default function ProcessPage() {
       <section id="the-journey" className={styles.journey}>
         <div className={styles.journeyInner}>
           <div className={styles.intro}><div><p className={styles.eyebrow}>THE ROADMAP · NJIA YETU</p><h2>Five phases.<br/><span>One shared direction.</span></h2></div><p>From the first conversation to the support after launch, here is what happens at each step. Timelines vary with the project and the agreed scope.</p></div>
+          <p className={styles.scrollCue}>SCROLL TO TRACE THE JOURNEY <span aria-hidden="true">↓</span></p>
           <nav aria-label="Jump to a project phase" className={styles.phaseNav}>{PROCESS_PHASES.map(phase => <a key={phase.number} href={`#phase-${phase.number}`} aria-label={`Phase ${phase.number}: ${phase.title}`}><span>{phase.number}</span><span>{phase.title}</span></a>)}</nav>
-          <div className={styles.timeline}>
-            <div className={styles.rail} aria-hidden="true"><span/></div>
+          <SvgFollowScroll className={styles.timeline}>
             {PROCESS_PHASES.map((phase, index) => {
               const Icon = PHASE_ICONS[index];
               return <article id={`phase-${phase.number}`} key={phase.number} className={styles.phase}>
@@ -73,7 +74,7 @@ export default function ProcessPage() {
                 <div className={styles.phaseCard}><svg className={styles.phaseSticker} viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="80" cy="80" r="57"/><circle cx="80" cy="80" r="39" strokeDasharray="3 6"/><path d="M23 80h114M80 23v114"/><path className={styles.phaseTrace} d="M32 108C53 110 56 51 80 80S113 97 131 49"/><circle cx="80" cy="80" r="5" fill="currentColor"/></svg><div className={styles.phaseTop}><span>{phase.week} · ESTIMATED</span><Icon size={25} strokeWidth={1.4} aria-hidden="true"/></div><h3>{phase.title}</h3><p className={styles.summary}>{phase.summary}</p><p className={styles.detail}>{phase.detail}</p><div className={styles.outputs}><span>DELIVERABLES</span><div>{phase.deliverables.map(d => <span key={d}>{d}</span>)}</div></div></div>
               </article>;
             })}
-          </div>
+          </SvgFollowScroll>
         </div>
       </section>
 
