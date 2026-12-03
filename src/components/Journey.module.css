@@ -209,3 +209,12 @@
 }
 @supports(animation-timeline:view()){@media(max-width:760px) and (prefers-reduced-motion:no-preference){.mobileIntroWords{animation:mobile-words-out linear both;animation-timeline:view();animation-range:exit 0% exit 80%}.mobileArtwork svg{animation:mobile-shape linear both;animation-timeline:view();animation-range:entry 0% exit 100%}.mobileArtwork span{animation:mobile-word linear both;animation-timeline:view();animation-range:entry 0% cover 55%}}}
 @keyframes mobile-words-out{to{transform:translateY(-28px);opacity:.3}}@keyframes mobile-shape{from{transform:translateY(24px) rotate(-5deg)}to{transform:translateY(-24px) rotate(5deg)}}@keyframes mobile-word{from{transform:translateY(14px);opacity:.2}to{transform:translateY(0);opacity:.5}}
+/* Mobile continues the desktop story through to the dark portal, not a separate hero. */
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ .staticHero{display:none}
+ .mobilePortal{position:relative;min-height:100svh;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;background:#050506;color:#f7f5f0;padding:100px 22px 48px}
+ .mobilePortalGlow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 48%,#a1431a66,transparent 27%),radial-gradient(ellipse at 40% 104%,#d65d2699,transparent 48%)}
+ .mobilePortalGlow:before{content:"";position:absolute;top:25%;left:50%;width:23%;height:32%;transform:translateX(-50%);border-radius:100px 100px 12px 12px;background:linear-gradient(#ec9d43,#a03a1d);filter:blur(9px);opacity:.7}
+ .mobilePortalGlow span{position:absolute;bottom:-17%;left:8%;width:125%;height:45%;border:12px solid #ffb23f;border-radius:50%;transform:rotate(-15deg);filter:blur(9px);box-shadow:0 0 40px 20px #ed593e;opacity:.8}
+ .mobilePortalContent{width:100%;max-width:540px;text-align:center}.mobilePortalContent h1{font-size:clamp(48px,11vw,78px);font-weight:400;letter-spacing:-.06em;line-height:1.02;text-shadow:0 4px 30px #000;margin:0 0 48px}.mobilePortalNotes{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}.mobilePortalNotes p{margin:0;font-size:14px;line-height:1.5;text-shadow:0 2px 10px #000}.mobilePortalNotes b{display:block;margin-bottom:10px;color:#f5a32d;font:700 10px var(--font-mono);letter-spacing:.08em}.mobilePortalCta{display:inline-flex;align-items:center;gap:8px;margin-top:28px;min-height:48px;padding:0 20px;border-radius:99px;background:#f7f5f0;color:#111;font-size:13px;font-weight:700}
+}

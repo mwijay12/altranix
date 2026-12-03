@@ -506,3 +506,4 @@
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.workArtwork{animation:work-art-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}}}
 @keyframes work-art-drift{from{transform:scale(1.1) translateY(-2%)}to{transform:scale(1.1) translateY(2%)}}
 @media(max-width:767px){.stickyActions .stickyCta,.stickyActions .stickyCta:hover{opacity:1;background:#e84a27;color:#fff}.drumHeader{padding:30px 24px}.workArtwork{background-position:65% center}}
+@media(max-width:360px){.stickyActions .pillControl:not(:first-child){display:inline-flex;min-width:44px;justify-content:center}}

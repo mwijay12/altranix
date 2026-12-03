@@ -1,6 +1,7 @@
 import React, { type Ref } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ThemeControl } from "./ThemeControl";
 import styles from "./JourneyHeader.module.css";
 
 export function JourneyHeader({ ref }: { ref: Ref<HTMLElement> }) {
@@ -28,6 +29,7 @@ export function JourneyHeader({ ref }: { ref: Ref<HTMLElement> }) {
       </a>
 
       <div className={styles.rightCluster}>
+        <ThemeControl />
         <nav className={`${styles.navPill} ${styles.hideMobile}`} aria-label="Engagement links">
           <Link href="/pricing">Pricing</Link>
           <Link href="/process">Process</Link>
