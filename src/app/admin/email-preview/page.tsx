@@ -7,7 +7,7 @@ import styles from "./preview.module.css";
 export const metadata: Metadata = { title: "Email preview | Altraware", robots: { index: false, follow: false } };
 
 export default function EmailPreview() {
-  const email = projectReceivedEmail("Amina");
+  const email = projectReceivedEmail("Amina", { preview: true });
   return <main className={styles.page}>
     <div className={styles.container}>
       <Link href="/admin/workspace" className={styles.back}><ArrowLeft size={16}/> Back to workspace</Link>
