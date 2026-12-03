@@ -76,7 +76,7 @@ export function Navbar() {
             type="button"
             onClick={toggleCurrency}
             aria-label="Toggle Currency TZS / USD"
-            className="font-mono-tech hidden rounded-full border border-black/15 px-2.5 py-1 text-xs dark:border-white/15 sm:inline-flex"
+            className="font-mono-tech hidden min-h-[44px] items-center rounded-full border border-black/15 px-3 text-xs dark:border-white/15 sm:inline-flex"
           >
             {currency}
           </button>
@@ -84,7 +84,7 @@ export function Navbar() {
             type="button"
             onClick={toggleLang}
             aria-label="Toggle Language EN / SW"
-            className="font-mono-tech hidden rounded-full border border-black/15 px-2.5 py-1 text-xs dark:border-white/15 sm:inline-flex"
+            className="font-mono-tech hidden min-h-[44px] items-center rounded-full border border-black/15 px-3 text-xs dark:border-white/15 sm:inline-flex"
           >
             {lang}
           </button>

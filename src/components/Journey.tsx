@@ -61,7 +61,7 @@ export function Journey() {
     return startJourney(
       parts,
       HERO_WORD,
-      "https://assets.uberdesigner.ai/melune/portal-river.webp"
+      "/images/dar-studio-engineers.png"
     );
   }, []);
 
@@ -85,13 +85,15 @@ export function Journey() {
           <p className={styles.heroLine}>{HERO_LINE}</p>
         </div>
         <div ref={portalCopy} className={styles.portalCopy}>
-          <p className={`${styles.aside} ${styles.left}`}>
-            {lines(PORTAL_COPY.left)}
-          </p>
+          <div className={`${styles.aside} ${styles.left}`}>
+            <span className={styles.asideTag}>01 · DAR ES SALAAM</span>
+            <p className={styles.asideBody}>{lines(PORTAL_COPY.left)}</p>
+          </div>
           <h2 className={styles.portalTitle}>{lines(PORTAL_COPY.title)}</h2>
-          <p className={`${styles.aside} ${styles.right}`}>
-            {lines(PORTAL_COPY.right)}
-          </p>
+          <div className={`${styles.aside} ${styles.right}`}>
+            <span className={styles.asideTag}>02 · ENGINEERING</span>
+            <p className={styles.asideBody}>{lines(PORTAL_COPY.right)}</p>
+          </div>
         </div>
         <div ref={note} className={styles.note}>
           Scroll to drift into our craft <span>↓</span>

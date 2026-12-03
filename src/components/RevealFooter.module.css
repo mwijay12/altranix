@@ -15,6 +15,9 @@
 .inner {
   position: relative;
   z-index: 1;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .top {
