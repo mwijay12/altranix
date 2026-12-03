@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import React from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Globe2, Smartphone, Layers3 } from "lucide-react";
@@ -11,11 +11,7 @@ import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
 import { TextScrollReveal } from "@/components/ui/text-scroll-reveal";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
-export const metadata: Metadata = {
-  title: "About — Our Roots",
-  description:
-    "Founded in Dar es Salaam by David Mwijage and Clemence Ng’unda. Local insight, privacy-minded engineering, and long-term support.",
-};
+export const metadata = pageSeo("/about", "About our studio", "Meet the Altraware team: a Dar es Salaam software studio combining local insight, thoughtful design and engineering.");
 
 const WHY_ITEMS = [
   {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, ShieldCheck, Smartphone, WifiOff } from "lucide-react";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
@@ -6,10 +6,7 @@ import styles from "./platforms.module.css";
 import { ScrollStatement } from "@/components/ScrollStatement";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
-export const metadata: Metadata = {
-  title: "Platforms",
-  description: "Explore Faida POS and CareTrack, two platforms by Altraware Technology.",
-};
+export const metadata = pageSeo("/platforms", "Faida POS and CareTrack", "Explore Faida POS and CareTrack, practical retail and care platforms by Altraware Technology.");
 
 export default function PlatformsPage() {
   const faida = PROJECTS.find(project => project.id === "faida-pos");

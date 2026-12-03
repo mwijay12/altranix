@@ -342,11 +342,11 @@ export const SERVICES = [
     images: [
       {
         src: "/images/web-development-photo.webp",
-        caption: "Development in practice",
+        caption: "Website code on a developer’s laptop",
       },
       {
         src: "/images/web-design-photo.webp",
-        caption: "From sketch to interface",
+        caption: "Hand-drawn website wireframe on paper",
       },
     ],
   },
