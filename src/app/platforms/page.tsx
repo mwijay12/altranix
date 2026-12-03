@@ -21,7 +21,12 @@ import {
   SITE_INFO,
 } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
-import { FilmGrain, BlueprintGrid } from "@/components/TechTextures";
+import {
+  FilmGrain,
+  BlueprintGrid,
+  OfflineSyncTopologySvg,
+  TelemetryPulseSvg,
+} from "@/components/TechTextures";
 import { cn } from "@/lib/utils";
 
 type PaymentMethod = "M-PESA" | "TIGO" | "CASH";
@@ -626,16 +631,59 @@ export default function PlatformsPage() {
                   href={SITE_INFO.caretrackLiveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#e84a27]"
                 >
                   Open Live Web App <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-5 py-2.5 text-xs font-semibold"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-5 py-2.5 text-xs font-semibold"
                 >
                   Talk to us about CareTrack
                 </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2G & Offline Architecture Topology */}
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-[#0B0D12] p-8 text-[#F7F5F0] sm:p-12">
+            <FilmGrain opacity={0.055} />
+            <div className="relative z-10">
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                  <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#F59E0B]">
+                    ARCHITECTURE · 2G &amp; OFFLINE RESILIENCE
+                  </p>
+                  <h2 className="font-serif-display mt-2 text-3xl sm:text-4xl">
+                    Built for real Tanzanian connectivity.
+                  </h2>
+                </div>
+                <TelemetryPulseSvg className="h-auto w-56" />
+              </div>
+
+              <OfflineSyncTopologySvg className="mt-8 h-auto w-full text-[#F7F5F0]" />
+
+              <div className="mt-8 grid grid-cols-2 gap-6 border-t border-white/15 pt-6 sm:grid-cols-4">
+                <div>
+                  <p className="font-serif-display tabular-nums text-3xl">0.8s</p>
+                  <p className="mt-1 text-xs text-white/70">Local SQLite POS write</p>
+                </div>
+                <div>
+                  <p className="font-serif-display tabular-nums text-3xl">2G</p>
+                  <p className="mt-1 text-xs text-white/70">Delta cloud sync on signal</p>
+                </div>
+                <div>
+                  <p className="font-serif-display tabular-nums text-3xl">18%</p>
+                  <p className="mt-1 text-xs text-white/70">Automated TRA VAT tally</p>
+                </div>
+                <div>
+                  <p className="font-serif-display tabular-nums text-3xl">100%</p>
+                  <p className="mt-1 text-xs text-white/70">PDPA 2022 encrypted</p>
+                </div>
               </div>
             </div>
           </div>
