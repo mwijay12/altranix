@@ -24,7 +24,7 @@ const clamp = (v: number, lo: number, hi: number) =>
 const mod = (v: number, m: number) => ((v % m) + m) % m;
 
 /**
- * One screen where a drum of titles turns as you scroll, for ever. The titles sit round a cylinder lying on its
+ * One screen where a drum of titles turns with controls or a drag. The titles sit round a cylinder lying on its
  * side: the one at the front is sharp and bright between two hairlines, the rest tip away, dim and blur. Behind
  * it the photos follow the drum: the current one shrinks into the middle of the screen, uncovering the next one
  * underneath, so a long scroll is a quick run of pictures falling away. Turn it with the wheel, a drag or a
@@ -81,9 +81,7 @@ export function WordDrum({
       fs = parseFloat(getComputedStyle(box).fontSize) || 16;
       draw();
     };
-    // Settling: onto the next title in the direction it was going, once it's a little way past the last one,
-    // so a single notch of a mouse wheel still moves it on.
-    let idle = 0;
+    // Settle a drag on the nearest title in its direction of travel.
     const settle = () => {
       const base = Math.floor(target);
       const f = target - base;
@@ -100,20 +98,6 @@ export function WordDrum({
       if (settings.current.releaseAtEdges && n > 0) {
         target = clamp(target, 0, n - 1);
       }
-      wake();
-    };
-    const settleSoon = (ms = 180) => {
-      clearTimeout(idle);
-      idle = window.setTimeout(settle, ms);
-    };
-    const nudge = (by: number) => {
-      if (n < 2 || !by) return;
-      moving = Math.sign(by);
-      target += by;
-      if (settings.current.releaseAtEdges) {
-        target = clamp(target, 0, n - 1);
-      }
-      if (reduced) target = Math.round(target + (by > 0 ? 0.49 : -0.49));
       wake();
     };
     nav.current = {
@@ -396,7 +380,6 @@ export function WordDrum({
     };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || (e.target as Element).closest("button, a")) return;
-      clearTimeout(idle);
       hand = {
         x: e.clientX,
         y: e.clientY,
@@ -447,26 +430,6 @@ export function WordDrum({
       settle();
     };
 
-    // The wheel and trackpad turn it continuously; a pause settles it. While the drum isn't filling the screen
-    // the wheel is left to the page.
-    const onWheel = (e: WheelEvent) => {
-      const delta =
-        (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) *
-        (e.deltaMode === 1 ? 16 : 1);
-      const b = el.getBoundingClientRect();
-      const fills = Math.abs(b.top) < 4 && b.bottom >= window.innerHeight - 4;
-      if (!fills || !delta || n < 2) return;
-      if (settings.current.releaseAtEdges) {
-        const atStart = target <= 0.05 && delta < 0;
-        const atEnd = target >= n - 1.05 && delta > 0;
-        if (atStart || atEnd) return;
-      }
-      // Ours: stop the page scrolling, including a smooth-scroll library listening further up.
-      e.preventDefault();
-      e.stopPropagation();
-      nudge(delta / 450);
-      settleSoon(reduced ? 60 : 180);
-    };
     const onKey = (e: KeyboardEvent) => {
       const d =
         e.key === "ArrowDown" || e.key === "ArrowRight"
@@ -492,18 +455,18 @@ export function WordDrum({
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
-    el.addEventListener("wheel", onWheel, { passive: false });
+    // Vertical wheel/trackpad movement stays with the page. Carousel controls,
+    // dragging and arrow keys remain available without trapping the visitor.
     el.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(idle);
       io.disconnect();
       ro.disconnect();
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
-      el.removeEventListener("wheel", onWheel);
+
       el.removeEventListener("keydown", onKey);
     };
   }, [n]);
@@ -514,8 +477,8 @@ export function WordDrum({
       ref={host}
       tabIndex={0}
       aria-roledescription="carousel"
-      aria-label="Titles. Use the arrow keys to turn the drum."
-      className={`relative h-[min(720px,80svh)] min-h-[520px] cursor-grab touch-pan-y overflow-hidden bg-[#111820] text-white select-none active:cursor-grabbing group/slider focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white md:h-svh md:min-h-0 md:touch-none ${className}`}
+      aria-label="Selected projects. Use the arrow keys to change projects."
+      className={`relative h-[min(720px,80svh)] min-h-[520px] cursor-grab touch-pan-y overflow-hidden bg-[#111820] text-white select-none active:cursor-grabbing group/slider focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white md:h-svh md:min-h-0 md:touch-pan-y ${className}`}
     >
       {/* The photos, on a pool of layers in a stacking context of their own, under the drum and the controls,
           however many are moving. The current photo is described to screen readers once, here. */}
@@ -570,7 +533,7 @@ export function WordDrum({
 
       {/* How to move, top right. */}
       <p className="pointer-events-none absolute top-[max(4vh,1.25rem)] right-[5vw] z-[103] text-[13px] font-medium opacity-75">
-        <span className="[@media(pointer:coarse)]:hidden">Swipe or scroll</span>
+        <span className="[@media(pointer:coarse)]:hidden">Drag or use the arrows</span>
         <span className="hidden [@media(pointer:coarse)]:inline">Swipe sideways · scroll down</span>
       </p>
 

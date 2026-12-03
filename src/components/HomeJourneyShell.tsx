@@ -1,14 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { startWheelGlide } from "@/lib/wheelGlide";
+import React from "react";
 import { Journey } from "./Journey";
 import { AppSection } from "./AppSection";
 import { RevealFooter } from "./RevealFooter";
 
 export function HomeJourneyShell() {
-  useEffect(() => startWheelGlide(), []);
-
   return (
     <>
       <a className="skip" href="#app">

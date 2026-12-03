@@ -45,7 +45,7 @@
   --leading-small: 1.25;
 
   --gutter: 30px;
-  --journey-height: 720vh;
+  --journey-height: 340vh;
   --header-top: 28px;
   --nav-gap: 22px;
   --mark-width: 42px;
@@ -87,7 +87,7 @@
 
 @supports (height: 1svh) {
   :root {
-    --journey-height: 720svh;
+    --journey-height: 340svh;
   }
 }
 
