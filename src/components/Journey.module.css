@@ -198,3 +198,6 @@
 @media(max-width:760px),(prefers-reduced-motion:reduce){.journey{display:none}.staticHero{display:flex;flex-direction:column}.staticBody{flex:1}.staticNav{display:none}}
 @media(min-width:1024px) and (prefers-reduced-motion:reduce){.staticNav{display:flex}}
 .staticTop button{background:#f7f5f0;color:#101214;border-color:#f7f5f0}
+.journeyUtility{position:absolute;z-index:5;top:20px;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}.journeyUtility span{font:600 10px var(--font-mono);letter-spacing:.12em;color:#e3e1dc;text-shadow:0 2px 10px #000}.journeyUtility a{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;background:#e84a27;color:white;border-radius:99px;font-size:13px;font-weight:700}.journeyUtility a:focus-visible{outline:2px solid white;outline-offset:3px}.staticHero{background:radial-gradient(ellipse at 85% 40%,#4a2218 0%,transparent 44%),#0d1013}.staticArt{opacity:.35;stroke:#f17a4c}.staticBody h1{max-width:13ch}.staticBottom{border-top:1px solid #ffffff33;padding-top:20px}.staticActions a:first-child:hover{background:#c83a1a}
+@media(max-width:760px),(prefers-reduced-motion:reduce){.journeyUtility{display:none}}
+.journeyUtility{top:auto;bottom:24px}

@@ -15,14 +15,14 @@ const CORE_PILLARS = [
   {
     index: "01",
     title: "Fast Websites",
-    body: "High-converting landing pages & business portals engineered for Tanzanian 3G speed.",
+    body: "Clear, responsive websites and portals designed to help people find what they need.",
     href: "/services#websites",
     cta: "From TSh 350,000 →",
   },
   {
     index: "02",
     title: "Offline-first Apps",
-    body: "Operations, customer & Flutter apps that keep running without signal and sync cleanly.",
+    body: "Mobile and web apps for everyday operations, with offline capability where the project needs it.",
     href: "/services#apps",
     cta: "From TSh 800,000 →",
   },
@@ -36,7 +36,7 @@ const CORE_PILLARS = [
   {
     index: "04",
     title: "Fixed Scope & Ownership",
-    body: "Written plan in Kiswahili or English, staff training, and 100% source code handover.",
+    body: "A clear scope, practical handover and a team you can talk to in Kiswahili or English.",
     href: "/process",
     cta: "See 5-phase process →",
   },
@@ -53,11 +53,11 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
   },
   caretrack: {
     title: "CareTrack",
-    caption: "Care & Clinics · Attendance SMS & M-Pesa fees",
+    caption: "Care & clinics · A platform for care teams",
   },
   "nike-tz": {
     title: "Nike TZ",
-    caption: "E-commerce · Live footwear inventory Dar",
+    caption: "E-commerce · Footwear shopping experience",
   },
   "aymi-africa": {
     title: "AYMI Africa",
@@ -160,9 +160,7 @@ export function AppSection() {
             <div className={styles.label}>
               The Altraware studio · Dar es Salaam · 6.7924° S
             </div>
-            <span className={styles.studioMeta}>
-              {SITE_INFO.hours} · BRELA Registered
-            </span>
+            <span className={styles.studioMeta}>{SITE_INFO.hours}</span>
           </div>
         </div>
 
@@ -178,8 +176,7 @@ export function AppSection() {
                 built for Tanzania.
               </h2>
               <p className={styles.leadSub}>
-                Moving organisations off paper and scattered spreadsheets onto
-                dependable offline-first software — rooted in Dar es Salaam.
+                From the first conversation to the finished product, we turn everyday challenges into useful digital tools.
               </p>
             </div>
             <div className={styles.features} id="features">
@@ -195,6 +192,28 @@ export function AppSection() {
               ))}
             </div>
           </div>
+
+          <section className={styles.story} aria-labelledby="story-title">
+            <div className={styles.storyIntro}>
+              <p className={styles.storyKicker}>01 / FROM IDEA TO EVERYDAY</p>
+              <h2 id="story-title">Built around<br/><em>real life.</em></h2>
+              <p>Good software starts with understanding the work, the people and the places it needs to serve.</p>
+              <Link href="/process" className={styles.storyLink}>Our approach <ArrowUpRight size={17}/></Link>
+            </div>
+            <div className={styles.storyDiagram}>
+              <svg viewBox="0 0 520 360" fill="none" aria-hidden="true" className={styles.storySvg}>
+                <circle cx="260" cy="180" r="132"/><circle cx="260" cy="180" r="93"/><circle cx="260" cy="180" r="54"/>
+                <path d="M28 180H492M260 15V345M95 74L425 286M425 74L95 286"/>
+                <circle cx="260" cy="180" r="12" className={styles.storyDot}/><circle cx="128" cy="180" r="5" className={styles.storyDot}/><circle cx="353" cy="180" r="5" className={styles.storyDot}/>
+              </svg>
+              <div className={styles.storyBadge}><span>THE IDEA</span><strong>→</strong><span>THE PEOPLE</span><strong>→</strong><span>THE PRODUCT</span></div>
+            </div>
+            <div className={styles.storySteps}>
+              <div><span>01</span><h3>Listen first.</h3><p>We learn what matters to your team and the people you serve.</p></div>
+              <div><span>02</span><h3>Make it clear.</h3><p>Together we shape a practical scope and a thoughtful experience.</p></div>
+              <div><span>03</span><h3>Build for use.</h3><p>We develop, test and hand over a product ready for its next chapter.</p></div>
+            </div>
+          </section>
 
           {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
           <section className={styles.drumSection}>
