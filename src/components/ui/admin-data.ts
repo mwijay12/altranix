@@ -66,3 +66,11 @@ export function isWorkspace(value: unknown): value is Workspace {
       && (q.payments === undefined || (Array.isArray(q.payments) && (q.kind === "invoice" || q.payments.length === 0) && q.payments.every(p => p && text(p.id) && text(p.date) && text(p.note) && finiteNonNegative(p.amount) && Number.isSafeInteger(p.amount) && p.amount > 0) && q.payments.reduce((sum, p) => sum + p.amount, 0) <= q.amount))
       && (q.items === undefined || (Array.isArray(q.items) && q.items.every(i => i && text(i.id) && text(i.description) && finiteNonNegative(i.quantity) && finiteNonNegative(i.unitPrice)))));
 }
+
+/** Pipeline totals are project estimates, not revenue or collected payments. */
+export function projectValueByStatus(projects: Project[]) {
+  return statuses.map(status => {
+    const matching = projects.filter(project => project.status === status);
+    return { status, count: matching.length, value: matching.reduce((sum, project) => sum + project.value, 0) };
+  });
+}

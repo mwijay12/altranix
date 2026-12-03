@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { documentTotals, isWorkspace, normalizeDocument, sampleWorkspace } from "../src/components/ui/admin-data.ts";
+import { documentTotals, isWorkspace, normalizeDocument, sampleWorkspace, projectValueByStatus } from "../src/components/ui/admin-data.ts";
 
 test("discount applies before tax and each line rounds to whole shillings", () => {
   const totals = documentTotals({ items: [{ id: "1", description: "Design", quantity: 2, unitPrice: 500000 }, { id: "2", description: "Support", quantity: 1.5, unitPrice: 100001 }], discount: 50000, taxRate: 18 });
@@ -47,4 +47,14 @@ test("backup rejects malformed, overpaid or quotation payment records", () => {
   assert.equal(isWorkspace({ ...sampleWorkspace, quotes: [{ ...q, payments: [{ ...q.payments[0], amount: 101 }] }] }), false);
   assert.equal(isWorkspace({ ...sampleWorkspace, quotes: [{ ...q, kind: "quotation" }] }), false);
   assert.equal(isWorkspace({ ...sampleWorkspace, quotes: [{ ...q, payments: [{ ...q.payments[0], amount: 1.5 }] }] }), false);
+});
+
+test("project value chart groups current project estimates by stage, including empty stages", () => {
+  assert.deepEqual(projectValueByStatus(sampleWorkspace.projects), [
+    { status: "Lead", count: 0, value: 0 },
+    { status: "In progress", count: 2, value: 6200000 },
+    { status: "In review", count: 1, value: 850000 },
+    { status: "Completed", count: 1, value: 1200000 },
+  ]);
+  assert.ok(projectValueByStatus([]).every(item => item.count === 0 && item.value === 0));
 });
