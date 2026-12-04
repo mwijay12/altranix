@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import styles from "./svg-follow-scroll.module.css";
+import { processSnakePath } from "./process-snake";
 
 /** A narrow, looping route for long editorial timelines. Coordinates are normalized to the viewBox. */
 const SNAKE_PATH = "M12 0 C30 10 87 0 95 35 C104 75 100 125 82 145 C65 164 13 145 5 175 C-4 205 2 260 18 275 C35 290 89 275 96 305 C104 335 98 390 82 405 C65 420 12 405 5 435 C-3 465 2 520 18 535 C35 550 89 535 96 565 C104 595 98 650 82 665 C65 680 12 665 5 695 C-3 725 2 780 18 795 C35 810 89 795 96 825 C104 855 98 915 82 935 C65 955 25 950 12 1000";
@@ -21,28 +22,14 @@ type SnakeGeometry = { path: string; width: number; height: number };
 /** Build one continuous route from the actual card positions, including at mobile widths. */
 function measureSnake(container: HTMLElement): SnakeGeometry | null {
   const box = container.getBoundingClientRect();
-  const cards = Array.from(container.querySelectorAll(":scope > article"));
+  const cards = Array.from(container.querySelectorAll<HTMLElement>("[data-snake-card]"));
   if (!box.width || !box.height || !cards.length) return null;
-  const left = Math.max(8, box.width * .035);
-  const right = box.width - left;
-  const ys = cards.map(card => {
+  const rects = cards.map(card => {
     const rect = card.getBoundingClientRect();
-    return rect.top - box.top + Math.min(rect.height * .45, rect.height - 25);
+    return { left: rect.left - box.left, right: rect.right - box.left, top: rect.top - box.top, bottom: rect.bottom - box.top };
   });
-  let route = `M ${left} ${ys[0]}`;
-  ys.forEach((y, i) => {
-    const toRight = i % 2 === 0;
-    const from = toRight ? left : right;
-    const to = toRight ? right : left;
-    const distance = to - from;
-    route += ` C ${from + distance * .25} ${y - 8}, ${from + distance * .75} ${y + 8}, ${to} ${y}`;
-    if (i < ys.length - 1) {
-      const next = ys[i + 1];
-      const outward = toRight ? box.width - 3 : 3;
-      route += ` C ${outward} ${y + (next-y)*.1}, ${outward} ${next - (next-y)*.1}, ${to} ${next}`;
-    }
-  });
-  return {path: route, width: box.width, height: box.height};
+  const path = processSnakePath(box.width, box.height, rects);
+  return path ? {path, width: box.width, height: box.height} : null;
 }
 
 /** The content controls the height; the path follows scroll progress in both directions. */
@@ -61,7 +48,7 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
     const measure = () => setGeometry(measureSnake(container));
     const observer = new ResizeObserver(measure);
     observer.observe(container);
-    container.querySelectorAll(":scope > article").forEach(card => observer.observe(card));
+    container.querySelectorAll("[data-snake-card]").forEach(card => observer.observe(card));
     measure();
     return () => observer.disconnect();
   }, [snake]);
