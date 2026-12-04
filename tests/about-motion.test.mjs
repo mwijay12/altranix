@@ -8,7 +8,7 @@ test('motion primitives preserve server visibility, reduced motion and a capped 
   for (const name of ['MaskedLineReveal', 'HairlineDraw', 'EditorialFrame', 'StaggerGroup', 'StaggerItem']) assert.match(s, new RegExp(`export function ${name}`));
   assert.match(s, /useSyncExternalStore/);
   assert.match(s, /useReducedMotion/);
-  assert.match(s, /Math\.min\(index, 7\) \* \.055/);
+  assert.match(s, /Math\.min\(index \* stagger, \.33\)/);
   assert.match(s, /initial=\{enabled \?/);
 });
 

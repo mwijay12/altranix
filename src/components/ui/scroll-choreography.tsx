@@ -33,8 +33,9 @@ export function TierSettle({ children, className }: { children: ReactNode; class
 export function CapabilityReveal({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, .25, .8, 1], [.97, 1, 1, .96]);
-  const opacity = useTransform(scrollYProgress, [0, .16, .9, 1], [.85, 1, 1, .8]);
-  return <motion.div ref={ref} id={id} className={className} style={reduced ? undefined : {scale, opacity}}>{children}</motion.div>;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 70%"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [.97, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [.92, 1]);
+  return <motion.div ref={ref} id={id} className={className} style={reduced ? undefined : {scale, y, opacity}}>{children}</motion.div>;
 }
