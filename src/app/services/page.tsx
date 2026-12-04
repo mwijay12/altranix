@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
+import { CapabilityReveal } from "@/components/ui/scroll-choreography";
 import { CurrencySelector } from "@/components/CurrencySelector";
 import { CtaBand } from "@/components/CtaBand";
 import { ScrollStatement } from "@/components/ScrollStatement";
@@ -190,7 +191,7 @@ export default function ServicesPage() {
       {/* Detailed Sections */}
       <section className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]">
         {SERVICES.map((svc) => (
-          <div
+          <CapabilityReveal
             key={svc.id}
             id={svc.id}
             className={`${styles.detailSection} mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20`}
@@ -263,7 +264,7 @@ export default function ServicesPage() {
                 ))}
               </div>
             </div>
-          </div>
+          </CapabilityReveal>
         ))}
       </section>
 

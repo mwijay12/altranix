@@ -26,7 +26,7 @@ type Props = {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const irisMedia = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+const irisMedia = "(prefers-reduced-motion: no-preference)";
 const subscribeIris = (callback: () => void) => { const media = window.matchMedia(irisMedia); media.addEventListener("change", callback); return () => media.removeEventListener("change", callback); };
 const irisEnabled = () => window.matchMedia(irisMedia).matches && "IntersectionObserver" in window;
 const irisServer = () => false;
@@ -53,6 +53,7 @@ export function IrisScroll({
   const dot = useRef<HTMLSpanElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLImageElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
   const lines = useRef<(HTMLParagraphElement | null)[]>([]);
   const hint = useRef<HTMLParagraphElement>(null);
   const [arrived, setArrived] = useState(false);
@@ -120,7 +121,8 @@ export function IrisScroll({
       // a window opening onto the picture rather than the picture being blown up.
       const img = photo.current!;
       img.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      img.style.transform = `scale(${(1.28 - 0.28 * (k * 0.6 + m * 0.4)).toFixed(4)})`;
+      img.style.transform = `scale(${(1.18 - 0.18 * (k * 0.6 + m * 0.4)).toFixed(4)})`;
+      if (scrim.current) scrim.current.style.opacity = String(.55 * m);
       // The words fade as they're covered: the white copy inside the circle first, then the rest.
       lines.current[0]!.style.opacity = (
         1 - clamp((k - 0.3) / 0.4, 0, 1)
@@ -213,7 +215,7 @@ export function IrisScroll({
   return (
     <section
       ref={host}
-      className={`relative ${className}`}
+      className={`iris-host relative ${className}`}
       style={{ height: `${(length + 1) * 100}svh`, background: ground }}
     >
       <div ref={frameRef} className="sticky top-0 h-svh overflow-hidden">
@@ -230,6 +232,7 @@ export function IrisScroll({
             alt={image.alt}
             className="absolute inset-0 size-full object-cover will-change-transform"
           />
+          <div ref={scrim} aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, #0004, #000c)", opacity: 0 }} />
           {line(1)}
         </div>
         <p
@@ -248,6 +251,7 @@ export function IrisScroll({
           {children}
         </div>
         <style>{`
+          @media(max-width:767px) { .iris-host { height: 210svh !important; } }
           .iris-rise { animation: iris-up 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
           .iris-open { animation: iris-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards; }
           @keyframes iris-up { from { transform: translateY(110%); } }

@@ -42,6 +42,7 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 75%"] });
   const dashOffset = useTransform(scrollYProgress, value => pathLength * (1 - Math.min(1, value / .85)));
+  const spineScale = useTransform(scrollYProgress, [0, .85], [0, 1]);
   useEffect(() => {
     const container = ref.current;
     if (!snake || !container) return;
@@ -69,6 +70,7 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
           ? <motion.path d={routePath} className={styles.progress} vectorEffect="non-scaling-stroke" style={{ pathLength: scrollYProgress }} />
           : <path d={routePath} className={styles.progress} vectorEffect={snake && geometry ? undefined : "non-scaling-stroke"} />}
     </svg>
+    {snake && <div className={styles.spine} aria-hidden="true"><motion.div className={styles.spineBeam} style={hydrated && !reduced ? { scaleY: spineScale } : { scaleY: 1 }}/></div>}
     {children}
   </div>;
 }

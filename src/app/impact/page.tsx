@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkAperture } from "@/components/ui/scroll-choreography";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, X, CheckCircle2, Quote } from "lucide-react";
@@ -113,11 +114,11 @@ export default function ImpactPage() {
           <div className={styles.projects}>
             {visibleProjects.map((project) => (
               <article key={project.id} className={styles.project}>
-                <div className={styles.media}>
+                <WorkAperture className={styles.media}>
                   <img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} />
                   <span className={styles.number}>{project.number} / {project.category}</span>
                   <svg className={styles.graphic} viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg>
-                </div>
+                </WorkAperture>
                 <div className={styles.projectBody}>
                   <div><p className={styles.meta}>{project.category} · {project.year}</p><h3>{project.title}</h3><p className={styles.client}>{project.client}</p><p className={styles.summary}>{project.summary}</p></div>
                   <div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit ${project.title} website`}>Visit site <ArrowUpRight size={15}/></a></div></div>
