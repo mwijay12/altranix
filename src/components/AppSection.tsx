@@ -10,6 +10,7 @@ import { WordDrum, type DrumItem } from "./ui/word-drum";
 import { AnimatedMetric } from "./AnimatedMetric";
 import { TechStickers } from "./TechStickers";
 import { useApp } from "./Providers";
+import { CurrencySelector } from "./CurrencySelector";
 import { PROJECTS, SITE_INFO } from "@/data/altraware";
 import styles from "./AppSection.module.css";
 
@@ -19,14 +20,16 @@ const CORE_PILLARS = [
     title: "Fast Websites",
     body: "Clear, responsive websites and portals designed to help people find what they need.",
     href: "/services#websites",
-    cta: "From TSh 350,000 →",
+    cta: "",
+    priceTzs: 350000,
   },
   {
     index: "02",
     title: "Offline-first Apps",
     body: "Mobile and web apps for everyday operations, with offline capability where the project needs it.",
     href: "/services#apps",
-    cta: "From TSh 800,000 →",
+    cta: "",
+    priceTzs: 800000,
   },
   {
     index: "03",
@@ -88,7 +91,7 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 };
 
 export function AppSection() {
-  const { currency, toggleCurrency, theme, toggleTheme } = useApp();
+  const { currency, toggleCurrency, theme, toggleTheme, formatPrice } = useApp();
   const mainRef = useRef<HTMLElement>(null);
   const drumTrackRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -198,13 +201,14 @@ export function AppSection() {
               </p>
             </div>
             <div className={styles.features} id="features">
+              <CurrencySelector />
               {CORE_PILLARS.map((item) => (
                 <article key={item.title} className={styles.featureArticle}>
                   <span className={styles.featureIndex}>{item.index}</span>
                   <h3 className={styles.featureTitle}>{item.title}</h3>
                   <p className={styles.featureText}>{item.body}</p>
                   <Link href={item.href} className={styles.featureLink}>
-                    {item.cta}
+                    {"priceTzs" in item && item.priceTzs ? `From ${formatPrice(item.priceTzs)} →` : item.cta}
                   </Link>
                 </article>
               ))}

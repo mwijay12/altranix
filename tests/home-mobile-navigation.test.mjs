@@ -13,3 +13,14 @@ test('home shares one mobile header rather than repeating it in story chapters',
   assert.ok(header.indexOf('className={styles.cta}') < header.indexOf('<MobileMenu pathname="/" extended iconOnly'));
   assert.match(read('src/components/AppSection.module.css'), /@media\(max-width:760px\)\{\.stickyBar\{display:none\}\}/);
 });
+
+test('mobile story starts with orange hero and price controls are visible on price pages', () => {
+  const journey = read('src/components/Journey.tsx');
+  const mobile = journey.slice(journey.indexOf('<div className={styles.mobileStory}>'), journey.indexOf('<section className={styles.staticHero}'));
+  assert.match(mobile, /<section ref=\{mobileHero\} id="mobile-brand-story"/);
+  assert.doesNotMatch(mobile, /className=\{styles.mobileIntro\}/);
+  assert.match(journey, /useScroll\(\{ target: mobileHero/);
+  assert.match(read('src/app/pricing/page.tsx'), /<CurrencySelector\s*\/>/);
+  assert.match(read('src/app/services/page.tsx'), /<CurrencySelector\s*\/>/);
+  assert.match(read('src/components/Providers.tsx'), /saved === "USD" \? "USD" : "TZS"/);
+});

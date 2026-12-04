@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from "lucide-react";
 import { SERVICES, TECH_STACK } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
+import { CurrencySelector } from "@/components/CurrencySelector";
 import { CtaBand } from "@/components/CtaBand";
 import { ScrollStatement } from "@/components/ScrollStatement";
 import PixelHeatHero from "@/components/ui/kiln-pixel-heat-hero";
@@ -41,6 +42,7 @@ export default function ServicesPage() {
             operation. Select each craft below to preview deliverables, speed
             targets, and starting investment.
           </p>
+          <CurrencySelector />
           <a href="#service-selector" className={styles.heroLink}>Explore our services <ArrowDown size={16}/></a>
           <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="25" y="35" width="135" height="110" rx="12"/><rect x="120" y="80" width="70" height="110" rx="12"/><path d="M25 65h135M40 50h4m8 0h4m8 0h4M132 108h46M132 121h34M145 177h20"/></svg>
         </div>
