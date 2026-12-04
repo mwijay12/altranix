@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, cloneElement, isValidElement, useRef, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useRef, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
 
 const subscribe = () => () => {};
@@ -21,25 +21,27 @@ export function MaskedLineReveal({ lines, className, onMount = false, stagger = 
   </motion.span>;
 }
 
-export function HairlineDraw({ className }: { className?: string }) {
+export function HairlineDraw({ className, style }: { className?: string; style?: CSSProperties }) {
   const hydrated = useHydrated();
   const reduced = useReducedMotion();
   const enabled = hydrated && !reduced;
-  return <motion.div key={enabled ? "animated" : "static"} aria-hidden="true" className={className} style={{ height: 1, background: "var(--border-hairline)", transformOrigin: "left" }} initial={enabled ? { scaleX: 0 } : false} whileInView={{ scaleX: 1 }} viewport={viewport} transition={{ duration: .7, ease: smooth }} />;
+  return <motion.div key={enabled ? "animated" : "static"} aria-hidden="true" className={className} style={{ height: 1, background: "var(--border-hairline)", transformOrigin: "left", ...style }} initial={enabled ? { scaleX: 0 } : false} whileInView={{ scaleX: 1 }} viewport={viewport} transition={{ duration: .7, ease: smooth }} />;
 }
 
-/** Items get a capped index so even a large group never exceeds a 385ms stagger. */
-export function StaggerGroup({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+/** Cap the stagger chain at 330ms, even in long groups. */
+export function StaggerGroup({ children, className, delay = 0, stagger = .055, as = "div" }: { children: ReactNode; className?: string; delay?: number; stagger?: number; as?: "div" | "ul" }) {
   const hydrated = useHydrated();
   const reduced = useReducedMotion();
   const enabled = hydrated && !reduced;
-  return <motion.div key={enabled ? "animated" : "static"} className={className} initial={enabled ? "hidden" : false} whileInView="visible" viewport={{ once: true, amount: "some" }} variants={{ hidden: {}, visible: {} }}>
-    {Children.map(children, (child, index) => isValidElement<{ index?: number; delay?: number }>(child) && child.type === StaggerItem ? cloneElement(child as ReactElement<{ index?: number; delay?: number }>, { index, delay }) : child)}
-  </motion.div>;
+  const Group = as === "ul" ? motion.ul : motion.div;
+  return <Group key={enabled ? "animated" : "static"} className={className} initial={enabled ? "hidden" : false} whileInView="visible" viewport={{ once: true, amount: "some" }} variants={{ hidden: {}, visible: {} }}>
+    {Children.map(children, (child, index) => isValidElement<{ index?: number; delay?: number; stagger?: number }>(child) && child.type === StaggerItem ? cloneElement(child as ReactElement<{ index?: number; delay?: number; stagger?: number }>, { index, delay, stagger }) : child)}
+  </Group>;
 }
-export function StaggerItem({ children, className, index = 0, delay = 0, distance = 18 }: { children: ReactNode; className?: string; index?: number; delay?: number; distance?: number }) {
-  const variants: Variants = { hidden: { opacity: 0, y: distance }, visible: { opacity: 1, y: 0, transition: { duration: .5, ease: smooth, delay: delay + Math.min(index, 7) * .055 } } };
-  return <motion.div className={className} variants={variants}>{children}</motion.div>;
+export function StaggerItem({ children, className, index = 0, delay = 0, distance = 18, stagger = .055, as = "div" }: { children: ReactNode; className?: string; index?: number; delay?: number; distance?: number; stagger?: number; as?: "div" | "li" }) {
+  const variants: Variants = { hidden: { opacity: 0, y: distance }, visible: { opacity: 1, y: 0, transition: { duration: .5, ease: smooth, delay: delay + Math.min(index * stagger, .33) } } };
+  const Item = as === "li" ? motion.li : motion.div;
+  return <Item className={className} variants={variants}>{children}</Item>;
 }
 
 export function EditorialFrame({ children, className, parallax = false }: { children: ReactNode; className?: string; parallax?: boolean }) {
