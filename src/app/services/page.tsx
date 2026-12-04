@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, type PointerEvent } from "react";
+import { DURATION, EASE_EXPO, SPRING_SNAPPY, STAGGER } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, CheckCircle2, Globe2, Smartphone, Layers3 } from "lucide-react";
@@ -68,7 +69,7 @@ export default function ServicesPage() {
             What we build · Tunachojenga
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={0.07} lines={["Websites, apps.", <span key="systems" className="italic text-[var(--accent-terracotta)]">And systems that work.</span>]} />
+            <MaskedLineReveal onMount stagger={STAGGER.base} lines={["Websites, apps.", <span key="systems" className="italic text-[var(--accent-terracotta)]">And systems that work.</span>]} />
           </h1>
           <StaggerGroup delay={0.11}><StaggerItem distance={14}>
             <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
@@ -116,7 +117,7 @@ export default function ServicesPage() {
                         : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--accent-terracotta)]"
                     )}
                   >
-                    {active && <motion.span layoutId={reduced ? undefined : "active-craft-card"} className={styles.activeBackdrop} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 28 }} aria-hidden="true"/>}
+                    {active && <motion.span layoutId={reduced ? undefined : "active-craft-card"} className={styles.activeBackdrop} transition={reduced ? { duration: 0 } : SPRING_SNAPPY} aria-hidden="true"/>}
                     <div className={styles.craftContent}>
                     <div className="flex items-center justify-between">
                       <span className={styles.cardIndex}><Icon size={19} aria-hidden="true"/>
@@ -160,7 +161,7 @@ export default function ServicesPage() {
             <div id="service-overview" className={`${styles.overview} rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 sm:p-9 lg:col-span-7`}>
               <p className={styles.selection} aria-live="polite">Showing: {activeCraft.title}</p>
               <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={activeCraft.id} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, y: -8, transition: { duration: .16 } }} transition={reduced ? { duration: 0 } : { duration: .28, ease: [.16, 1, .3, 1] }}>
+              <motion.div key={activeCraft.id} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, y: -8, transition: { duration: DURATION.fast } }} transition={reduced ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_EXPO }}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-1.5">
                   {activeCraft.tags.map((tag) => (
@@ -184,7 +185,7 @@ export default function ServicesPage() {
                 {activeCraft.description}
               </p>
 
-              <StaggerGroup stagger={0.05} className="mt-7 grid gap-4 sm:grid-cols-3">
+              <StaggerGroup stagger={STAGGER.tight} className="mt-7 grid gap-4 sm:grid-cols-3">
                 {activeCraft.pillars.map((pillar) => (
                   <StaggerItem key={pillar.title}>
                     <HairlineDraw /><div className="pt-4">
@@ -204,7 +205,7 @@ export default function ServicesPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href={`#${activeCraft.id}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#e84a27]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[var(--accent-fill-on-white)]"
                 >
                   <span>Jump to {activeCraft.title}</span>
                   <ArrowDown className="h-3.5 w-3.5" />
@@ -326,7 +327,7 @@ export default function ServicesPage() {
               <HairlineDraw className="mt-6" style={{ background: "rgba(232,74,39,.45)" }} />
             </div>
 
-            <StaggerGroup stagger={0.05} className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <StaggerGroup stagger={STAGGER.tight} className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
               {TECH_STACK.map((item) => <StaggerItem key={item.name}><TechCard item={item}/></StaggerItem>)}
             </StaggerGroup>
           </div>

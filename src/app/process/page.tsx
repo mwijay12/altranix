@@ -122,7 +122,7 @@ export default function ProcessPage() {
           <div className="mt-8">
             <Link
               href="/contact"
-              className={`${styles.finalLink} inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#e84a27] px-7 py-3.5 text-base font-medium text-white hover:bg-[#c93a1b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e84a27]`}
+              className={`${styles.finalLink} inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-fill-on-white)] px-7 py-3.5 text-base font-medium text-white hover:bg-[var(--accent-fill-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e84a27]`}
             >
               <span>Begin phase 01 — Discovery</span>
               <ArrowRight className="h-4 w-4" />

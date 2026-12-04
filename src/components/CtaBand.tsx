@@ -32,7 +32,7 @@ export function CtaBand({
           <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#c93a1b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e84a27]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-fill-on-white)] px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[var(--accent-fill-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e84a27]"
             >
               <span>Start a project</span>
               <ArrowRight className="h-4 w-4" />

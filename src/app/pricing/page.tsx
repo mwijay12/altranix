@@ -1,5 +1,6 @@
 "use client";
 
+import { DURATION, EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ScrollArt } from "@/components/ScrollArt";
@@ -103,13 +104,13 @@ export default function PricingPage() {
           <div className={styles.packageControls}>
             <div className={styles.packageTabs} role="group" aria-label="Package category">
               {([ ["websites", "Websites & Portals"], ["systems", "Apps & Business Systems"] ] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setPkgTab(id)} aria-pressed={pkgTab === id} className={styles.packageTab}>
-                {pkgTab === id && <motion.span layoutId="pricing-tab-pill" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}/>}<span>{label}</span>
+                {pkgTab === id && <motion.span layoutId="pricing-tab-pill" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}/>}<span>{label}</span>
               </button>)}
             </div>
             <CurrencySelector />
           </div>
 
-          <div aria-live="polite"><AnimatePresence mode="wait" initial={false}><motion.div key={pkgTab} className={styles.packageGrid} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10 }} transition={reducedMotion ? { duration: 0 } : { duration: .24, ease: [.22,1,.36,1] }}>
+          <div aria-live="polite"><AnimatePresence mode="wait" initial={false}><motion.div key={pkgTab} className={styles.packageGrid} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10 }} transition={reducedMotion ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}>
             {activePackages.map((pkg) => <TierSettle key={pkg.id} className={`${styles.packageCard} ${pkg.popular ? styles.featuredPackage : ""}`}>
                 {pkg.popular && <span className={styles.popularBadge}>Most popular</span>}
                 <div className={styles.packageHeader}>
@@ -336,7 +337,7 @@ export default function PricingPage() {
                     <span>{complexity}/10</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                    <motion.div className="h-full w-full origin-left rounded-full bg-[#e84a27]" initial={false} animate={{ scaleX: complexity / 10 }} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 26 }} />
+                    <motion.div className="h-full w-full origin-left rounded-full bg-[#e84a27]" initial={false} animate={{ scaleX: complexity / 10 }} transition={reducedMotion ? { duration: 0 } : SPRING_SOFT} />
                   </div>
                 </div>
               </div>
@@ -436,10 +437,10 @@ export default function PricingPage() {
                     <span className="text-base font-semibold text-[var(--ink-primary)] sm:text-base">
                       {item.q}
                     </span>
-                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }}><ChevronDown className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" /></motion.span>
+                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={reducedMotion ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}><ChevronDown className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" /></motion.span>
                   </button>
                   <div id={`faq-answer-${idx}`}>
-                    <AnimatePresence initial={false}>{isOpen && <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }} className="overflow-hidden"><div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{item.a}</div></motion.div>}</AnimatePresence>
+                    <AnimatePresence initial={false}>{isOpen && <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }} className="overflow-hidden"><div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{item.a}</div></motion.div>}</AnimatePresence>
                   </div>
                 </div>
               );
