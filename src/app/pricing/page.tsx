@@ -1,6 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ScrollArt } from "@/components/ScrollArt";
+import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import { COMPARISON_FAQ } from "./package-copy";
 import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";
@@ -87,8 +90,8 @@ export default function PricingPage() {
       <section className={styles.pricingHero}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">Transparent Pricing</p>
-          <h1 className="font-serif-display mt-1 text-3xl tracking-tight text-[var(--ink-primary)] sm:text-4xl">Tell us your vision. <span className="italic text-[var(--accent-terracotta)]">We’ll cost it honestly.</span></h1>
-          <p className="mt-2 text-sm text-[var(--ink-secondary)]">Fixed packages, written quotes and honest estimates. Support is priced separately.</p>
+          <h1 className="font-serif-display mt-1 text-3xl tracking-tight text-[var(--ink-primary)] sm:text-4xl"><MaskedLineReveal onMount lines={["Tell us your vision.", <span key="line" className="italic text-[var(--accent-terracotta)]">We’ll cost it honestly.</span>]}/></h1>
+          <StaggerGroup delay={0.1}><StaggerItem distance={12}><p className="mt-2 text-sm text-[var(--ink-secondary)]">Fixed packages, written quotes and honest estimates. Support is priced separately.</p><div className={styles.heroActions}><a href="#packages">Explore packages <ArrowRight size={16}/></a><a href="#estimator">Build an estimate <ArrowRight size={16}/></a></div></StaggerItem></StaggerGroup><ScrollArt className={styles.heroArt}><svg viewBox="0 0 220 220" fill="none"><rect x="40" y="26" width="140" height="168" rx="18"/><path d="M65 55h90v30H65zM65 112h18m18 0h18m18 0h18M65 140h18m18 0h18m18 0h18M65 168h18m18 0h18m18 0h18"/></svg></ScrollArt>
         </div>
       </section>
 
@@ -100,13 +103,13 @@ export default function PricingPage() {
           <div className={styles.packageControls}>
             <div className={styles.packageTabs} role="group" aria-label="Package category">
               {([ ["websites", "Websites & Portals"], ["systems", "Apps & Business Systems"] ] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setPkgTab(id)} aria-pressed={pkgTab === id} className={styles.packageTab}>
-                {pkgTab === id && <motion.span layoutId="pricing-category" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { duration: .22, ease: [.22,1,.36,1] }}/>}<span>{label}</span>
+                {pkgTab === id && <motion.span layoutId="pricing-tab-pill" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}/>}<span>{label}</span>
               </button>)}
             </div>
             <CurrencySelector />
           </div>
 
-          <div className={styles.packageGrid} aria-live="polite">
+          <div aria-live="polite"><AnimatePresence mode="wait" initial={false}><motion.div key={pkgTab} className={styles.packageGrid} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10 }} transition={reducedMotion ? { duration: 0 } : { duration: .24, ease: [.22,1,.36,1] }}>
             {activePackages.map((pkg) => <TierSettle key={pkg.id} className={`${styles.packageCard} ${pkg.popular ? styles.featuredPackage : ""}`}>
                 {pkg.popular && <span className={styles.popularBadge}>Most popular</span>}
                 <div className={styles.packageHeader}>
@@ -121,7 +124,7 @@ export default function PricingPage() {
                 </div>
                 <Link href={`/contact?package=${pkg.id}`} className={`${styles.packageCta} ${pkg.popular ? styles.featuredCta : ""}`}>{pkg.cta}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
               </TierSettle>)}
-          </div>
+          </motion.div></AnimatePresence></div>
           <div className={styles.trustStrip} aria-label="How we work">{["Written fixed-price agreement", "50% to start · 50% on launch", "Hands-on team walkthrough", "Full code & domain handover"].map(item => <span key={item}><Check size={16} aria-hidden="true"/>{item}</span>)}</div>
           {currency === "USD" && <p className={styles.exchangeNote}>USD values are approximate, using TSh 2,600 per USD; final pricing is confirmed in the written quote.</p>}
           <p className={styles.scopeNote}>Delivery estimates depend on the agreed scope. Hosting renewals, payment-provider fees and ongoing support are confirmed in your quote.</p>
@@ -175,13 +178,14 @@ export default function PricingPage() {
                   {ESTIMATOR_BASES.map((base) => {
                     const active = base.id === baseId;
                     return (
-                      <button
+                      <motion.button
+                        whileTap={reducedMotion ? undefined : { scale: .98 }}
                         key={base.id}
                         type="button"
                         onClick={() => setBaseId(base.id)}
                         aria-pressed={active}
                         className={cn(
-                          "rounded-2xl border p-4 text-left transition",
+                          "rounded-2xl border p-4 text-left",
                           active
                             ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
                             : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
@@ -198,7 +202,7 @@ export default function PricingPage() {
                         >
                           from {formatPrice(base.baseTzs, true)}
                         </p>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -213,13 +217,14 @@ export default function PricingPage() {
                   {ESTIMATOR_FEATURES.map((feat) => {
                     const checked = selectedFeatures.includes(feat.id);
                     return (
-                      <button
+                      <motion.button
+                        whileTap={reducedMotion ? undefined : { scale: .98 }}
                         key={feat.id}
                         type="button"
                         onClick={() => toggleFeature(feat.id)}
                         aria-pressed={checked}
                         className={cn(
-                          "flex items-center justify-between rounded-2xl border p-3.5 text-left transition",
+                          "flex items-center justify-between rounded-2xl border p-3.5 text-left",
                           checked
                             ? "border-[var(--accent-terracotta)] bg-[var(--accent-terracotta)]/10"
                             : "border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
@@ -231,7 +236,7 @@ export default function PricingPage() {
                         <span className="font-mono-tech text-sm font-semibold tabular-nums text-[var(--accent-terracotta)]">
                           + {formatPrice(feat.addTzs, true)}
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -272,8 +277,8 @@ export default function PricingPage() {
                   ESTIMATED INVESTMENT RANGE
                 </p>
                 <p aria-live="polite" className="font-serif-display mt-3 text-4xl tabular-nums sm:text-5xl">
-                  {formatPrice(minEstimate)} –{" "}
-                  {formatPrice(maxEstimate)}
+                  <AnimatedCurrency amount={minEstimate} /> –{" "}
+                  <AnimatedCurrency amount={maxEstimate} />
                 </p>
                 <p className="font-mono-tech mt-2 flex items-center gap-1.5 text-sm text-white/75">
                   <Clock className="h-3.5 w-3.5 text-[#f59e0b]" />
@@ -318,7 +323,7 @@ export default function PricingPage() {
                   <div className="flex justify-between pt-2 text-base font-bold">
                     <span>Upper Bound Total</span>
                     <span className="font-mono-tech text-[#f59e0b]">
-                      {formatPrice(maxEstimate)}
+                      <AnimatedCurrency amount={maxEstimate} />
                     </span>
                   </div>
                 </div>
@@ -331,10 +336,7 @@ export default function PricingPage() {
                     <span>{complexity}/10</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full w-full origin-left rounded-full bg-[#e84a27] transition-transform duration-300 ease-out"
-                      style={{ transform: `scaleX(${complexity / 10})` }}
-                    />
+                    <motion.div className="h-full w-full origin-left rounded-full bg-[#e84a27]" initial={false} animate={{ scaleX: complexity / 10 }} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 26 }} />
                   </div>
                 </div>
               </div>
@@ -434,16 +436,11 @@ export default function PricingPage() {
                     <span className="text-base font-semibold text-[var(--ink-primary)] sm:text-base">
                       {item.q}
                     </span>
-                    <ChevronDown
-                      className={cn(
-                        "h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform",
-                        isOpen && "rotate-180"
-                      )}
-                    />
+                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }}><ChevronDown className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" /></motion.span>
                   </button>
-                    <div id={`faq-answer-${idx}`} hidden={!isOpen} className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-                      {item.a}
-                    </div>
+                  <div id={`faq-answer-${idx}`}>
+                    <AnimatePresence initial={false}>{isOpen && <motion.div initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }} className="overflow-hidden"><div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{item.a}</div></motion.div>}</AnimatePresence>
+                  </div>
                 </div>
               );
             })}
