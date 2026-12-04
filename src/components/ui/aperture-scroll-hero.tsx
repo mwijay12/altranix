@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import Link from "next/link";
 import {
   cubicBezier, motion, useMotionValue, useMotionValueEvent, useReducedMotion,
-  useScroll, useTransform, type MotionValue,
+  useTransform, type MotionValue,
 } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import styles from "./aperture-scroll-hero.module.css";
 
 const OPEN_BY = 0.6;
 const OPEN_EASE = cubicBezier(0.76, 0, 0.24, 1);
@@ -77,7 +78,30 @@ export function ApertureScroll({ titleStart, titleEnd, description, primaryCta, 
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  // Drive the sticky opening from measured geometry rather than a browser
+  // ScrollTimeline: mobile Safari's dynamic viewport and partial support can
+  // otherwise skip the short opening. Passive listeners never block scrolling.
+  const scrollYProgress = useMotionValue(0);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    if (!section || !stage || reduceMotion) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = section.getBoundingClientRect();
+      const runway = Math.max(1, rect.height - stage.offsetHeight);
+      scrollYProgress.set(Math.max(0, Math.min(1, -rect.top / runway)));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(section); observer.observe(stage);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("orientationchange", schedule);
+    schedule();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); window.removeEventListener("orientationchange", schedule); };
+  }, [reduceMotion, scrollYProgress]);
   const fullyOpen = useMotionValue(1);
   const progress = reduceMotion ? fullyOpen : scrollYProgress;
   const openness = useTransform(progress, [0, OPEN_BY], [0, 1], { ease: OPEN_EASE });
@@ -92,13 +116,13 @@ export function ApertureScroll({ titleStart, titleEnd, description, primaryCta, 
   const [isRevealed, setIsRevealed] = useState(() => contentOpacity.get() > 0.5);
   useMotionValueEvent(contentOpacity, "change", (value) => setIsRevealed(value > 0.5));
   const height = Math.max(1.5, Math.min(5, scrollScreens));
-  return <section ref={sectionRef} aria-label={`${titleStart} ${titleEnd}`} style={{ "--aperture-height": `${height * 100}svh` } as CSSProperties} className={cn("aperture-section relative h-[165svh] overflow-x-clip bg-[var(--bg-canvas)] md:h-[var(--aperture-height)] motion-reduce:!h-auto", className)}>
+  return <section ref={sectionRef} aria-label={`${titleStart} ${titleEnd}`} style={{ "--aperture-height": `${height * 100}svh`, "--aperture-height-fallback": `${height * 100}vh` } as CSSProperties} className={cn("aperture-section relative bg-[var(--bg-canvas)]", styles.runway, className)}>
     {/* Reduced-motion and no-JavaScript fallback. */}
     <div data-aperture-stage className="aperture-fallback relative hidden overflow-clip bg-[#151516] px-6 py-24 text-center text-white motion-reduce:block">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_15%,rgba(232,74,39,0.35),transparent_60%)]" />
       <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6"><p className="font-mono-tech text-xs tracking-[.16em] text-[#ffb68d]">ALTRAWARE · OUR APPROACH</p><h2 className="text-5xl leading-[1.04] tracking-[-.05em] sm:text-6xl">{titleStart}<br/><span className="text-[#ff9b70]">{titleEnd}</span></h2><p className="max-w-lg text-base leading-relaxed text-white/80">{description}</p><Actions primary={primaryCta} secondary={secondaryCta}/></div>
     </div>
-    <div data-aperture-stage ref={stageRef} className="aperture-stage sticky top-0 flex h-svh items-center justify-center overflow-clip px-5 motion-reduce:hidden">
+    <div data-aperture-stage ref={stageRef} className={cn("aperture-stage sticky top-0 flex items-center justify-center overflow-clip px-5 motion-reduce:hidden", styles.stage)}>
       <h2 className="relative z-10 flex flex-col items-center justify-center gap-4 text-center text-[clamp(2.8rem,5.4vw,6.3rem)] md:flex-row leading-none font-semibold tracking-[-.055em] text-[var(--ink-primary)] lg:gap-6">
         <motion.span style={{ x: mobile ? 0 : startX, y: mobile ? startY : 0, opacity: titleOpacity }}>{titleStart}</motion.span><span ref={slotRef} aria-hidden="true" className="h-16 w-40 shrink-0 rounded-full md:h-20 md:w-32 md:rounded-2xl lg:h-28 lg:w-44"/><motion.span style={{ x: mobile ? 0 : endX, y: mobile ? endY : 0, opacity: titleOpacity }}>{titleEnd}</motion.span>
       </h2>

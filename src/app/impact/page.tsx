@@ -1,7 +1,9 @@
 "use client";
 
-import { WorkAperture } from "@/components/ui/scroll-choreography";
+import { WorkAperture, WorkApertureMedia, WorkApertureMark } from "@/components/ui/scroll-choreography";
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { MaskedLineReveal, EditorialFrame, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import Link from "next/link";
 import { ArrowUpRight, X, CheckCircle2, Quote } from "lucide-react";
 import {
@@ -30,6 +32,7 @@ const CATEGORIES = [
 ];
 
 export default function ImpactPage() {
+  const reduced = useReducedMotion();
   const [category, setCategory] = useState("All");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
@@ -59,15 +62,12 @@ export default function ImpactPage() {
             Our work · Kazi zetu
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            Work made for{ " " }
-            <span className="italic text-[var(--accent-terracotta)]">
-              the people who use it.
-            </span>
+            <MaskedLineReveal onMount stagger={0.07} lines={["Work made for", <span key="people" className="italic text-[var(--accent-terracotta)]">the people who use it.</span>]} />
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
+          <StaggerGroup delay={0.1}><StaggerItem distance={12}><p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
             A selection of websites, applications and systems built for different
             organisations and the people they serve.
-          </p>
+          </p></StaggerItem></StaggerGroup>
 
 
         </div>
@@ -93,38 +93,41 @@ export default function ImpactPage() {
           {/* Filter pills */}
           <div className="mt-8 flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
-              <button
+              <motion.button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
                 aria-pressed={category === cat}
+                whileTap={reduced ? undefined : { scale: .96 }}
                 className={cn(
-                  "min-h-[44px] rounded-full border px-4 py-1.5 text-sm font-medium transition",
+                  "relative isolate min-h-[44px] rounded-full border px-4 py-1.5 text-sm font-medium",
                   category === cat
-                    ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
+                    ? "border-transparent text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
-                {cat}
-              </button>
+                {category === cat && <motion.span aria-hidden="true" layoutId={reduced ? undefined : "impact-category-pill"} className={styles.categoryIndicator} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}/>}<span className={styles.categoryLabel}>{cat}</span>
+              </motion.button>
             ))}
           </div>
 
           <p className={styles.results} aria-live="polite">Showing {visibleProjects.length} {visibleProjects.length === 1 ? "project" : "projects"}</p>
           <div className={styles.projects}>
+            <AnimatePresence mode="popLayout" initial={false}>
             {visibleProjects.map((project) => (
-              <article key={project.id} className={styles.project}>
+              <motion.article layout={!reduced} key={project.id} className={styles.project} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, scale: .98 }} transition={reduced ? { duration: 0 } : { duration: .28, ease: [.22, 1, .36, 1] }}>
                 <WorkAperture className={styles.media}>
-                  <img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} />
+                  <WorkApertureMedia className={styles.imageFrame}><img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} /></WorkApertureMedia>
                   <span className={styles.number}>{project.number} / {project.category}</span>
-                  <svg className={styles.graphic} viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg>
+                  <WorkApertureMark className={styles.graphic}><svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg></WorkApertureMark>
                 </WorkAperture>
-                <div className={styles.projectBody}>
-                  <div><p className={styles.meta}>{project.category} · {project.year}</p><h3>{project.title}</h3><p className={styles.client}>{project.client}</p><p className={styles.summary}>{project.summary}</p></div>
-                  <div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit ${project.title} website`}>Visit site <ArrowUpRight size={15}/></a></div></div>
-                </div>
-              </article>
+                <StaggerGroup className={styles.projectBody}>
+                  <StaggerItem><div><p className={styles.meta}>{project.category} · {project.year}</p><h3>{project.title}</h3><p className={styles.client}>{project.client}</p><p className={styles.summary}>{project.summary}</p></div></StaggerItem>
+                  <StaggerItem><div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit ${project.title} website`}>Visit site <ArrowUpRight size={15}/></a></div></div></StaggerItem>
+                </StaggerGroup>
+              </motion.article>
             ))}
+            </AnimatePresence>
           </div>
         </div>
       </section>
@@ -137,11 +140,11 @@ export default function ImpactPage() {
           <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Sauti za Wateja · Client Voices
           </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <StaggerGroup stagger={0.06} className="mt-8 grid gap-6 md:grid-cols-3">
             {TESTIMONIALS.map((t) => (
-              <div
+              <StaggerItem
                 key={t.author}
-                className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7"
+                className="flex h-full flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7"
               >
                 <div>
                   <Quote className="h-6 w-6 text-[var(--accent-terracotta)]/50" />
@@ -162,9 +165,9 @@ export default function ImpactPage() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
@@ -189,13 +192,13 @@ export default function ImpactPage() {
                 key={sec.name}
                 className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
               >
-                <div className="aspect-[16/10] overflow-hidden">
+                <EditorialFrame parallax className="aspect-[16/10]">
                   <img
                     src={sec.image}
                     alt={sec.name} loading="lazy" decoding="async"
                     className="h-full w-full object-cover"
                   />
-                </div>
+                </EditorialFrame>
                 <div className="p-5">
                   <h3 className="font-serif-display text-2xl text-[var(--ink-primary)]">
                     {sec.name}
@@ -215,7 +218,7 @@ export default function ImpactPage() {
                 <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
                   Maintenance &amp; Support Plans — After Launch
                 </p>
-                <h3 id="project-dialog-title" className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
+                <h3 className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
                   Support that stays.
                 </h3>
               </div>
@@ -226,21 +229,21 @@ export default function ImpactPage() {
                 Compare with build pricing →
               </Link>
             </div>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <StaggerGroup stagger={0.06} className="mt-6 grid gap-6 md:grid-cols-3">
               {SUPPORT_PLANS.map((plan) => (
-                <div
+                <StaggerItem
                   key={plan.id}
                   className={cn(
-                    "rounded-2xl border p-6",
+                    "h-full rounded-2xl border p-6",
                     plan.popular
-                      ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
+                      ? `border-[var(--accent-terracotta)] bg-[#000000] text-white ${styles.popularPlan}`
                       : "border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                   )}
                 >
                   <p className="font-mono-tech text-sm uppercase tracking-wider text-[#f59e0b]">
                     {plan.name}
                   </p>
-                  <p className="font-serif-display mt-2 text-3xl">
+                  <p className="font-serif-display mt-2 text-3xl tabular-nums">
                     {plan.priceLabel}
                   </p>
                   <ul className="mt-4 space-y-2 text-base opacity-85">
@@ -248,9 +251,9 @@ export default function ImpactPage() {
                       <li key={f}>• {f}</li>
                     ))}
                   </ul>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
         </div>
       </section>
@@ -267,7 +270,7 @@ export default function ImpactPage() {
                   {selectedProject.number} · {selectedProject.category} ·{" "}
                   {selectedProject.year}
                 </p>
-                <h3 className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
+                <h3 id="project-dialog-title" className="font-serif-display mt-1 text-3xl text-[var(--ink-primary)]">
                   {selectedProject.title}
                 </h3>
                 <p className="text-base text-[var(--ink-secondary)]">
