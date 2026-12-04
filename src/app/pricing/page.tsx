@@ -1,5 +1,6 @@
 "use client";
 
+import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
 import React, { useState } from "react";
@@ -188,8 +189,9 @@ export default function PricingPage() {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-3" aria-live="polite">
             {activePackages.map((pkg) => (
-              <div
+              <TierSettle
                 key={pkg.id}
+                popular={pkg.popular}
                 className={cn(
                   `flex flex-col justify-between rounded-3xl border p-7 ${styles.packageCard}`,
                   pkg.popular
@@ -269,7 +271,7 @@ export default function PricingPage() {
                 >
                   {pkg.cta}
                 </Link>
-              </div>
+              </TierSettle>
             ))}
           </div>
 
