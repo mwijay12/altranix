@@ -1,6 +1,6 @@
 "use client";
 import { useRef, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 
 /** Local scroll-driven wrappers; content remains visible without JavaScript. */
 export function PlatformUnfold({ children, className }: { children: ReactNode; className?: string }) {
@@ -21,11 +21,11 @@ export function WorkAperture({ children, className }: { children: ReactNode; cla
   return <motion.div ref={ref} className={className} style={reduced ? undefined : {clipPath}}>{children}</motion.div>;
 }
 
-export function TierSettle({ children, className, popular = false }: { children: ReactNode; className?: string; popular?: boolean }) {
+export function TierSettle({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 60%"] });
-  const y = useTransform(scrollYProgress, [0, 1], [24, popular ? -6 : 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [24, 0]);
   const opacity = useTransform(scrollYProgress, [0, .6], [.75, 1]);
   return <motion.div ref={ref} className={className} style={reduced ? undefined : {y, opacity}}>{children}</motion.div>;
 }

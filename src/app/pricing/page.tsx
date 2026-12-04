@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { PACKAGE_COPY, COMPARISON_FAQ } from "./package-copy";
+import { COMPARISON_FAQ } from "./package-copy";
 import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
@@ -30,7 +30,7 @@ import { calculateEstimate } from "./estimate";
 import styles from "./pricing.module.css";
 
 export default function PricingPage() {
-  const { currency, setCurrency, formatPrice } = useApp();
+  const { currency, formatPrice } = useApp();
   const reducedMotion = useReducedMotion();
   const [pkgTab, setPkgTab] = useState<"websites" | "systems">("websites");
 
@@ -83,107 +83,48 @@ export default function PricingPage() {
   return (
     <>
       <div className={styles.page}>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        
-        
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
-            Transparent Pricing
-          </p>
-          <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            Tell us your vision.{" "}
-            <span className="italic text-[var(--accent-terracotta)]">
-              We&apos;ll cost it honestly.
-            </span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
-            Fixed packages, written quotes and honest estimates. Pick what you
-            need — the estimator turns your choices into a realistic range,
-            and indicative timeline in seconds. Support is priced separately.
-          </p>
-          <CurrencySelector />
-          <div className={styles.heroActions}><a href="#packages">Explore packages <ArrowRight size={16}/></a><a href="#estimator">Build an estimate <ArrowRight size={16}/></a></div>
-          <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="35" y="25" width="150" height="170" rx="20"/><path d="M60 60h100M60 85h100M60 110h35M60 135h35M60 160h35M125 110h35M125 135h35M125 160h35"/></svg>
+      {/* Compact introduction keeps the comparison close to the top. */}
+      <section className={styles.pricingHero}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">Transparent Pricing</p>
+          <h1 className="font-serif-display mt-1 text-3xl tracking-tight text-[var(--ink-primary)] sm:text-4xl">Tell us your vision. <span className="italic text-[var(--accent-terracotta)]">We’ll cost it honestly.</span></h1>
+          <p className="mt-2 text-sm text-[var(--ink-secondary)]">Fixed packages, written quotes and honest estimates. Support is priced separately.</p>
         </div>
       </section>
 
       {/* Fixed Packages */}
       <section id="packages" className="scroll-mt-20 border-b border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
-                FIXED PACKAGES · CLEAR ROADMAPS
-              </p>
-              <h2 className="font-serif-display mt-2 text-4xl text-[var(--ink-primary)]">
-                Transparent software pricing, without excuses.
-              </h2>
-              <p className="mt-2 max-w-2xl text-base text-[var(--ink-secondary)]">
-                Choose the package suited for your stage of growth. Every
-                engagement includes a written agreement, concrete delivery
-                milestones, and complete source code handover from Dar es
-                Salaam.
-              </p>
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
+          <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">Clear packages for every stage.</h2>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">Choose a starting point for your business. We’ll agree the details in writing.</p>
+          <div className={styles.packageControls}>
+            <div className={styles.packageTabs} role="group" aria-label="Package category">
+              {([ ["websites", "Websites & Portals"], ["systems", "Apps & Business Systems"] ] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setPkgTab(id)} aria-pressed={pkgTab === id} className={styles.packageTab}>
+                {pkgTab === id && <motion.span layoutId="pricing-category" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { duration: .22, ease: [.22,1,.36,1] }}/>}<span>{label}</span>
+              </button>)}
             </div>
-
-            {/* Currency & Category Switchers */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
-                <button
-                  type="button"
-                  onClick={() => setCurrency("TZS")}
-                  aria-pressed={currency === "TZS"}
-                  className={cn(
-                    "font-mono-tech min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-semibold",
-                    currency === "TZS"
-                      ? "bg-[#000000] text-white dark:bg-[#e84a27]"
-                      : "text-[var(--ink-secondary)]"
-                  )}
-                >
-                  TSh
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrency("USD")}
-                  aria-pressed={currency === "USD"}
-                  className={cn(
-                    "font-mono-tech min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-semibold",
-                    currency === "USD"
-                      ? "bg-[#000000] text-white dark:bg-[#e84a27]"
-                      : "text-[var(--ink-secondary)]"
-                  )}
-                >
-                  $ USD
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p className={styles.exchangeNote}>USD values are approximate, using TSh 2,600 per USD; final pricing is confirmed in the written quote.</p>
-          <div className={styles.packageTabs} role="group" aria-label="Package category">
-            {([ ["websites", "Websites & Portals"], ["systems", "Apps & Business Systems"] ] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setPkgTab(id)} aria-pressed={pkgTab === id} className={styles.packageTab}>
-              {pkgTab === id && <motion.span layoutId="pricing-category" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { duration: .22, ease: [.22,1,.36,1] }}/>}<span>{label}</span>
-            </button>)}
+            <CurrencySelector />
           </div>
 
           <div className={styles.packageGrid} aria-live="polite">
-            {activePackages.map((pkg) => {
-              const copy = PACKAGE_COPY[pkg.id];
-              return <TierSettle key={pkg.id} className={`${styles.packageCard} ${pkg.popular ? styles.featuredPackage : ""}`}>
+            {activePackages.map((pkg) => <TierSettle key={pkg.id} className={`${styles.packageCard} ${pkg.popular ? styles.featuredPackage : ""}`}>
                 {pkg.popular && <span className={styles.popularBadge}>Most popular</span>}
-                <div className={styles.packageAudience}>{copy.audience}</div>
-                <h3 className={styles.packageTitle}>{pkg.name}</h3>
-                <p className={styles.packageDescription}>{copy.description}</p>
-                <div className={styles.priceBlock}><div>{copy.prefix && <span className={styles.pricePrefix}>{copy.prefix} </span>}<strong>{formatPrice(pkg.priceTzs)}</strong></div><span>One-time project · {copy.timing}</span></div>
-                <ul className={styles.packageFeatures}>{copy.features.map(feature => <li key={feature}><Check size={16} aria-hidden="true"/><span>{feature}</span></li>)}</ul>
-                <details className={styles.packageDetails}><summary>View full inclusions</summary><ul>{[...pkg.features, ...pkg.complimentary].map(feature => <li key={feature}>{feature}</li>)}</ul></details>
-                <Link href={`/contact?package=${pkg.id}`} className={`${styles.packageCta} ${pkg.popular ? styles.featuredCta : ""}`}>{copy.cta}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
-              </TierSettle>;
-            })}
+                <div className={styles.packageHeader}>
+                  <div className={styles.packageAudience}>{pkg.audience}</div>
+                  <h3 className={styles.packageTitle}>{pkg.name}</h3>
+                  <p className={styles.packageDescription}>{pkg.description}</p>
+                </div>
+                <div className={styles.priceBlock}><div>{pkg.fromPrice && <span className={styles.pricePrefix}>From </span>}<strong>{formatPrice(pkg.priceTzs)}</strong></div><span>One-time · {pkg.timeline === "Timeline agreed after scoping" ? pkg.timeline : `Ready in ${pkg.timeline}`}</span></div>
+                <div className={styles.featureBlock}>
+                  <p className={styles.inheritsLabel}>{pkg.inheritsFrom || "Included:"}</p>
+                  <ul className={styles.packageFeatures}>{pkg.features.map(feature => <li key={feature}><Check size={15} aria-hidden="true"/><span>{feature}</span></li>)}</ul>
+                </div>
+                <Link href={`/contact?package=${pkg.id}`} className={`${styles.packageCta} ${pkg.popular ? styles.featuredCta : ""}`}>{pkg.cta}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
+              </TierSettle>)}
           </div>
-          <p className={styles.scopeNote}>Starting prices and delivery estimates depend on the agreed scope. Hosting renewals, payment-provider fees and ongoing support are confirmed in your quote.</p>
-          <div className={styles.trustStrip} aria-label="How we work">{["Written project agreement", "Payment milestones agreed upfront", "Team walkthrough where included", "Security discussed in your scope"].map(item => <span key={item}><Check size={16} aria-hidden="true"/>{item}</span>)}</div>
+          <div className={styles.trustStrip} aria-label="How we work">{["Written fixed-price agreement", "50% to start · 50% on launch", "Hands-on team walkthrough", "Full code & domain handover"].map(item => <span key={item}><Check size={16} aria-hidden="true"/>{item}</span>)}</div>
+          {currency === "USD" && <p className={styles.exchangeNote}>USD values are approximate, using TSh 2,600 per USD; final pricing is confirmed in the written quote.</p>}
+          <p className={styles.scopeNote}>Delivery estimates depend on the agreed scope. Hosting renewals, payment-provider fees and ongoing support are confirmed in your quote.</p>
           <details className={styles.comparisonDetails}><summary>Need something custom or comparing plans? <ChevronDown size={18} aria-hidden="true"/></summary><div>{COMPARISON_FAQ.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></details>
 
           {/* Swahili Advisory Banner */}
@@ -249,7 +190,7 @@ export default function PricingPage() {
                         <p className="text-base font-semibold">{base.label}</p>
                         <p
                           className={cn(
-                            "font-mono-tech mt-1 text-sm",
+                            "font-mono-tech mt-1 text-sm tabular-nums",
                             active
                               ? "text-[#f59e0b]"
                               : "text-[var(--ink-secondary)]"
@@ -287,7 +228,7 @@ export default function PricingPage() {
                         <span className="text-base font-medium text-[var(--ink-primary)]">
                           {feat.label}
                         </span>
-                        <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
+                        <span className="font-mono-tech text-sm font-semibold tabular-nums text-[var(--accent-terracotta)]">
                           + {formatPrice(feat.addTzs, true)}
                         </span>
                       </button>
@@ -330,7 +271,7 @@ export default function PricingPage() {
                 <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
                 </p>
-                <p aria-live="polite" className="font-serif-display mt-3 text-4xl sm:text-5xl">
+                <p aria-live="polite" className="font-serif-display mt-3 text-4xl tabular-nums sm:text-5xl">
                   {formatPrice(minEstimate)} –{" "}
                   {formatPrice(maxEstimate)}
                 </p>
@@ -339,7 +280,7 @@ export default function PricingPage() {
                   <span>~{activeBase.weeks} · indicative timeline</span>
                 </p>
 
-                <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-base">
+                <div className="mt-7 space-y-2.5 border-y border-white/15 py-5 text-base tabular-nums">
                   <div className="flex justify-between text-white/80">
                     <span>Base ({activeBase.label})</span>
                     <span className="font-mono-tech">
@@ -360,7 +301,7 @@ export default function PricingPage() {
                   </div>
                   <div className="flex justify-between text-white/70">
                     <span>
-                      Upper-range allowance (18% of subtotal)
+                      Scope flexibility buffer
                     </span>
                     <span className="font-mono-tech">
                       {formatPrice(contingency)}
@@ -368,7 +309,7 @@ export default function PricingPage() {
                   </div>
                   {includeVat && (
                     <div className="flex justify-between text-white/70">
-                      <span>Estimated VAT on upper range (18%)</span>
+                      <span>Estimated VAT (18%)</span>
                       <span className="font-mono-tech">
                         {formatPrice(vatHigh)}
                       </span>
@@ -427,7 +368,7 @@ export default function PricingPage() {
               <div
                 key={plan.id}
                 className={cn(
-                  "rounded-3xl border p-7",
+                  "flex flex-col rounded-3xl border p-7",
                   plan.popular
                     ? "border-[var(--accent-terracotta)] bg-[#000000] text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)]"
@@ -443,14 +384,15 @@ export default function PricingPage() {
                     </span>
                   )}
                 </div>
-                <p className="font-serif-display mt-3 text-3xl">
+                <p className="font-serif-display mt-3 text-3xl tabular-nums">
                   {plan.priceTzs ? formatPrice(plan.priceTzs, true) + "/mo" : plan.priceLabel}
                 </p>
-                <ul className="mt-5 space-y-2 text-base opacity-85">
+                <ul className="mt-5 flex-1 space-y-2 text-base opacity-85">
                   {plan.features.map((f) => (
                     <li key={f}>• {f}</li>
                   ))}
                 </ul>
+                <Link href={`/contact?package=support-${plan.id}`} className={styles.supportCta}>Choose {plan.name} <ArrowRight size={16} aria-hidden="true"/></Link>
               </div>
             ))}
           </div>

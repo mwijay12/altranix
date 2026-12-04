@@ -10,3 +10,27 @@
 @media(min-width:1024px){.packageGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.packageCard{grid-template-rows:34px 40px 66px 82px 1fr auto auto}.packageDescription{margin-top:4px}.priceBlock{margin-top:0}}
 @media(max-width:480px){.packageTab{padding:0 10px;font-size:11px}.packageGrid{gap:24px}.trustStrip{display:grid;grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.packageCta,.packageCta svg{transition:none}.packageCta:hover svg,.packageCta:active,.packageCta:active svg{transform:none}}
+
+/* Aligned comparison tracks; content may wrap naturally on narrow screens. */
+.pricingHero{padding:18px 0;border-bottom:1px solid var(--border-hairline)}
+.packageControls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.packageControls :global([aria-label="Display prices in"]){margin-top:0}
+.packageTabs{margin-top:0}
+.packageGrid{margin-top:20px}
+.packageCard{display:flex;flex-direction:column;padding:20px;gap:0}
+.packageHeader{min-width:0}
+.packageTitle{font-size:22px;margin-top:5px}
+.packageDescription{margin-top:6px;font-size:14px;line-height:1.45}
+.priceBlock{margin-top:12px;padding:10px 0}
+.priceBlock>span{margin-top:4px}
+.featureBlock{flex:1}
+.inheritsLabel{margin-top:10px;font-size:12px;font-weight:600;color:#d4c8bf;line-height:1.4}
+.packageFeatures{margin:8px 0 14px;gap:5px}
+.packageFeatures li{font-size:12px;line-height:1.4}
+.popularBadge{right:24px;left:auto;transform:none;flex-shrink:0}
+.trustStrip{margin-top:20px;padding:14px 20px;justify-content:space-between}
+.exchangeNote{margin-top:10px;font-size:12px;line-height:1.4}
+.supportCta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;min-height:44px;padding:10px 16px;border:1px solid var(--border-hairline);border-radius:999px;font-size:13px;font-weight:700;transition:transform .15s ease}.supportCta:hover{transform:translateY(-2px)}.supportCta:active{transform:scale(.98)}
+@media(min-width:1024px){.packageHeader{min-height:126px}.priceBlock{margin-top:0}.packageFeatures li{font-size:clamp(11px, .95vw, 13px)}}
+@media(prefers-reduced-motion:reduce){.supportCta{transition:none}.supportCta:hover,.supportCta:active{transform:none}}
+@supports (grid-template-rows: subgrid){@media(min-width:1024px){.packageCard{display:grid;grid-row:span 4;grid-template-rows:subgrid}.featureBlock{min-width:0}}}

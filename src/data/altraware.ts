@@ -565,132 +565,156 @@ export const SECTORS = [
 export const PACKAGES = {
   websites: [
     {
-      id: "web-starter",
-      name: "Web Starter",
-      audience: "Retail Shops & Emerging Ventures",
-      description:
-        "Clean, high-impact web presence engineered to turn visitors into direct calls and WhatsApp leads.",
-      priceTzs: 350000,
-      popular: false,
-      cta: "Choose Web Starter",
-      features: [
-        "Modern Mobile-First Layout (1–3 Sections)",
-        "Direct WhatsApp & Instant Phone Triggers",
-        "Optimized for 3G Mobile Networks (< 1.5s Load)",
-        ".co.tz / .com Domain & 1-Year Cloud Hosting",
+      "id": "web-starter",
+      "name": "Web Starter",
+      "audience": "Shops & New Ventures",
+      "description": "A fast, credible business site built to turn visitors into WhatsApp inquiries and phone calls.",
+      "priceTzs": 350000,
+      "popular": false,
+      "timeline": "5–7 days",
+      "inheritsFrom": null,
+      "fromPrice": false,
+      "cta": "Start with Starter",
+      "features": [
+        "Clean, mobile-ready business website",
+        "Direct WhatsApp & tap-to-call triggers",
+        "Loads fast even on slow mobile data",
+        ".co.tz or .com domain + 1-year hosting",
+        "1 month post-launch support"
       ],
-      complimentary: [
-        "Written agreement with fixed pricing guarantee",
-        "Hands-on admin walkthrough session",
-        "1-Month post-launch engineering support",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
     {
-      id: "growth-site",
-      name: "Growth Business",
-      audience: "Established Brands & Showcases",
-      description:
-        "Comprehensive multi-page website with product/service catalog, quote inquiry flows, and local Google SEO.",
-      priceTzs: 550000,
-      popular: true,
-      cta: "Start Growth Site",
-      features: [
-        "Product / Service Showcase with Visual Galleries",
-        "Instant WhatsApp Order & Quote Triggers",
-        "Google Business & Local Maps SEO Indexing",
-        "Branded Business Emails (info@company.co.tz)",
+      "id": "growth-site",
+      "name": "Growth Business",
+      "audience": "Growing Brands & Businesses",
+      "description": "Multi-page showcase built to rank on Google Maps and convert visitors into paying clients.",
+      "priceTzs": 550000,
+      "popular": true,
+      "timeline": "10–14 days",
+      "inheritsFrom": "Everything in Starter, plus:",
+      "fromPrice": false,
+      "cta": "Book Growth Site",
+      "features": [
+        "Multi-page product & service galleries",
+        "Google Business & local Maps visibility",
+        "Custom business emails (info@company.co.tz)",
+        "Easy dashboard to update text & photos",
+        "Visitor analytics + 3 months priority support"
       ],
-      complimentary: [
-        "Simple content manager to update text and photos",
-        "Visitor traffic and conversion analytics",
-        "3-Month priority engineering support",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
     {
-      id: "pro-portal",
-      name: "Pro Portal",
-      audience: "Institutions, Portals & High-Traffic Brands",
-      description:
-        "Custom-crafted web application with client portals, dynamic database forms, and enterprise performance.",
-      priceTzs: 750000,
-      popular: false,
-      cta: "Choose Pro Portal",
-      features: [
-        "Custom Bespoke Visual Brand Identity Design",
-        "Multi-Language Ready (English & Swahili)",
-        "Client Portal & Custom Database Inquiries",
-        "95+ Lighthouse Score & Enterprise SSL",
+      "id": "pro-portal",
+      "name": "Pro Portal",
+      "audience": "Institutions & High-Growth Teams",
+      "description": "Custom web platform with client logins, bilingual switching, and online payment readiness.",
+      "priceTzs": 750000,
+      "popular": false,
+      "timeline": "3–4 weeks",
+      "inheritsFrom": "Everything in Growth, plus:",
+      "fromPrice": true,
+      "cta": "Discuss a Pro Portal",
+      "features": [
+        "Bespoke brand identity & custom UI",
+        "English & Swahili bilingual switching",
+        "Client login portal & saved inquiries",
+        "Ready for M-Pesa, Airtel Money & cards",
+        "6 months extended support & uptime SLA"
       ],
-      complimentary: [
-        "API readiness & payment webhooks",
-        "Formal written SLA agreement",
-        "6-Month extended warranty",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
   ],
   systems: [
     {
-      id: "custom-app",
-      name: "Custom App",
-      audience: "Field Teams, Orders & Customer Apps",
-      description:
-        "Operations, customer and offline-first web/mobile apps built with PWA or Flutter to replace paper notebooks.",
-      priceTzs: 800000,
-      popular: false,
-      cta: "Scope Custom App",
-      features: [
-        "Android, iOS, PWA or Flutter Architecture",
-        "Offline-first local cache & automatic sync",
-        "Role-based staff accounts & approvals",
-        "Push / SMS / WhatsApp notification triggers",
+      "id": "custom-app",
+      "name": "Custom App",
+      "audience": "Field Teams & Customers",
+      "description": "A tailored app that helps your team serve customers and manage everyday work.",
+      "priceTzs": 800000,
+      "popular": false,
+      "timeline": "3–6 weeks",
+      "inheritsFrom": null,
+      "fromPrice": true,
+      "cta": "Discuss a Custom App",
+      "features": [
+        "Web or mobile app for your team",
+        "Work offline and sync when connected",
+        "Staff accounts and approvals",
+        "Customer and staff notifications",
+        "Prototype, training & code handover"
       ],
-      complimentary: [
-        "Clickable smartphone prototype before build",
-        "Full source code & repository handover",
-        "3-Month engineering warranty",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
     {
-      id: "faida-pos",
-      name: "Faida POS & Retail OS",
-      audience: "Shops, Pharmacies, Supermarkets & Restaurants",
-      description:
-        "Complete offline-first retail & multi-branch operating system with web terminal and Flutter Android companion.",
-      priceTzs: 1200000,
-      popular: true,
-      cta: "Deploy Faida POS",
-      features: [
-        "0.8s Checkout + Instant Thermal Receipts",
-        "100% Offline SQLite Sync on 2G Networks",
-        "M-Pesa & Tigo Pesa Payment Reconciliation",
-        "Low-stock alarms & Automated Daily Owner SMS",
+      "id": "faida-pos",
+      "name": "Faida POS & Retail OS",
+      "audience": "Shops & Retail Teams",
+      "description": "Bring sales, stock and daily reporting together in one practical retail system.",
+      "priceTzs": 1200000,
+      "popular": true,
+      "timeline": "6–10 weeks",
+      "inheritsFrom": null,
+      "fromPrice": true,
+      "cta": "Discuss Faida POS",
+      "features": [
+        "Quick checkout and customer receipts",
+        "Record sales even when offline",
+        "Track mobile money payments",
+        "Stock alerts and daily sales reports",
+        "Staff training and setup guidance"
       ],
-      complimentary: [
-        "On-site staff training & PDF manuals",
-        "Catalog import & hardware setup guide",
-        "6-Month priority engineering support",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
     {
-      id: "caretrack-erp",
-      name: "CareTrack / ShuleAltra ERP",
-      audience: "Schools, Care Centres, Clinics & NGOs",
-      description:
-        "Purpose-built institutional platform covering records, attendance, M-Pesa fee collection, PDPA 2022 & NECTA compliance.",
-      priceTzs: 3000000,
-      popular: false,
-      cta: "Book System Consultation",
-      features: [
-        "Encrypted Records & Role-Based Access Control",
-        "One-tap Attendance with Guardian SMS Alerts",
-        "ClickPesa / M-Pesa Fees Hub & Auto Receipts",
-        "PDPA 2022 & NECTA-aligned Reporting",
+      "id": "caretrack-erp",
+      "name": "CareTrack / ShuleAltra ERP",
+      "audience": "Schools & Care Centres",
+      "description": "Keep records, attendance and communication organised for the people you serve.",
+      "priceTzs": 3000000,
+      "popular": false,
+      "timeline": "Timeline agreed after scoping",
+      "inheritsFrom": null,
+      "fromPrice": true,
+      "cta": "Discuss your system",
+      "features": [
+        "Secure records and staff access",
+        "Attendance and guardian updates",
+        "Fee tracking and receipts",
+        "Reports for your organisation",
+        "Deployment and staff training"
       ],
-      complimentary: [
-        "Dedicated deployment & data migration",
-        "Administrator & staff training workshops",
-        "Formal SLA & annual compliance review",
-      ],
+      "complimentary": [
+        "Written fixed-price agreement",
+        "50% to start · 50% on launch",
+        "Hands-on team walkthrough",
+        "Full code & domain handover"
+      ]
     },
   ],
 };
@@ -712,12 +736,12 @@ export const ESTIMATOR_BASES = [
 ];
 
 export const ESTIMATOR_FEATURES = [
-  { id: "payments", label: "Payment integration (M-Pesa)", addTzs: 350000 },
-  { id: "bilingual", label: "Multi-language (EN + SW)", addTzs: 200000 },
-  { id: "booking", label: "Booking & Orders", addTzs: 350000 },
-  { id: "offline", label: "Offline-first sync", addTzs: 450000 },
-  { id: "notifications", label: "Smart notifications (SMS/WA)", addTzs: 250000 },
-  { id: "training", label: "Team training & manuals", addTzs: 200000 },
+  { id: "payments", label: "Accept M-Pesa payments", addTzs: 350000 },
+  { id: "bilingual", label: "English & Swahili", addTzs: 200000 },
+  { id: "booking", label: "Bookings & orders", addTzs: 350000 },
+  { id: "offline", label: "Work offline and sync later", addTzs: 450000 },
+  { id: "notifications", label: "SMS & WhatsApp updates", addTzs: 250000 },
+  { id: "training", label: "Team training & guides", addTzs: 200000 },
 ];
 
 export const SUPPORT_PLANS = [
