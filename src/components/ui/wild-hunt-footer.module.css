@@ -9,3 +9,18 @@
 @keyframes orbit{to{transform:rotate(360deg)}}@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}@keyframes word-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes tech-in{from{opacity:.35;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.poster,.posterInner{min-height:0}.posterInner{padding:25px 20px 30px}.topline span:last-child{display:none}.posterMain{grid-template-columns:1fr;padding:55px 0 35px;gap:35px}.posterMain h2{font-size:clamp(39px,10vw,64px)}.techPair{justify-content:flex-start}.techPair svg{width:min(36vw,150px)}.circuit{transform:translateY(12px)}.posterBottom{font-size:9px}.posterBottom span:last-child{display:none}.content{grid-template-columns:1fr;gap:30px;padding-bottom:30px}.columns{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:25px}.columns nav:last-child{grid-column:1/-1}.columns a{min-height:44px;font-size:14px}.legal{flex-direction:column}.wordmark{font-size:13vw}}
 @media(prefers-reduced-motion:reduce){.footer *{scroll-behavior:auto}}
+
+/* Compact footer accents on phones and small tablets; desktop artwork is unchanged. */
+@media (max-width:767px){
+ .poster,.posterInner{min-height:0}
+ .posterInner{padding:25px 20px 24px}
+ .topline span:last-child,.posterBottom span:last-child{display:none}
+ .posterMain{grid-template-columns:1fr;padding:40px 0 20px;gap:20px}
+ .posterMain h2{font-size:clamp(39px,10vw,64px)}
+ .techPair{justify-content:flex-start;gap:24px;opacity:.83}
+ .techPair svg{width:72px;height:72px;flex:none;stroke-width:.9;filter:none}
+ .techPair svg *{vector-effect:non-scaling-stroke}
+ .techPair .circuit path:last-child{stroke-width:1.2}
+ .circuit{transform:none}
+ .posterBottom{font-size:9px}
+}
