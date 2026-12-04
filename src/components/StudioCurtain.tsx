@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
 import styles from "./StudioCurtain.module.css";
 
 export function StudioCurtain() {

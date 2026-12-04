@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { COMPARISON_FAQ } from "./package-copy";
 import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
-import { motion, useAnimation, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useAnimation, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { WebGLSeam } from "./WebGLSeam";
 import { startJourney } from "@/lib/journey";
 import { JourneyHeader } from "./JourneyHeader";
