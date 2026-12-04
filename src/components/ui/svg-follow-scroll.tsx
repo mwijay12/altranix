@@ -38,11 +38,24 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
   const pathRef = useRef<SVGPathElement>(null);
   const [geometry, setGeometry] = useState<SnakeGeometry | null>(null);
   const [pathLength, setPathLength] = useState(0);
+  const [pathSamples, setPathSamples] = useState<Array<{ y: number; distance: number }>>([]);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end 75%"] });
-  const dashOffset = useTransform(scrollYProgress, value => pathLength * (1 - Math.min(1, value / .85)));
-  const spineScale = useTransform(scrollYProgress, [0, .85], [0, 1]);
+  // For the snake, the beam ends at the same 60%-viewport reading line
+  // used to activate milestones; the simple decorative route keeps its timing.
+  const { scrollYProgress } = useScroll({ target: ref, offset: snake ? ["start 60%", "end 60%"] : ["start end", "end 75%"] });
+  const dashOffset = useTransform(scrollYProgress, value => {
+    if (!geometry || pathSamples.length < 2) return pathLength * (1 - value);
+    const targetY = value * geometry.height;
+    let low = 0, high = pathSamples.length - 1;
+    while (low < high) { const mid = (low + high) >> 1; if (pathSamples[mid].y < targetY) low = mid + 1; else high = mid; }
+    const current = pathSamples[low], previous = pathSamples[Math.max(0, low - 1)];
+    const span = current.y - previous.y;
+    const mix = span > 0 ? Math.max(0, Math.min(1, (targetY - previous.y) / span)) : 0;
+    const distance = previous.distance + (current.distance - previous.distance) * mix;
+    return Math.max(0, pathLength - distance);
+  });
+  const spineScale = scrollYProgress;
   useEffect(() => {
     const container = ref.current;
     if (!snake || !container) return;
@@ -57,7 +70,11 @@ export function SvgFollowScroll({ children, className = "", path, snake = false 
     if (!snake || !geometry || !pathRef.current) return;
     // A single dash in real, unscaled SVG coordinates prevents repeated orange segments.
     const length = pathRef.current.getTotalLength();
-    const frame = requestAnimationFrame(() => setPathLength(length));
+    const samples = Array.from({ length: 161 }, (_, index) => {
+      const distance = length * index / 160;
+      return { y: pathRef.current!.getPointAtLength(distance).y, distance };
+    });
+    const frame = requestAnimationFrame(() => { setPathLength(length); setPathSamples(samples); });
     return () => cancelAnimationFrame(frame);
   }, [geometry, snake]);
   const routePath = path ?? (snake ? geometry?.path ?? SNAKE_PATH : DEFAULT_PATH);
