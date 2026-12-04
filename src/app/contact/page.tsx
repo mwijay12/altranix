@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { Suspense, useCallback, useRef, useState } from "react";
+import { DURATION, EASE_OUT, SPRING_SNAPPY, SPRING_SOFT, STAGGER } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import { ScrollArt } from "@/components/ScrollArt";
@@ -127,10 +128,10 @@ function ContactBriefForm() {
   if (submitted) {
     return (
       <div role="status" className="rounded-3xl bg-[var(--bg-surface)] p-8 text-center shadow-[0_20px_50px_-24px_rgba(11,13,18,0.16)]">
-        <motion.div initial={reduced ? false : { scale: .7 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22 }} className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+        <motion.div initial={reduced ? false : { scale: .7 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : SPRING_SNAPPY} className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
           <CheckCircle2 className="h-7 w-7" />
         </motion.div>
-        <StaggerGroup stagger={0.06}><StaggerItem>
+        <StaggerGroup stagger={STAGGER.base}><StaggerItem>
         <h2 ref={attachHeading} tabIndex={-1} className="font-serif-display mt-5 text-3xl text-[var(--ink-primary)]">
           Your brief is ready, {name}.
         </h2></StaggerItem><StaggerItem>
@@ -172,7 +173,7 @@ function ContactBriefForm() {
       className={`${styles.briefForm} rounded-3xl bg-[var(--bg-surface)] p-6 shadow-[0_20px_50px_-24px_rgba(11,13,18,0.12)] sm:p-9`}
     >
       <div className={styles.formIntro}><span>YOUR PROJECT BRIEF</span><span aria-live="polite">STEP {step} OF 4</span></div>
-      <div className={styles.progress} aria-hidden="true"><motion.span initial={false} animate={{ scaleX: step / 4 }} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}/></div>
+      <div className={styles.progress} aria-hidden="true"><motion.span initial={false} animate={{ scaleX: step / 4 }} transition={reduced ? { duration: 0 } : SPRING_SOFT}/></div>
       {/* Stepper */}
       <div className="grid grid-cols-4 gap-2 border-b border-[var(--border-hairline)] pb-6">
         {[
@@ -200,7 +201,7 @@ function ContactBriefForm() {
                   className={cn(
                     "font-mono-tech flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold",
                     active
-                      ? "bg-[#e84a27] text-white"
+                      ? "bg-[var(--accent-fill-on-white)] text-white"
                       : done
                       ? "bg-emerald-600 text-white"
                       : "bg-[var(--bg-muted)] text-[var(--ink-secondary)]"
@@ -221,7 +222,7 @@ function ContactBriefForm() {
       </div>
 
       <AnimatePresence mode="wait" custom={direction} initial={false}>
-      <motion.div key={step} custom={direction} variants={{ enter: (dir: number) => ({ x: reduced ? 0 : 24 * dir, opacity: reduced ? 1 : 0 }), center: { x: 0, opacity: 1 }, exit: (dir: number) => ({ x: reduced ? 0 : -20 * dir, opacity: reduced ? 1 : 0 }) }} initial="enter" animate="center" exit="exit" transition={reduced ? { duration: 0 } : { duration: .22, ease: [.22, 1, .36, 1] }}>
+      <motion.div key={step} custom={direction} variants={{ enter: (dir: number) => ({ x: reduced ? 0 : 24 * dir, opacity: reduced ? 1 : 0 }), center: { x: 0, opacity: 1 }, exit: (dir: number) => ({ x: reduced ? 0 : -20 * dir, opacity: reduced ? 1 : 0 }) }} initial="enter" animate="center" exit="exit" transition={reduced ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}>
       {/* Step 1 */}
       {step === 1 && (
         <div className="mt-6 space-y-5">
@@ -334,7 +335,7 @@ function ContactBriefForm() {
                 className={cn(
                   "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold",
                   projectType === type
-                    ? "border-[#e84a27] bg-[#e84a27] text-white"
+                    ? "border-[#e84a27] bg-[var(--accent-fill-on-white)] text-white"
                     : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
                 )}
               >
@@ -413,7 +414,7 @@ function ContactBriefForm() {
                   className={cn(
                     "min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold",
                     timeline === t
-                      ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[#e84a27]"
+                      ? "border-[#000000] bg-[#000000] text-white dark:border-[#e84a27] dark:bg-[var(--accent-fill-on-white)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
                   )}
                 >
@@ -491,14 +492,14 @@ function ContactBriefForm() {
           <button
             type="button"
             onClick={advance}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[#e84a27]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[var(--accent-fill-on-white)]"
           >
             Continue <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
           <button
             type="submit" disabled={!consent}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] disabled:cursor-not-allowed disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#c93b1c]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-fill-on-white)] disabled:cursor-not-allowed disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]"
           >
             Prepare WhatsApp message <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -620,7 +621,7 @@ export default function ContactPage() {
 
               <div className={styles.nextSteps}>
                 <div className={styles.nextHead}><div><p>FROM BRIEF TO CONVERSATION</p><h2>What happens next?</h2></div><ScrollArt tilt={8}><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="18" y="25" width="64" height="50" rx="9"/><path d="m20 32 30 24 30-24M34 69h32"/><circle cx="78" cy="24" r="9" fill="currentColor"/></svg></ScrollArt></div>
-                <StaggerGroup as="ul" stagger={0.06} className={styles.nextList}><StaggerItem as="li"><span>01</span><div><strong>Prepare your brief</strong><p>Tell us what you need, your budget and your preferred timeline.</p></div></StaggerItem><StaggerItem as="li"><span>02</span><div><strong>Send it on WhatsApp</strong><p>Review the prepared message and tap send in WhatsApp.</p></div></StaggerItem><StaggerItem as="li"><span>03</span><div><strong>Let’s talk it through</strong><p>Our team will discuss your idea and the right next step with you.</p></div></StaggerItem></StaggerGroup>
+                <StaggerGroup as="ul" stagger={STAGGER.base} className={styles.nextList}><StaggerItem as="li"><span>01</span><div><strong>Prepare your brief</strong><p>Tell us what you need, your budget and your preferred timeline.</p></div></StaggerItem><StaggerItem as="li"><span>02</span><div><strong>Send it on WhatsApp</strong><p>Review the prepared message and tap send in WhatsApp.</p></div></StaggerItem><StaggerItem as="li"><span>03</span><div><strong>Let’s talk it through</strong><p>Our team will discuss your idea and the right next step with you.</p></div></StaggerItem></StaggerGroup>
               </div>
 
               <div className="border-t border-[var(--border-hairline)] pt-6">

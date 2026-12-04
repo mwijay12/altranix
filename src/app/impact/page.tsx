@@ -2,6 +2,7 @@
 
 import { WorkAperture, WorkApertureMedia, WorkApertureMark } from "@/components/ui/scroll-choreography";
 import React, { useEffect, useRef, useState } from "react";
+import { DURATION, EASE_OUT, SPRING_SNAPPY, STAGGER } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MaskedLineReveal, EditorialFrame, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export default function ImpactPage() {
             Our work · Kazi zetu
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={0.07} lines={["Work made for", <span key="people" className="italic text-[var(--accent-terracotta)]">the people who use it.</span>]} />
+            <MaskedLineReveal onMount stagger={STAGGER.base} lines={["Work made for", <span key="people" className="italic text-[var(--accent-terracotta)]">the people who use it.</span>]} />
           </h1>
           <StaggerGroup delay={0.1}><StaggerItem distance={12}><p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
             A selection of websites, applications and systems built for different
@@ -106,7 +107,7 @@ export default function ImpactPage() {
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
-                {category === cat && <motion.span aria-hidden="true" layoutId={reduced ? undefined : "impact-category-pill"} className={styles.categoryIndicator} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}/>}<span className={styles.categoryLabel}>{cat}</span>
+                {category === cat && <motion.span aria-hidden="true" layoutId={reduced ? undefined : "impact-category-pill"} className={styles.categoryIndicator} transition={reduced ? { duration: 0 } : SPRING_SNAPPY}/>}<span className={styles.categoryLabel}>{cat}</span>
               </motion.button>
             ))}
           </div>
@@ -115,7 +116,7 @@ export default function ImpactPage() {
           <div className={styles.projects}>
             <AnimatePresence mode="popLayout" initial={false}>
             {visibleProjects.map((project) => (
-              <motion.article layout={!reduced} key={project.id} className={styles.project} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, scale: .98 }} transition={reduced ? { duration: 0 } : { duration: .28, ease: [.22, 1, .36, 1] }}>
+              <motion.article layout={!reduced} key={project.id} className={styles.project} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, scale: .98 }} transition={reduced ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}>
                 <WorkAperture className={styles.media}>
                   <WorkApertureMedia className={styles.imageFrame}><img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} /></WorkApertureMedia>
                   <span className={styles.number}>{project.number} / {project.category}</span>
@@ -140,7 +141,7 @@ export default function ImpactPage() {
           <p className="font-mono-tech text-sm uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             Sauti za Wateja · Client Voices
           </p>
-          <StaggerGroup stagger={0.06} className="mt-8 grid gap-6 md:grid-cols-3">
+          <StaggerGroup stagger={STAGGER.base} className="mt-8 grid gap-6 md:grid-cols-3">
             {TESTIMONIALS.map((t) => (
               <StaggerItem
                 key={t.author}
@@ -229,7 +230,7 @@ export default function ImpactPage() {
                 Compare with build pricing →
               </Link>
             </div>
-            <StaggerGroup stagger={0.06} className="mt-6 grid gap-6 md:grid-cols-3">
+            <StaggerGroup stagger={STAGGER.base} className="mt-6 grid gap-6 md:grid-cols-3">
               {SUPPORT_PLANS.map((plan) => (
                 <StaggerItem
                   key={plan.id}
@@ -317,7 +318,7 @@ export default function ImpactPage() {
                 href={selectedProject.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#e84a27]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[var(--accent-fill-on-white)]"
               >
                 Open Live Production Site <ArrowUpRight className="h-4 w-4" />
               </a>
