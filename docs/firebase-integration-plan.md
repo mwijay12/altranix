@@ -3,7 +3,7 @@
 Altraware's public website and Flutter company screens remain available. The
 Flutter app also contains an **unprotected, static admin design preview**; it
 has no real data, sign-in, write actions or sync. The existing web workspace
-is a local-storage demo, disabled in production builds until server-side authentication exists. The contact form still prepares a WhatsApp
+is a public local-storage demo in all environments by default; `DISABLE_ADMIN_DEMO=true` disables it and the portal. The contact form still prepares a WhatsApp
 message. None of these is a secure admin or connected to Firebase.
 
 ## Proposed architecture, subject to review
@@ -25,7 +25,7 @@ message. None of these is a secure admin or connected to Firebase.
 - Define ownership and tenant access for briefs, projects, clients, tasks and
   documents before enabling sync. Firebase security rules must validate access
   and the allowed fields. Do not expose sensitive records through public storage
-  or client-side filters. The starter `firebase/firestore.rules` is a restricted role-based template, not a complete production policy. It permits explicit published content, UID-scoped client reads and trusted-admin writes only. Do not deploy it until the schema, field validation and emulator tests are approved.
+  or client-side filters. The checked-in `firebase/firestore.rules` denies all client reads and writes. Design a new policy only after the schema, field validation and emulator tests are approved.
 - Use Firebase Emulator Suite to test unauthenticated, staff, other-user and
   revoked-role reads and writes; include cross-user ID changes and attachment
   access. Test backups and restores, deletion/retention workflows, offline sync

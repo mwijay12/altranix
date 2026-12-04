@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, MessageCircle, ShieldAlert } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
 import styles from "./portal.module.css";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Client portal · Demo", robots: { index: false, follow: false } };
 const stages = [
   { title: "Discovery & scope", detail: "We define the problem, goals and project plan together.", state: "Complete" },
@@ -11,8 +13,9 @@ const stages = [
   { title: "Launch & handover", detail: "We prepare the launch and hand over the essentials.", state: "Upcoming" },
 ];
 export default function PortalPage() {
-  const accessHref = process.env.NODE_ENV === "production" ? "/#top" : "/admin";
-  const accessLabel = process.env.NODE_ENV === "production" ? "Back to website" : "Workspace access";
+  if (process.env.DISABLE_ADMIN_DEMO === "true") notFound();
+  const accessHref = "/admin";
+  const accessLabel = "Workspace access";
   return <div className={styles.page}>
     <header className={styles.header}><Link href="/#top" className={styles.brand}><span><img src="/altraware-logo.png" width="32" height="23" alt=""/></span>altraware<strong>.</strong></Link><div><span className={styles.demoTag}>DEMO PORTAL</span><Link href={accessHref} className={styles.back}><ArrowLeft size={16}/> {accessLabel}</Link></div></header>
     <main className={styles.main}><div className={styles.notice}><ShieldAlert size={18}/><p><strong>Sample preview only.</strong> This portal is not connected to real projects or accounts. There is no authentication or private data protection.</p></div>
