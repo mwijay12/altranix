@@ -2,8 +2,8 @@
    the content immediately, without any hidden or scroll-locked sections. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .page section > div:not([data-aperture-stage]):not([data-heat-stage]) { animation: reveal both linear; animation-timeline: view(); animation-range: entry 0% entry 25%; }
-    .page article { animation: rise both linear; animation-timeline: view(); animation-range: entry 0% entry 28%; }
+    .page section > div:not([data-aperture-stage]):not([data-heat-stage]):not([data-process-journey]):not([data-process-art]) { animation: reveal both linear; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+    .page article:not([data-phase-state]) { animation: rise both linear; animation-timeline: view(); animation-range: entry 0% entry 28%; }
   }
 }
 @keyframes reveal { from { opacity:.35; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }

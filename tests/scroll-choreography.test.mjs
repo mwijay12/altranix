@@ -14,5 +14,5 @@ test('scroll choreography is scoped per page and keeps the process snake', () =>
   assert.match(source('src/app/pricing/page.tsx'), /<TierSettle/);
   assert.match(source('src/app/services/page.tsx'), /<CapabilityReveal/);
   assert.match(source('src/components/ui/svg-follow-scroll.tsx'), /snake && <div className=\{styles.spine\}/);
-  assert.match(source('src/app/process/page.tsx'), /<SvgFollowScroll className=\{styles.timeline\} snake>/);
+  assert.match(source('src/components/ProcessJourneyClient.tsx'), /<SvgFollowScroll className=\{styles.timeline\} snake>/);
 });

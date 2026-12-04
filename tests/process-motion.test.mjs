@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = path => readFileSync(path, 'utf8');
+test('process motion preserves measured cards and progressive fallbacks', () => {
+  const page = read('src/app/process/page.tsx');
+  const journey = read('src/components/ProcessJourneyClient.tsx');
+  const css = read('src/app/process/process.module.css');
+  const generic = read('src/components/PageMotion.module.css');
+  const art = read('src/components/ProcessMotionArt.tsx');
+  assert.match(page, /export const metadata/);
+  assert.match(journey, /data-snake-card/);
+  assert.match(journey, /removeEventListener\("scroll", schedule\)/);
+  assert.match(journey, /hydrated && !reduced/);
+  assert.match(generic, /article:not\(\[data-phase-state\]\)/);
+  assert.match(generic, /not\(\[data-process-journey\]\)/);
+  assert.doesNotMatch(css, /animation-timeline|\.rail\b|transition:\s*all/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(art, /start 85%.*center 55%/);
+});
