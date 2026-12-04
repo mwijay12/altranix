@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useId, useMemo, useRef, useSyncExternalStore } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export type TextScrollTheme = "auto" | "light" | "dark";

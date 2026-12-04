@@ -5,7 +5,7 @@ import { ArrowDown, ArrowRight, Globe2, Smartphone, Layers3 } from "lucide-react
 import styles from "./about.module.css";
 import { FOUNDERS, SITE_INFO } from "@/data/altraware";
 import { CtaBand } from "@/components/CtaBand";
-import motionStyles from "@/components/PageMotion.module.css";
+import { MaskedLineReveal, HairlineDraw, EditorialFrame, StaggerGroup, StaggerItem, StudioGlobe } from "@/components/ui/kinetic-primitives";
 import { AboutIrisShowcase } from "@/components/AboutIrisShowcase";
 import { IrisScroll } from "@/components/ui/iris-scroll";
 import { ApertureScroll } from "@/components/ui/aperture-scroll-hero";
@@ -59,7 +59,7 @@ const AREA_ICONS = [Globe2, Smartphone, Layers3];
 
 export default function AboutPage() {
   return (
-    <div className={motionStyles.page}>
+    <div>
       {/* Header */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
         
@@ -69,24 +69,25 @@ export default function AboutPage() {
             Our Story · Mizizi
           </p>
           <h1 className="font-serif-display mt-4 max-w-4xl text-5xl leading-[1.02] tracking-tight text-[var(--ink-primary)] sm:text-6xl lg:text-7xl">
-            From Dar es Salaam,{" "}
-            <span className="italic text-[var(--accent-terracotta)]">
-              to the world.
-            </span>
+            <MaskedLineReveal onMount stagger={0.08} lines={["From Dar es Salaam,", <span key="world" className="italic text-[var(--accent-terracotta)]">to the world.</span>]} />
           </h1>
-          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-[var(--ink-secondary)]">
-            We help organisations move from paper, spreadsheets and scattered
-            tools to reliable digital systems. Founded by David Mwijage and
-            Clemence Ng’unda, we build with data privacy in mind, work in
-            clear phases with written agreements, and stay with our clients
-            after launch through maintenance and support plans.
-          </p>
-          <a className={styles.heroLink} href="#our-approach">Discover our approach <ArrowDown size={16}/></a>
-          <svg className={styles.heroArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="93"/><ellipse cx="120" cy="120" rx="40" ry="93"/><path d="M27 120h186M42 73h156M42 167h156M120 27v186"/><circle cx="120" cy="120" r="7"/></svg>
+          <StaggerGroup delay={0.12}>
+            <StaggerItem distance={14}>
+              <p className="mt-8 max-w-3xl text-lg leading-relaxed text-[var(--ink-secondary)]">
+                We help organisations move from paper, spreadsheets and scattered
+                tools to reliable digital systems. Founded by David Mwijage and
+                Clemence Ng’unda, we build with data privacy in mind, work in
+                clear phases with written agreements, and stay with our clients
+                after launch through maintenance and support plans.
+              </p>
+              <a className={styles.heroLink} href="#our-approach">Discover our approach <ArrowDown size={16}/></a>
+            </StaggerItem>
+          </StaggerGroup>
+          <StudioGlobe className={styles.heroArt} />
         </div>
       </section>
 
-      <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><TextScrollReveal as="h2" text="Good technology begins with listening." preset="blur-reveal" theme="dark" className="!mx-0 !max-w-none !items-start !px-0 !py-0 !text-left"/><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
+      <section id="our-approach" className={styles.statement}><div><p>OUR APPROACH · NJIA YETU</p><TextScrollReveal as="h2" text="Good technology begins with listening." preset="fade-in" theme="dark" className="!mx-0 !max-w-none !items-start !px-0 !py-0 !text-left"/><div className={styles.statementCopy}><p>We start with the everyday work: the people, the process and the problems that need solving. Then we agree on a clear scope before building.</p><Link href="/process">Explore our process <ArrowRight size={16}/></Link></div></div></section>
 
       <ApertureScroll
         titleStart="From idea"
@@ -105,13 +106,12 @@ export default function AboutPage() {
           </p>
           <ScrollHeading first="Three areas." accent="One standard." className="font-serif-display mt-3 text-4xl text-[var(--ink-primary)] sm:text-5xl" />
 
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
+          <StaggerGroup className="mt-12 grid gap-10 md:grid-cols-3">
             {THREE_AREAS.map((area, index) => {
               const Icon = AREA_ICONS[index];
-              return <article
-                key={area.num}
-                className={`${styles.area} border-t border-[var(--border-hairline)] pt-6`}
-              >
+              return <StaggerItem key={area.num}><article className={styles.area}>
+                <HairlineDraw />
+                <div className="pt-6">
                 <Icon size={23} strokeWidth={1.5} className={styles.areaIcon} aria-hidden="true"/>
                 <span className="font-mono-tech text-sm font-semibold text-[var(--accent-terracotta)]">
                   {area.num}
@@ -122,9 +122,10 @@ export default function AboutPage() {
                 <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {area.desc}
                 </p>
-              </article>;
+                </div>
+              </article></StaggerItem>;
             })}
-          </div>
+          </StaggerGroup>
           <Link href="/services" className={styles.textLink}>Explore our services <ArrowRight size={16}/></Link>
         </div>
       </section>
@@ -142,24 +143,24 @@ export default function AboutPage() {
           <div className="mt-12 grid gap-12 md:grid-cols-2">
             {FOUNDERS.map((founder) => (
               <article key={founder.name}>
-                <div className={styles.portrait}>
+                <EditorialFrame className={styles.portrait}>
                   <img
                     src={founder.image}
                     alt={`Portrait of ${founder.name}`} loading="lazy" decoding="async"
                     className={styles.portraitImage}
                   />
-                </div>
-                <div className="mt-6">
-                  <p className="font-mono-tech text-[13px] uppercase tracking-[0.14em] text-[var(--accent-terracotta)]">
+                </EditorialFrame>
+                <StaggerGroup className="mt-6">
+                  <StaggerItem><p className="font-mono-tech text-[13px] uppercase tracking-[0.14em] text-[var(--accent-terracotta)]">
                     {founder.role}
-                  </p>
-                  <h3 className="font-serif-display mt-1.5 text-3xl text-[var(--ink-primary)]">
+                  </p></StaggerItem>
+                  <StaggerItem><h3 className="font-serif-display mt-1.5 text-3xl text-[var(--ink-primary)]">
                     {founder.name}
-                  </h3>
-                  <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                  </h3></StaggerItem>
+                  <StaggerItem><p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {founder.bio}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  </p></StaggerItem>
+                  <StaggerItem><div className="mt-4 flex flex-wrap gap-2">
                     {founder.focus.map((f) => (
                       <span
                         key={f}
@@ -168,8 +169,8 @@ export default function AboutPage() {
                         {f}
                       </span>
                     ))}
-                  </div>
-                </div>
+                  </div></StaggerItem>
+                </StaggerGroup>
               </article>
             ))}
           </div>
@@ -205,12 +206,10 @@ export default function AboutPage() {
               <Link href="/impact" className={styles.textLink}>See selected work <ArrowRight size={16}/></Link>
             </div>
 
-            <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
+            <StaggerGroup className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
               {WHY_ITEMS.map((item) => (
-                <article
-                  key={item.title}
-                  className="border-t border-[var(--border-hairline)] pt-5"
-                >
+                <StaggerItem key={item.title}><article>
+                  <HairlineDraw /><div className="pt-5">
                   <span className="font-mono-tech text-sm text-[var(--accent-terracotta)]">
                     {item.index}
                   </span>
@@ -220,9 +219,10 @@ export default function AboutPage() {
                   <p className="mt-2 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {item.desc}
                   </p>
-                </article>
+                  </div>
+                </article></StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
 
           {/* Studio in Motion Gallery */}
@@ -247,13 +247,13 @@ export default function AboutPage() {
                 },
               ].map((photo) => (
                 <figure key={photo.label} className="m-0">
-                  <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-muted)]">
+                  <EditorialFrame parallax className="aspect-[4/3] bg-[var(--bg-muted)]">
                     <img
                       src={photo.src}
                       alt={photo.label} loading="lazy" decoding="async"
                       className={styles.galleryImage}
                     />
-                  </div>
+                  </EditorialFrame>
                   <figcaption className="mt-2.5 text-sm text-[var(--ink-secondary)]">
                     {photo.label}
                   </figcaption>
