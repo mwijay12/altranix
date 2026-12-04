@@ -3,11 +3,13 @@
 import { Children, cloneElement, isValidElement, useRef, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
 
+import { motionEase, motionTiming } from "@/lib/motion";
+
 const subscribe = () => () => {};
 const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
 const viewport = { once: true, amount: 0.25 } as const;
-const expo = [0.16, 1, 0.3, 1] as const;
-const smooth = [0.22, 1, 0.36, 1] as const;
+const expo = motionEase.reveal;
+const smooth = motionEase.feedback;
 
 /** Server and no-JS markup is visible; motion is progressively enabled after hydration. */
 export function MaskedLineReveal({ lines, className, onMount = false, stagger = .065 }: { lines: ReactNode[]; className?: string; onMount?: boolean; stagger?: number }) {
@@ -15,7 +17,7 @@ export function MaskedLineReveal({ lines, className, onMount = false, stagger = 
   const reduced = useReducedMotion();
   const enabled = hydrated && !reduced;
   const variants: Variants = { hidden: {}, visible: { transition: { staggerChildren: stagger } } };
-  const line: Variants = { hidden: { y: "108%" }, visible: { y: "0%", transition: { duration: .65, ease: expo } } };
+  const line: Variants = { hidden: { y: "108%" }, visible: { y: "0%", transition: { duration: motionTiming.reveal, ease: expo } } };
   return <motion.span key={enabled ? "animated" : "static"} className={className} variants={variants} initial={enabled ? "hidden" : false} {...(onMount ? { animate: "visible" } : { whileInView: "visible", viewport })}>
     {lines.map((content, index) => <span key={index} style={{ display: "block", overflow: "hidden", paddingBottom: ".12em", marginBottom: "-.12em" }}><motion.span variants={line} style={{ display: "block" }}>{content}</motion.span></span>)}
   </motion.span>;
@@ -29,7 +31,7 @@ export function HairlineDraw({ className, style }: { className?: string; style?:
 }
 
 /** Cap the stagger chain at 330ms, even in long groups. */
-export function StaggerGroup({ children, className, delay = 0, stagger = .055, as = "div" }: { children: ReactNode; className?: string; delay?: number; stagger?: number; as?: "div" | "ul" }) {
+export function StaggerGroup({ children, className, delay = 0, stagger = motionTiming.stagger, as = "div" }: { children: ReactNode; className?: string; delay?: number; stagger?: number; as?: "div" | "ul" }) {
   const hydrated = useHydrated();
   const reduced = useReducedMotion();
   const enabled = hydrated && !reduced;
@@ -38,7 +40,7 @@ export function StaggerGroup({ children, className, delay = 0, stagger = .055, a
     {Children.map(children, (child, index) => isValidElement<{ index?: number; delay?: number; stagger?: number }>(child) && child.type === StaggerItem ? cloneElement(child as ReactElement<{ index?: number; delay?: number; stagger?: number }>, { index, delay, stagger }) : child)}
   </Group>;
 }
-export function StaggerItem({ children, className, index = 0, delay = 0, distance = 18, stagger = .055, as = "div" }: { children: ReactNode; className?: string; index?: number; delay?: number; distance?: number; stagger?: number; as?: "div" | "li" }) {
+export function StaggerItem({ children, className, index = 0, delay = 0, distance = 18, stagger = motionTiming.stagger, as = "div" }: { children: ReactNode; className?: string; index?: number; delay?: number; distance?: number; stagger?: number; as?: "div" | "li" }) {
   const variants: Variants = { hidden: { opacity: 0, y: distance }, visible: { opacity: 1, y: 0, transition: { duration: .5, ease: smooth, delay: delay + Math.min(index * stagger, .33) } } };
   const Item = as === "li" ? motion.li : motion.div;
   return <Item className={className} variants={variants}>{children}</Item>;

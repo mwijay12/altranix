@@ -476,7 +476,6 @@ function ContactBriefForm() {
       )}
 
       </motion.div></AnimatePresence>
-      {step === 4 && <p className="mt-6 text-sm leading-relaxed text-[var(--ink-secondary)]">Your brief stays on this device until you open WhatsApp. Read our <Link href="/privacy" className="underline">privacy notice</Link> and <Link href="/terms" className="underline">terms</Link>.</p>}
       {/* Step Controls */}
       <div className="mt-8 flex items-center justify-between border-t border-[var(--border-hairline)] pt-5">
         <button

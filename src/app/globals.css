@@ -12,7 +12,10 @@
   --ink-primary: #0b0d12;
   --ink-secondary: #4b5262;
   --border-hairline: #d4cfc4;
-  --accent-terracotta: #e84a27;
+  --accent-terracotta: #b83214;
+  --accent-fill: #c93a18;
+  --accent-fill-on-white: var(--accent-fill);
+  --accent-fill-hover: #a82f12;
   --accent-cobalt: #2563eb;
   --accent-navy: #060709;
   --accent-emerald: #059669;
@@ -28,7 +31,11 @@
   --ink-primary: #f7f5f0;
   --ink-secondary: #9ba3b4;
   --border-hairline: #232834;
-  --accent-terracotta: #e84a27;
+  --accent-terracotta: #ff784e;
+  --accent-fill: #d9411d;
+  /* #d9411d on white is 4.45:1; this slightly deeper fill reaches AA. */
+  --accent-fill-on-white: #d4401c;
+  --accent-fill-hover: #a82f12;
   --accent-cobalt: #3b82f6;
   --accent-navy: #060709;
   --accent-emerald: #10b981;
