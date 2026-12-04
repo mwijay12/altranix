@@ -271,7 +271,7 @@ export default function PricingPage() {
             </div>
 
             {/* Live Summary */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5 lg:sticky lg:top-24 self-start">
               <div>
                 <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
@@ -344,7 +344,7 @@ export default function PricingPage() {
               <div className="mt-8">
                 <Link
                   href={`/contact?package=${encodeURIComponent(baseId)}&estimate=${estimateQuery}`}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#e84a27] px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c93b1c]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-fill-on-white)] px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[var(--accent-fill-hover)]"
                 >
                   <span>Use this estimate in your brief</span>
                   <ArrowRight className="h-4 w-4" />
@@ -381,7 +381,7 @@ export default function PricingPage() {
                     {plan.name}
                   </p>
                   {plan.popular && (
-                    <span className="font-mono-tech rounded-full bg-[#e84a27] px-2 py-0.5 text-[12px] font-semibold">
+                    <span className="font-mono-tech rounded-full bg-[var(--accent-fill-on-white)] px-2 py-0.5 text-[12px] font-semibold">
                       POPULAR
                     </span>
                   )}
@@ -439,7 +439,7 @@ export default function PricingPage() {
                     <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }}><ChevronDown className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" /></motion.span>
                   </button>
                   <div id={`faq-answer-${idx}`}>
-                    <AnimatePresence initial={false}>{isOpen && <motion.div initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }} className="overflow-hidden"><div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{item.a}</div></motion.div>}</AnimatePresence>
+                    <AnimatePresence initial={false}>{isOpen && <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: .26, ease: [.22,1,.36,1] }} className="overflow-hidden"><div className="border-t border-[var(--border-hairline)] px-5 pb-5 pt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{item.a}</div></motion.div>}</AnimatePresence>
                   </div>
                 </div>
               );

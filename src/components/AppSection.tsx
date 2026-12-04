@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { MaskedLineReveal, StaggerGroup, StaggerItem } from "./ui/kinetic-primitives";
+import { motionEase } from "@/lib/motion";
 import { ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
@@ -94,6 +97,10 @@ export function AppSection() {
   const { currency, toggleCurrency, theme, toggleTheme, formatPrice } = useApp();
   const mainRef = useRef<HTMLElement>(null);
   const drumTrackRef = useRef<HTMLDivElement>(null);
+  const workRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress: workProgress } = useScroll({ target: workRef, offset: ["start end", "end start"] });
+  const workY = useTransform(workProgress, [0, 1], ["-2%", "2%"]);
   useEffect(() => {
     const track = drumTrackRef.current;
     if (track) track.dataset.scrollReady = "true";
@@ -191,34 +198,34 @@ export function AppSection() {
           {/* 1. Studio Core & 4 Pillars */}
           <div className={styles.grid}>
             <div>
-              <h2 className={styles.title}>
-                ufundi wa dunia.
-                <br />
-                built for Tanzania.
+              <h2 className={styles.title} aria-label="ufundi wa dunia. built for Tanzania.">
+                <MaskedLineReveal lines={["ufundi wa dunia.", "built for Tanzania."]} />
               </h2>
               <p className={styles.leadSub}>
                 From the first conversation to the finished product, we turn everyday challenges into useful digital tools.
               </p>
             </div>
-            <div className={styles.features} id="features">
+            <div id="features" className={styles.featuresWrap}>
               <CurrencySelector />
+              <StaggerGroup className={styles.features} stagger={0.06}>
               {CORE_PILLARS.map((item) => (
-                <article key={item.title} className={styles.featureArticle}>
+                <StaggerItem key={item.title}><article className={styles.featureArticle}>
                   <span className={styles.featureIndex}>{item.index}</span>
                   <h3 className={styles.featureTitle}>{item.title}</h3>
                   <p className={styles.featureText}>{item.body}</p>
                   <Link href={item.href} className={styles.featureLink}>
                     {"priceTzs" in item && item.priceTzs ? `From ${formatPrice(item.priceTzs)} →` : item.cta}
                   </Link>
-                </article>
+                </article></StaggerItem>
               ))}
+              </StaggerGroup>
             </div>
           </div>
 
           <section className={styles.story} aria-labelledby="story-title">
             <div className={styles.storyIntro}>
               <p className={styles.storyKicker}>01 / FROM IDEA TO EVERYDAY</p>
-              <h2 id="story-title">Built around<br/><em>real life.</em></h2>
+              <h2 id="story-title" aria-label="Built around real life."><MaskedLineReveal lines={["Built around", <em key="life">real life.</em>]} /></h2>
               <p>Good software starts with understanding the work, the people and the places it needs to serve.</p>
               <Link href="/process" className={styles.storyLink}>Our approach <ArrowUpRight size={17}/></Link>
             </div>
@@ -230,22 +237,22 @@ export function AppSection() {
               </svg>
               <div className={styles.storyBadge}><span>THE IDEA</span><strong>→</strong><span>THE PEOPLE</span><strong>→</strong><span>THE PRODUCT</span></div>
             </div>
-            <div className={styles.storySteps}>
-              <div><span>01</span><h3>Listen first.</h3><p>We learn what matters to your team and the people you serve.</p></div>
-              <div><span>02</span><h3>Make it clear.</h3><p>Together we shape a practical scope and a thoughtful experience.</p></div>
-              <div><span>03</span><h3>Build for use.</h3><p>We develop, test and hand over a product ready for its next chapter.</p></div>
-            </div>
+            <StaggerGroup className={styles.storySteps} stagger={0.06}>
+              <StaggerItem><span>01</span><h3>Listen first.</h3><p>We learn what matters to your team and the people you serve.</p></StaggerItem>
+              <StaggerItem><span>02</span><h3>Make it clear.</h3><p>Together we shape a practical scope and a thoughtful experience.</p></StaggerItem>
+              <StaggerItem><span>03</span><h3>Build for use.</h3><p>We develop, test and hand over a product ready for its next chapter.</p></StaggerItem>
+            </StaggerGroup>
           </section>
 
           <TechStickers />
 
           {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
-          <section className={styles.drumSection}>
-            <div className={styles.workArtwork} aria-hidden="true" />
+          <section ref={workRef} className={styles.drumSection}>
+            <motion.div className={styles.workArtwork} aria-hidden="true" style={reduced ? undefined : { y: workY, scale: 1.1 }} />
             <div className={styles.drumHeader}>
               <div className={styles.workCopy}>
                 <p className={styles.workEyebrow}><span className={styles.liveDot} aria-hidden="true" />Kazi zetu · Live demo sites</p>
-                <h2 className={styles.bandTitle}>Work made for real life.</h2>
+                <h2 className={styles.bandTitle} aria-label="Work made for real life."><MaskedLineReveal lines={["Work made for real life."]} /></h2>
                 <div className={styles.workActions}>
                   <Link href="/platforms" className={styles.workPrimary}>Explore Faida POS &amp; CareTrack <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
                   <Link href="/impact" className={styles.workSecondary}>See all our work <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
@@ -273,7 +280,7 @@ export function AppSection() {
 
             <div className={styles.metricsCol}>
               <div className={styles.metricGrid}>
-                <svg className={styles.metricProgress} viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path className={styles.metricTrack} d="M1 6H299" pathLength="100"/><path className={styles.metricStroke} d="M1 6H299" pathLength="100"/><circle cx="1" cy="6" r="3"/><circle cx="150" cy="6" r="3"/><circle cx="299" cy="6" r="3"/></svg>
+                <svg className={styles.metricProgress} viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path className={styles.metricTrack} d="M1 6H299" pathLength="100"/><DrawnMetricLine/><circle cx="1" cy="6" r="3"/><circle cx="150" cy="6" r="3"/><circle cx="299" cy="6" r="3"/></svg>
                 <div>
                   <MetricMark number="01" />
                   <AnimatedMetric value={5} mode="phases" currency={currency} className={styles.metricNum} />
@@ -316,6 +323,14 @@ export function AppSection() {
   );
 }
 
+const subscribe = () => () => {};
+function DrawnMetricLine() {
+  const reduced = useReducedMotion();
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  return <motion.path key={hydrated && !reduced ? "animated" : "static"} className={styles.metricStroke} d="M1 6H299" initial={hydrated && !reduced ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : .65, ease: motionEase.reveal }} />;
+}
 function MetricMark({ number }: { number: string }) {
-  return <svg className={styles.metricMark} viewBox="0 0 44 44" aria-hidden="true"><circle className={styles.metricRingBase} cx="22" cy="22" r="18"/><circle className={styles.metricRing} cx="22" cy="22" r="18" pathLength="100"/><text x="22" y="25" textAnchor="middle">{number}</text></svg>;
+  const reduced = useReducedMotion();
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  return <svg className={styles.metricMark} viewBox="0 0 44 44" aria-hidden="true"><circle className={styles.metricRingBase} cx="22" cy="22" r="18"/><g transform="rotate(-90 22 22)"><motion.circle key={hydrated && !reduced ? "animated" : "static"} className={styles.metricRing} cx="22" cy="22" r="18" initial={hydrated && !reduced ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : .65, ease: motionEase.reveal }}/></g><text x="22" y="25" textAnchor="middle">{number}</text></svg>;
 }
