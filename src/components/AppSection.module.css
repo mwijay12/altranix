@@ -510,3 +510,16 @@
 
 /* Home has one fixed mobile navigation shared by the journey and the studio. */
 @media(max-width:760px){.stickyBar{display:none}}
+
+/* Showcase: directional scrim keeps the artwork atmospheric and the copy clear. */
+.drumSection{padding:0;border:1px solid rgba(255,255,255,.08);background:#0e0e0e}
+.workArtwork{background:url('/images/work-studio-art.webp') center / cover no-repeat;transform:scale(1.1)}
+.drumSection::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 95% 0%,rgba(234,101,42,.14),transparent 40%),linear-gradient(105deg,rgba(14,14,14,.94) 0%,rgba(14,14,14,.78) 52%,rgba(14,14,14,.15) 100%)}
+.drumHeader{display:block;position:relative;z-index:1;padding:clamp(24px,4vw,40px);color:#fff}
+.workCopy{max-width:700px}.workEyebrow{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#ffab87;font:600 11px/1.5 var(--font-mono),monospace;letter-spacing:.1em;text-transform:uppercase}.liveDot{width:6px;height:6px;flex:none;border-radius:50%;background:#e85d2a}
+.drumHeader .bandTitle{margin:0;font-size:clamp(34px,4.5vw,60px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance;color:#faf9f6}
+.workActions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:24px}.workPrimary,.workSecondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;line-height:1.25;transition:transform 150ms cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent}.workPrimary{background:#faf9f6;color:#111;border:1px solid #faf9f6}.workSecondary{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.9);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.workPrimary svg,.workSecondary svg{flex:none;transition:transform 150ms cubic-bezier(.22,1,.36,1)}.workPrimary:hover svg,.workSecondary:hover svg,.workPrimary:active svg,.workSecondary:active svg{transform:translate3d(3px,0,0)}.workPrimary:active,.workSecondary:active{transform:scale(.97)}.workSecondary:hover{background:rgba(255,255,255,.11)}.workPrimary:focus-visible,.workSecondary:focus-visible{outline:2px solid #ffab87;outline-offset:4px}
+@media(max-width:639px){.workActions{gap:12px;margin-top:20px}.workPrimary,.workSecondary{max-width:100%}.workArtwork{background-position:65% center}}
+@media(prefers-reduced-motion:no-preference){.liveDot{animation:work-live-pulse 2.8s ease-in-out infinite}}
+@keyframes work-live-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.workPrimary,.workSecondary,.workPrimary svg,.workSecondary svg{transition:none}.workPrimary:active,.workSecondary:active,.workPrimary:hover svg,.workSecondary:hover svg{transform:none}}
