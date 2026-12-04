@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Rhythm } from "./Rhythm";
 import { FilmGrain, BlueprintGrid } from "./TechTextures";
 import { MobileMenu } from "./MobileMenu";
@@ -243,17 +243,13 @@ export function AppSection() {
           <section className={styles.drumSection}>
             <div className={styles.workArtwork} aria-hidden="true" />
             <div className={styles.drumHeader}>
-              <div>
-                <p className={styles.eyebrow}>• Kazi zetu · Live demo sites</p>
+              <div className={styles.workCopy}>
+                <p className={styles.workEyebrow}><span className={styles.liveDot} aria-hidden="true" />Kazi zetu · Live demo sites</p>
                 <h2 className={styles.bandTitle}>Work made for real life.</h2>
-              </div>
-              <div className={styles.quickLinksRow}>
-                <Link href="/platforms" className={styles.inlineLink}>
-                  Explore Faida POS &amp; CareTrack →
-                </Link>
-                <Link href="/impact" className={styles.inlineLink}>
-                  See all our work →
-                </Link>
+                <div className={styles.workActions}>
+                  <Link href="/platforms" className={styles.workPrimary}>Explore Faida POS &amp; CareTrack <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
+                  <Link href="/impact" className={styles.workSecondary}>See all our work <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
+                </div>
               </div>
             </div>
           </section>
