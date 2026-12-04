@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 
-/** Demo only. Do not serve the unauthenticated workspace or previews in production builds. */
+// Evaluate the opt-out on the server per request, including production previews.
+export const dynamic = "force-dynamic";
+
 export default function AdminDemoLayout({ children }: { children: ReactNode }) {
-  if (process.env.NODE_ENV === "production") notFound();
+  if (process.env.DISABLE_ADMIN_DEMO === "true") notFound();
   return children;
 }

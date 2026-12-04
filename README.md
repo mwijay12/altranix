@@ -2,8 +2,8 @@
 
 ## Studio admin demo
 
-In development, visit `/admin` for the animated demo access screen and `/admin/workspace` for the
-Altraware-branded dashboard. These unauthenticated demos return 404 in production builds (including production-mode previews), until real server-side authentication and authorization are implemented. `/portal` remains a public fictional preview. These are
+Visit `/admin` for the animated demo access screen, `/admin/workspace` for the
+Altraware-branded dashboard, `/admin/email-preview` for a sample email, and `/portal` for the fictional client preview. These unauthenticated demos are public by default, including production and preview deployments. Set the server environment variable `DISABLE_ADMIN_DEMO=true` and redeploy or restart to return 404 for all four routes. This switch is not authentication. These are
 not protected accounts: no passwords are collected or client-specific data shared. Moving
 the dashboard to `/admin/workspace` does not change its browser storage key.
 The
@@ -175,8 +175,8 @@ and a WhatsApp brief without a backend. The Next.js website remains independent.
 ## Firebase preparation
 
 The proposed web and Flutter admin architecture is documented in
-`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules` permits published public content, owner-scoped client reads and trusted-admin writes on specific paths. It must be reviewed, validated and tested with the Firebase emulator before deployment; other paths are denied. Firebase is not connected or deployed; the
-website still uses its WhatsApp brief and the web admin remains a development-only local demo.
+`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules` denies all client reads and writes. A future access policy must be designed, reviewed and tested with the Firebase emulator before use. Firebase is not connected or deployed; the
+website still uses its WhatsApp brief and the web admin remains a local-storage demo.
 The Flutter company app now includes a static admin design preview, not a
 secure login. No real customer records should be entered into either preview.
 
@@ -204,8 +204,8 @@ remote images, so the wordmark and alt text remain visible as fallbacks.
 
 ## Production-readiness notes
 
-- `/admin`, `/admin/workspace`, and `/admin/email-preview` are disabled in production builds, not protected by a login. The `/portal` is a public fictional demo. Do not collect sensitive records in these demos.
-- Firebase is not connected. Rules depend on a trusted `admin` custom claim and reviewed collection schemas; never let users assign their own claims. Run emulator tests for unauthenticated, other-user, revoked and admin requests before deploying.
+- `/admin`, `/admin/workspace`, `/admin/email-preview`, and `/portal` are public fictional demos by default, not protected by a login. Set `DISABLE_ADMIN_DEMO=true` to disable them. Do not collect sensitive records in these demos.
+- Firebase is not connected and the checked-in rules deny all client access. Design and emulator-test any future rules before connecting real data; never let users assign their own admin claims.
 - `/privacy` and `/terms` describe the current demo flow and require owner/legal review before they are relied on as production policies. Configure retention, vendors and a process for requests before handling real enquiries.
 - Robots exclusions are crawler instructions, not access control. The sitemap contains only public routes.
 - The WhatsApp brief stays in browser memory until the visitor opens WhatsApp and explicitly sends it. The acknowledgement checkbox starts unchecked; it is not a substitute for legal review.

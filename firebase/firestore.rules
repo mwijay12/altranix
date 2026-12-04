@@ -1,31 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Admin claims must only be granted by a trusted server using the Admin SDK.
-    function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-
-    // Explicitly published, non-sensitive public content only. Queries must
-    // constrain published == true; never put private data in this collection.
-    match /publicContent/{contentId} {
-      allow read: if resource.data.published == true || isAdmin();
-      allow create, update, delete: if isAdmin();
+    // Firebase is not connected. Deny all client access until real auth and
+    // reviewed, emulator-tested authorization rules are implemented.
+    match /{document=**} {
+      allow read, write: if false;
     }
-    // Client records are keyed by the authenticated UID. Clients cannot write.
-    match /clients/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create, update, delete: if isAdmin();
-      match /projects/{projectId} {
-        allow read: if isOwner(uid) || isAdmin();
-        allow create, update, delete: if isAdmin();
-      }
-    }
-    // Internal projects are never readable or writable by ordinary clients.
-    match /projects/{projectId} {
-      allow read, write: if isAdmin();
-    }
-    // All unmodelled paths are denied, including nested paths.
-    match /{document=**} { allow read, write: if false; }
   }
 }
