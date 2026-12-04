@@ -1,0 +1,6 @@
+/* vh fallback keeps the opening usable on browsers without small viewport units. */
+.runway{height:165vh}
+.stage{height:100vh;overflow:hidden;overflow:clip}
+@supports (height:100svh){.runway{height:165svh}.stage{height:100svh}}
+@media(min-width:768px){.runway{height:var(--aperture-height-fallback)}@supports (height:100svh){.runway{height:var(--aperture-height)}}}
+@media(prefers-reduced-motion:reduce){.runway{height:auto}}

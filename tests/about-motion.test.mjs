@@ -14,9 +14,10 @@ test('motion primitives preserve server visibility, reduced motion and a capped 
 
 test('about aperture is available on mobile with reduced motion and no-script fallbacks', () => {
   const s = read('src/components/ui/aperture-scroll-hero.tsx');
-  assert.match(s, /h-\[165svh\]/);
+  assert.match(read('src/components/ui/aperture-scroll-hero.module.css'), /height:165svh/);
+  assert.match(s, /scrollYProgress.set/);
   assert.match(s, /flex-col.*md:flex-row/);
-  assert.match(s, /aperture-stage sticky top-0 flex h-svh/);
+  assert.match(s, /aperture-stage sticky top-0 flex/);
   assert.match(s, /motion-reduce:hidden/);
   assert.match(s, /motion-reduce:block/);
   assert.match(s, /<noscript>/);
