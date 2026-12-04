@@ -1,5 +1,7 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
+import { PACKAGE_COPY, COMPARISON_FAQ } from "./package-copy";
 import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
@@ -29,6 +31,7 @@ import styles from "./pricing.module.css";
 
 export default function PricingPage() {
   const { currency, setCurrency, formatPrice } = useApp();
+  const reducedMotion = useReducedMotion();
   const [pkgTab, setPkgTab] = useState<"websites" | "systems">("websites");
 
   // Instant Estimator State
@@ -158,122 +161,30 @@ export default function PricingPage() {
           </div>
 
           <p className={styles.exchangeNote}>USD values are approximate, using TSh 2,600 per USD; final pricing is confirmed in the written quote.</p>
-          <div className="mt-8 inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
-            <button
-              type="button"
-              onClick={() => setPkgTab("websites")}
-              aria-pressed={pkgTab === "websites"}
-              className={cn(
-                "min-h-[44px] rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
-                pkgTab === "websites"
-                  ? "bg-[#000000] text-white dark:bg-[#e84a27]"
-                  : "text-[var(--ink-secondary)]"
-              )}
-            >
-              Websites &amp; Portals
-            </button>
-            <button
-              type="button"
-              onClick={() => setPkgTab("systems")}
-              aria-pressed={pkgTab === "systems"}
-              className={cn(
-                "min-h-[44px] rounded-full px-5 py-2 text-sm font-semibold sm:text-base",
-                pkgTab === "systems"
-                  ? "bg-[#000000] text-white dark:bg-[#e84a27]"
-                  : "text-[var(--ink-secondary)]"
-              )}
-            >
-              Apps &amp; Business Systems
-            </button>
+          <div className={styles.packageTabs} role="group" aria-label="Package category">
+            {([ ["websites", "Websites & Portals"], ["systems", "Apps & Business Systems"] ] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setPkgTab(id)} aria-pressed={pkgTab === id} className={styles.packageTab}>
+              {pkgTab === id && <motion.span layoutId="pricing-category" className={styles.tabIndicator} transition={reducedMotion ? { duration: 0 } : { duration: .22, ease: [.22,1,.36,1] }}/>}<span>{label}</span>
+            </button>)}
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-3" aria-live="polite">
-            {activePackages.map((pkg) => (
-              <TierSettle
-                key={pkg.id}
-                popular={pkg.popular}
-                className={cn(
-                  `flex flex-col justify-between rounded-3xl border p-7 ${styles.packageCard}`,
-                  pkg.popular
-                    ? "border-[var(--accent-terracotta)] bg-[#000000] text-white shadow-xl"
-                    : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
-                )}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        "text-sm font-semibold",
-                        pkg.popular
-                          ? "text-[#f59e0b]"
-                          : "text-[var(--accent-terracotta)]"
-                      )}
-                    >
-                      {pkg.audience}
-                    </span>
-                    {pkg.popular && (
-                      <span className="font-mono-tech rounded-full bg-[#e84a27] px-2.5 py-0.5 text-[12px] font-semibold uppercase text-white">
-                        Most Popular
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-serif-display mt-3 text-3xl">
-                    {pkg.name}
-                  </h3>
-                  <p
-                    className={cn(
-                      "mt-2 text-base leading-relaxed",
-                      pkg.popular
-                        ? "text-white/75"
-                        : "text-[var(--ink-secondary)]"
-                    )}
-                  >
-                    {pkg.description}
-                  </p>
-
-                  <div className="mt-6 border-y border-current/10 py-4">
-                    <span className="font-mono-tech text-3xl font-bold">
-                      {formatPrice(pkg.priceTzs)}
-                    </span>
-                    <span className="ml-2 text-sm opacity-65">
-                      / fixed quote
-                    </span>
-                  </div>
-
-                  <ul className="mt-6 space-y-2.5 text-base">
-                    {pkg.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="font-mono-tech mt-6 text-[13px] uppercase tracking-wider opacity-60">
-                    Includes Complimentary:
-                  </p>
-                  <ul className="mt-2.5 space-y-1.5 text-sm opacity-80">
-                    {pkg.complimentary.map((c) => (
-                      <li key={c}>+ {c}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={`/contact?package=${pkg.id}`}
-                  className={cn(
-                    "mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition",
-                    pkg.popular
-                      ? "bg-[#e84a27] text-white hover:bg-[#c93b1c]"
-                      : "bg-[#000000] text-white hover:bg-[#222222] dark:bg-[var(--bg-muted)] dark:text-white"
-                  )}
-                >
-                  {pkg.cta}
-                </Link>
-              </TierSettle>
-            ))}
+          <div className={styles.packageGrid} aria-live="polite">
+            {activePackages.map((pkg) => {
+              const copy = PACKAGE_COPY[pkg.id];
+              return <TierSettle key={pkg.id} className={`${styles.packageCard} ${pkg.popular ? styles.featuredPackage : ""}`}>
+                {pkg.popular && <span className={styles.popularBadge}>Most popular</span>}
+                <div className={styles.packageAudience}>{copy.audience}</div>
+                <h3 className={styles.packageTitle}>{pkg.name}</h3>
+                <p className={styles.packageDescription}>{copy.description}</p>
+                <div className={styles.priceBlock}><div>{copy.prefix && <span className={styles.pricePrefix}>{copy.prefix} </span>}<strong>{formatPrice(pkg.priceTzs)}</strong></div><span>One-time project · {copy.timing}</span></div>
+                <ul className={styles.packageFeatures}>{copy.features.map(feature => <li key={feature}><Check size={16} aria-hidden="true"/><span>{feature}</span></li>)}</ul>
+                <details className={styles.packageDetails}><summary>View full inclusions</summary><ul>{[...pkg.features, ...pkg.complimentary].map(feature => <li key={feature}>{feature}</li>)}</ul></details>
+                <Link href={`/contact?package=${pkg.id}`} className={`${styles.packageCta} ${pkg.popular ? styles.featuredCta : ""}`}>{copy.cta}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true"/></Link>
+              </TierSettle>;
+            })}
           </div>
+          <p className={styles.scopeNote}>Starting prices and delivery estimates depend on the agreed scope. Hosting renewals, payment-provider fees and ongoing support are confirmed in your quote.</p>
+          <div className={styles.trustStrip} aria-label="How we work">{["Written project agreement", "Payment milestones agreed upfront", "Team walkthrough where included", "Security discussed in your scope"].map(item => <span key={item}><Check size={16} aria-hidden="true"/>{item}</span>)}</div>
+          <details className={styles.comparisonDetails}><summary>Need something custom or comparing plans? <ChevronDown size={18} aria-hidden="true"/></summary><div>{COMPARISON_FAQ.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></details>
 
           {/* Swahili Advisory Banner */}
           <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-muted)]/60 p-6 sm:flex-row sm:items-center">
