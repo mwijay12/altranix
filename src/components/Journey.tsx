@@ -119,9 +119,9 @@ export function Journey() {
           </motion.div>
           <motion.span aria-hidden="true" style={reducedMotion ? undefined : { y: wordY, scale: wordScale }}>altraware</motion.span>
         </div>
+        <WebGLSeam />
         <p className={styles.mobileStoryLine}>Dar es Salaam · 6.7924° S — Websites, mobile apps &amp; business systems.<br/><span>Scroll to explore <motion.span aria-hidden="true" animate={!reducedMotion && heroVisible ? { y: [0, 5, 0] } : { y: 0 }} transition={{ duration: 2, repeat: !reducedMotion && heroVisible ? Infinity : 0, ease: "easeInOut" }}>↓</motion.span></span></p>
       </section>
-      <WebGLSeam />
       <section ref={mobilePortal} className={styles.mobilePortal} aria-label="Your vision, brought to life">
         <motion.div className={styles.mobilePortalRecede} style={reducedMotion ? undefined : { scale: portalDepth, y: portalSink }}>
         <div className={styles.mobilePortalGlow} aria-hidden="true"><motion.div className={styles.mobileGlowVertical} style={reducedMotion ? undefined : { y: glowY, scale: glowScale }}/><motion.span className={styles.mobileGlowArc} style={reducedMotion ? undefined : { y: arcY, scale: arcScale }}/></div>

@@ -231,3 +231,6 @@
 @media(max-width:760px){.mobilePortalRecede{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:100px 22px 48px;isolation:isolate;transform-origin:center center}.mobilePortalScrim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:2}}
 
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){.journey{background:#050506}.stage::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--portal-scrim,0);pointer-events:none;z-index:4}}
+
+/* Hero copy stays entirely above the alpha fade at the bottom. */
+@media(max-width:760px){.mobileBrandStory{overflow:visible}.mobileStoryLine{z-index:20;bottom:calc(180px + max(18px,env(safe-area-inset-bottom)));color:rgba(255,255,255,.9)}.mobileStoryLine>span{color:rgba(255,255,255,.75)}.mobilePortal{background:#000}}
