@@ -2,6 +2,7 @@
 
 import React, { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
 import { motion, useAnimation, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { WebGLSeam } from "./WebGLSeam";
 import { startJourney } from "@/lib/journey";
 import { JourneyHeader } from "./JourneyHeader";
 import Link from "next/link";
@@ -49,6 +50,9 @@ export function Journey() {
   const glowScale = useTransform(portalProgress, [0, 1], [.92, 1.08]);
   const arcY = useTransform(portalProgress, [0, 1], [45, -38]);
   const arcScale = useTransform(portalProgress, [0, 1], [.9, 1.08]);
+  const portalDepth = useTransform(portalProgress, [.65, 1], [1, .94]);
+  const portalSink = useTransform(portalProgress, [.65, 1], [0, 25]);
+  const portalScrim = useTransform(portalProgress, [.65, 1], [0, .45]);
   const flash = useAnimation();
   const reveal = hydrated && !portalVisible;
   const expo = [0.16, 1, 0.3, 1] as const;
@@ -117,11 +121,14 @@ export function Journey() {
         </div>
         <p className={styles.mobileStoryLine}>Dar es Salaam · 6.7924° S — Websites, mobile apps &amp; business systems.<br/><span>Scroll to explore <motion.span aria-hidden="true" animate={!reducedMotion && heroVisible ? { y: [0, 5, 0] } : { y: 0 }} transition={{ duration: 2, repeat: !reducedMotion && heroVisible ? Infinity : 0, ease: "easeInOut" }}>↓</motion.span></span></p>
       </section>
+      <WebGLSeam />
       <section ref={mobilePortal} className={styles.mobilePortal} aria-label="Your vision, brought to life">
+        <motion.div className={styles.mobilePortalRecede} style={reducedMotion ? undefined : { scale: portalDepth, y: portalSink }}>
         <div className={styles.mobilePortalGlow} aria-hidden="true"><motion.div className={styles.mobileGlowVertical} style={reducedMotion ? undefined : { y: glowY, scale: glowScale }}/><motion.span className={styles.mobileGlowArc} style={reducedMotion ? undefined : { y: arcY, scale: arcScale }}/></div>
         <div className={styles.mobilePortalContent}><h1>{["your vision,", "brought to life."].map((line, i) => <span className={styles.mobileLineMask} key={line}><motion.span initial={false} animate={reveal ? { y: reducedMotion ? 0 : "105%", opacity: 0 } : { y: "0%", opacity: 1 }} transition={{ duration: reducedMotion ? .2 : .65, delay: reveal ? 0 : i * .07, ease: expo }}>{line}</motion.span></span>)}</h1>
           <div className={styles.mobilePortalNotes}>{[{ label: "01 · DAR ES SALAAM", body: "Rooted in Dar es Salaam. Thoughtfully designed for the people who use them." }, { label: "02 · ENGINEERING", body: "From websites to Faida POS, we build tools to support your everyday work." }].map((item, i) => <div key={item.label}><motion.b initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 10 } : { opacity: 1, y: 0 }} transition={{ duration: .35, delay: reveal ? 0 : .8 + i * .08, ease: expo }}>{item.label}</motion.b><motion.p initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 16 } : { opacity: 1, y: 0 }} transition={{ duration: .4, delay: reveal ? 0 : .86 + i * .08, ease: expo }}>{item.body}</motion.p></div>)}</div>
           <motion.div initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 12 } : { opacity: 1, y: 0 }} transition={reducedMotion ? { duration: .2 } : { type: "spring", stiffness: 220, damping: 23, delay: reveal ? 0 : 1.08 }}><Link href="/contact" className={styles.mobilePortalCta}>Start project <ArrowUpRight size={16}/></Link></motion.div></div>
+        <motion.div className={styles.mobilePortalScrim} aria-hidden="true" style={reducedMotion ? { opacity: 0 } : { opacity: portalScrim }}/></motion.div>
       </section>
     </div>
     <section className={styles.staticHero} aria-label="Altraware Technology">

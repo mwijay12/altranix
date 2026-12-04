@@ -365,6 +365,12 @@ export function startJourney(
       (1 - smooth(0.88, 0.96, s)) * 20
     }px)`;
 
+    // The existing WebGL journey is already a continuous brand-to-portal blend.
+    // Recede only its final moments underneath the incoming studio sheet.
+    const depth = reduced.matches ? 0 : smooth(.95, 1, s);
+    stage.style.transform = `translate3d(0, ${depth * 4}%, 0) scale(${1 - depth * .06})`;
+    stage.style.setProperty("--portal-scrim", String(depth * .45));
+
     const headerAlpha = smooth(0.43, 0.5, s);
     header.style.opacity = String(headerAlpha);
     header.style.pointerEvents = headerAlpha > 0.6 ? "auto" : "none";
@@ -407,6 +413,8 @@ export function startJourney(
       if (buffer) gl.deleteBuffer(buffer);
       if (program) gl.deleteProgram(program);
     }
+    stage.style.removeProperty("transform");
+    stage.style.removeProperty("--portal-scrim");
     delete journey.dataset.webgl;
     delete journey.dataset.shaderWord;
   };

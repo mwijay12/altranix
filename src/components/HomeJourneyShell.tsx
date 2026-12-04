@@ -2,6 +2,7 @@
 
 import React from "react";
 import { HomeMobileHeader } from "./HomeMobileHeader";
+import { StudioCurtain } from "./StudioCurtain";
 import { Journey } from "./Journey";
 import { AppSection } from "./AppSection";
 import { RevealFooter } from "./RevealFooter";
@@ -16,6 +17,7 @@ export function HomeJourneyShell() {
       </a>
       <HomeMobileHeader />
       <Journey />
+      <StudioCurtain />
       <AppSection />
       <RevealFooter />
     </>
