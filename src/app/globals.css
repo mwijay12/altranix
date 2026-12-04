@@ -3,14 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face {
-  font-family: Involve;
-  src: url("https://assets.uberdesigner.ai/melune/fonts/Involve-Regular.woff2")
-    format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
+/* TODO: Self-host Involve when a licensed WOFF2 is available; use local Plus Jakarta Sans meanwhile. */
 
 :root {
   --bg-canvas: #f7f5f0;
@@ -23,8 +16,8 @@
   --accent-cobalt: #2563eb;
   --accent-navy: #060709;
   --accent-emerald: #059669;
-  --font-sans: Involve, "Plus Jakarta Sans", Arial, sans-serif;
-  --font-serif: Involve, "Plus Jakarta Sans", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans", Arial, sans-serif;
+  --font-serif: "Plus Jakarta Sans", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
