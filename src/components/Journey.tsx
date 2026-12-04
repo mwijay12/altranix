@@ -1,7 +1,7 @@
 "use client";
 
-import React, { Fragment, useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import React, { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
+import { motion, useAnimation, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { startJourney } from "@/lib/journey";
 import { JourneyHeader } from "./JourneyHeader";
 import Link from "next/link";
@@ -30,12 +30,28 @@ const PORTAL_COPY = {
 
 export function Journey() {
   const mobileHero = useRef<HTMLElement>(null);
+  const mobilePortal = useRef<HTMLElement>(null);
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const reducedMotion = useReducedMotion();
+  const heroVisible = useInView(mobileHero, { amount: .1 });
+  const portalVisible = useInView(mobilePortal, { amount: .22, once: true });
   const { scrollYProgress: mobileProgress } = useScroll({ target: mobileHero, offset: ["start start", "end start"] });
-  const artworkY = useTransform(mobileProgress, [0, 1], [0, -80]);
-  const artworkRotate = useTransform(mobileProgress, [0, 1], [-3, 9]);
-  const wordY = useTransform(mobileProgress, [0, 1], [0, -30]);
-  const wordOpacity = useTransform(mobileProgress, [0, .8], [.68, .18]);
+  const { scrollYProgress: portalProgress } = useScroll({ target: mobilePortal, offset: ["start end", "end start"] });
+  const smooth = useSpring(mobileProgress, { stiffness: 90, damping: 24, mass: .6 });
+  const tiltX = useTransform(smooth, [0, 1], [-8, 10]);
+  const tiltY = useTransform(smooth, [0, 1], [-6, 6]);
+  const shapeScale = useTransform(smooth, [0, 1], [.96, 1.04]);
+  const artworkY = useTransform(smooth, [0, 1], [0, -35]);
+  const wordY = useTransform(smooth, [0, 1], [0, -95]);
+  const wordScale = useTransform(smooth, [0, 1], [1, 1.06]);
+  const shineX = useTransform(smooth, [0, 1], [-120, 120]);
+  const glowY = useTransform(portalProgress, [0, 1], [28, -35]);
+  const glowScale = useTransform(portalProgress, [0, 1], [.92, 1.08]);
+  const arcY = useTransform(portalProgress, [0, 1], [45, -38]);
+  const arcScale = useTransform(portalProgress, [0, 1], [.9, 1.08]);
+  const flash = useAnimation();
+  const reveal = hydrated && !portalVisible;
+  const expo = [0.16, 1, 0.3, 1] as const;
   const journey = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -89,12 +105,23 @@ export function Journey() {
     {/* Lightweight mobile chapters preserve the desktop story without a WebGL context. */}
     <div className={styles.mobileStory}>
       <section ref={mobileHero} id="mobile-brand-story" className={styles.mobileBrandStory} aria-label="Altraware story">
-        <div className={styles.mobileArtwork} aria-hidden="true"><motion.svg style={reducedMotion ? undefined : { y: artworkY, rotate: artworkRotate }} viewBox="0 0 400 340" fill="none"><defs><linearGradient id="mobile-story-pillow" x1="40" y1="20" x2="360" y2="320" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd47e"/><stop offset=".55" stopColor="#ffa539"/><stop offset="1" stopColor="#e85a28"/></linearGradient></defs><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z" fill="url(#mobile-story-pillow)" stroke="#ffbd68" strokeWidth="3"/></motion.svg><motion.span style={reducedMotion ? undefined : { y: wordY, opacity: wordOpacity }}>altraware</motion.span></div>
-        <p className={styles.mobileStoryLine}>Dar es Salaam · 6.7924° S — Websites, mobile apps &amp; business systems.<br/><span>Scroll to explore ↓</span></p>
+        <div className={styles.mobileArtwork}>
+          <motion.div className={styles.shapePerspective} style={reducedMotion ? undefined : { y: artworkY, rotateX: tiltX, rotateY: tiltY, scale: shapeScale }}>
+            <motion.div animate={!reducedMotion && heroVisible ? { y: [0, -6, 0] } : { y: 0 }} transition={{ duration: 5.6, repeat: !reducedMotion && heroVisible ? Infinity : 0, ease: "easeInOut" }}>
+              <motion.button type="button" className={styles.shapeButton} aria-label="Touch the Altraware artwork" whileTap={reducedMotion ? undefined : { scale: .95 }} transition={{ type: "spring", stiffness: 300, damping: 24 }} onTap={() => { if (!reducedMotion) void flash.start({ opacity: [0, .75, 0], x: [-90, 110], transition: { duration: .55, ease: "easeOut" } }); }}>
+                <svg viewBox="0 0 400 340" fill="none" aria-hidden="true"><defs><linearGradient id="mobile-story-pillow" x1="40" y1="20" x2="360" y2="320" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd47e"/><stop offset=".55" stopColor="#ffa539"/><stop offset="1" stopColor="#e85a28"/></linearGradient><clipPath id="mobile-pillow-clip"><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z"/></clipPath><linearGradient id="mobile-shine"><stop stopColor="white" stopOpacity="0"/><stop offset=".5" stopColor="white" stopOpacity=".6"/><stop offset="1" stopColor="white" stopOpacity="0"/></linearGradient></defs><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z" fill="url(#mobile-story-pillow)" stroke="#ffbd68" strokeWidth="3"/><g clipPath="url(#mobile-pillow-clip)"><motion.path d="M-20 340L130 -30H210L60 340Z" fill="url(#mobile-shine)" style={reducedMotion ? { opacity: .15 } : { x: shineX, opacity: .35 }}/><motion.path d="M-20 340L130 -30H210L60 340Z" fill="url(#mobile-shine)" initial={false} animate={!reducedMotion && heroVisible ? { opacity: [0, 0, .32, 0], x: [-90, -90, 90, 90] } : { opacity: 0 }} transition={{ duration: 5.6, repeat: !reducedMotion && heroVisible ? Infinity : 0, ease: "easeInOut" }}/><motion.path d="M-20 340L130 -30H210L60 340Z" fill="url(#mobile-shine)" initial={{opacity:0}} animate={flash}/></g></svg>
+              </motion.button>
+            </motion.div>
+          </motion.div>
+          <motion.span aria-hidden="true" style={reducedMotion ? undefined : { y: wordY, scale: wordScale }}>altraware</motion.span>
+        </div>
+        <p className={styles.mobileStoryLine}>Dar es Salaam · 6.7924° S — Websites, mobile apps &amp; business systems.<br/><span>Scroll to explore <motion.span aria-hidden="true" animate={!reducedMotion && heroVisible ? { y: [0, 5, 0] } : { y: 0 }} transition={{ duration: 2, repeat: !reducedMotion && heroVisible ? Infinity : 0, ease: "easeInOut" }}>↓</motion.span></span></p>
       </section>
-      <section className={styles.mobilePortal} aria-label="Your vision, brought to life">
-        <div className={styles.mobilePortalGlow} aria-hidden="true"><span/></div>
-        <div className={styles.mobilePortalContent}><h1>your vision,<br/>brought to life.</h1><div className={styles.mobilePortalNotes}><p><b>01 · DAR ES SALAAM</b>Rooted in Dar es Salaam. Thoughtfully designed for the people who use them.</p><p><b>02 · ENGINEERING</b>From websites to Faida POS, we build tools to support your everyday work.</p></div><Link href="/contact" className={styles.mobilePortalCta}>Start project <ArrowUpRight size={16}/></Link></div>
+      <section ref={mobilePortal} className={styles.mobilePortal} aria-label="Your vision, brought to life">
+        <div className={styles.mobilePortalGlow} aria-hidden="true"><motion.div className={styles.mobileGlowVertical} style={reducedMotion ? undefined : { y: glowY, scale: glowScale }}/><motion.span className={styles.mobileGlowArc} style={reducedMotion ? undefined : { y: arcY, scale: arcScale }}/></div>
+        <div className={styles.mobilePortalContent}><h1>{["your vision,", "brought to life."].map((line, i) => <span className={styles.mobileLineMask} key={line}><motion.span initial={false} animate={reveal ? { y: reducedMotion ? 0 : "105%", opacity: 0 } : { y: "0%", opacity: 1 }} transition={{ duration: reducedMotion ? .2 : .65, delay: reveal ? 0 : i * .07, ease: expo }}>{line}</motion.span></span>)}</h1>
+          <div className={styles.mobilePortalNotes}>{[{ label: "01 · DAR ES SALAAM", body: "Rooted in Dar es Salaam. Thoughtfully designed for the people who use them." }, { label: "02 · ENGINEERING", body: "From websites to Faida POS, we build tools to support your everyday work." }].map((item, i) => <div key={item.label}><motion.b initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 10 } : { opacity: 1, y: 0 }} transition={{ duration: .35, delay: reveal ? 0 : .8 + i * .08, ease: expo }}>{item.label}</motion.b><motion.p initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 16 } : { opacity: 1, y: 0 }} transition={{ duration: .4, delay: reveal ? 0 : .86 + i * .08, ease: expo }}>{item.body}</motion.p></div>)}</div>
+          <motion.div initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 12 } : { opacity: 1, y: 0 }} transition={reducedMotion ? { duration: .2 } : { type: "spring", stiffness: 220, damping: 23, delay: reveal ? 0 : 1.08 }}><Link href="/contact" className={styles.mobilePortalCta}>Start project <ArrowUpRight size={16}/></Link></motion.div></div>
       </section>
     </div>
     <section className={styles.staticHero} aria-label="Altraware Technology">
