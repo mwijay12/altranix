@@ -1,0 +1,16 @@
+/** Short comparison copy; detailed original inclusions remain available on each card. */
+export const PACKAGE_COPY: Record<string, { audience: string; description: string; timing: string; features: string[]; cta: string; prefix?: string; lead?: string }> = {
+  "web-starter": { audience: "Shops & new ventures", description: "A clear mobile-ready presence that helps customers call or reach you on WhatsApp.", timing: "Estimated 1–2 weeks", features: ["Mobile-ready business website", "WhatsApp & tap-to-call", "Designed for mobile connections", "Domain & first-year hosting", "1 month post-launch support"], cta: "Start with Starter" },
+  "growth-site": { audience: "Growing brands & businesses", description: "Showcase your services and make it easier for customers to find and contact you.", timing: "Estimated around 2 weeks", features: ["Product & service galleries", "Local search and Maps setup", "Branded business email", "Edit your text and photos", "Analytics & 3 months support"], cta: "Discuss Growth Site" },
+  "pro-portal": { audience: "Institutions & growing teams", description: "A tailored web portal with customer accounts and enquiry workflows.", timing: "Timeline agreed after scoping", prefix: "From", features: ["Custom visual identity", "English & Swahili ready", "Client portal and enquiries", "Payment integration readiness", "Extended warranty terms"], cta: "Discuss a Pro Portal" },
+  "custom-app": { audience: "Field teams & customers", description: "A tailored app for everyday operations, orders or customer services.", timing: "Estimated 3–6 weeks", prefix: "From", features: ["Web or mobile app", "Offline working and sync", "Staff accounts & approvals", "Notifications where needed", "Prototype and code handover"], cta: "Discuss a Custom App" },
+  "faida-pos": { audience: "Shops & retail teams", description: "Retail tools for sales, stock and the daily work of running a shop.", timing: "Timeline agreed after scoping", prefix: "From", features: ["Checkout and receipts", "Offline sales and sync", "Payment reconciliation", "Stock alerts and reports", "Training and setup guidance"], cta: "Discuss Faida POS" },
+  "caretrack-erp": { audience: "Schools & care centres", description: "A tailored system for records, attendance and communication.", timing: "Timeline agreed after scoping", prefix: "From", features: ["Records and access controls", "Attendance and alerts", "Fee and receipt workflows", "Reporting for your organisation", "Deployment and staff training"], cta: "Discuss your system" },
+};
+
+export const COMPARISON_FAQ = [
+  { q: "What happens after the first year of hosting?", a: "Renewal costs and ownership arrangements are confirmed in your written quote before work begins." },
+  { q: "Can my project accept mobile money or cards?", a: "We can discuss integration options, provider requirements, fees and timelines during scoping. Payment readiness is not a live payment connection." },
+  { q: "Can I request a custom system?", a: "Yes. Tell us how your team works and we’ll agree a scope, delivery schedule and written quote." },
+  { q: "How are payments and delivery scheduled?", a: "Payment milestones and estimated delivery dates are agreed in writing for each project; they may vary with the scope." },
+];
