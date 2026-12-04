@@ -87,7 +87,7 @@ export default function ProcessPage() {
               <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--bg-muted)]">
                 <img
                   src={SITE_INFO.analyticsImage}
-                  alt="Analytics that owners read"
+                  alt="Analytics that owners read" loading="lazy" decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -99,7 +99,7 @@ export default function ProcessPage() {
               <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--bg-muted)]">
                 <img
                   src={SITE_INFO.rememberImage}
-                  alt="Be the Website They Remember"
+                  alt="Be the Website They Remember" loading="lazy" decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>

@@ -2,10 +2,9 @@
 
 ## Studio admin demo
 
-Visit `/admin` for the animated demo access screen, `/admin/workspace` for the
-Altraware-branded dashboard and `/portal` for a sample client portal. These are
-open previews, not a sign-in or protected accounts: no passwords are collected,
-no client-specific data is shared and no server access controls exist. Moving
+In development, visit `/admin` for the animated demo access screen and `/admin/workspace` for the
+Altraware-branded dashboard. These unauthenticated demos return 404 in production builds (including production-mode previews), until real server-side authentication and authorization are implemented. `/portal` remains a public fictional preview. These are
+not protected accounts: no passwords are collected or client-specific data shared. Moving
 the dashboard to `/admin/workspace` does not change its browser storage key.
 The
 project uses Next.js, TypeScript and Tailwind CSS v4. Components live in
@@ -41,7 +40,7 @@ components. No additional Tailwind or TypeScript setup is required.
 ## Aperture scroll section
 
 The reusable `ApertureScroll` is in `src/components/ui/aperture-scroll-hero.tsx`;
-`src/components/ui/aperture-scroll-demo.tsx` shows its props. The About page uses it
+The About page uses it
 as a chapter within the existing page, not as a replacement for the Home journey.
 It uses the existing `motion` and `lucide-react` dependencies. Desktop reveals the
 section on scroll; small screens, reduced-motion preferences and no-JavaScript
@@ -51,7 +50,7 @@ or extra providers are required.
 ## Pixel heat section
 
 `src/components/ui/kiln-pixel-heat-hero.tsx` adapts the supplied Kiln pixel-field
-idea for the Services page; `kiln-pixel-heat-demo.tsx` is an example composition.
+idea for the Services page; the production component is in `src/components/ui/kiln-pixel-heat-hero.tsx`.
 It uses the existing `motion`, `lucide-react` and `@/lib/utils` `cn` helper, so no
 separate `cn` package or new provider is needed. The section omits the supplied
 placeholder testimonials, social links and availability claims. The canvas pauses
@@ -62,7 +61,7 @@ static background. No images or externally loaded fonts are required.
 ## Text scroll reveal
 
 `src/components/ui/text-scroll-reveal.tsx` contains the reusable word-by-word
-scroll effects; `text-scroll-reveal-demo.tsx` demonstrates the available presets.
+scroll effects; presets are exported by `src/components/ui/text-scroll-reveal.tsx`.
 The About and Process pages use the component without replacing the Home story.
 It uses `framer-motion`; TypeScript, Tailwind and the project's `@/components/ui`
 alias are already set up. Static text is rendered for reduced-motion users and
@@ -73,7 +72,7 @@ forced-colors mode. No images, additional providers, or icon assets are needed.
 
 The access screen is an adaptation of the supplied ring animation in
 `src/components/ui/pro-sign-in-animation.tsx`, with an example in
-`pro-sign-in-demo.tsx`. The client portal is a static, fictional preview; it
+the workspace access component. The client portal is a static, fictional preview; it
 does not read the admin browser's local data. Never use these routes for actual
 client records until authentication, server-side authorization, a database and
 secure per-client access are implemented and reviewed. The UI uses existing
@@ -83,7 +82,7 @@ dependency is required.
 ## Poster footer
 
 `src/components/ui/wild-hunt-footer.tsx` adapts the supplied Wild Hunt poster
-concept to Altraware; `wild-hunt-footer-demo.tsx` shows an example. The live
+concept to Altraware; `wild-hunt-footer.tsx` contains the implementation. The live
 site passes its existing routes and contact details through `RevealFooter`.
 Props allow a wordmark, background image and optional cutout, tagline, side
 note, link columns, legal text, back-to-top link, preset and custom colors.
@@ -124,7 +123,7 @@ progressive enhancements with static, readable fallbacks.
 ## Scroll-following SVG roadmap
 
 `src/components/ui/svg-follow-scroll.tsx` is an Altraware adaptation of the
-provided Skiper19 example, with an example in `svg-follow-scroll-demo.tsx`.
+provided Skiper19 example, in `src/components/ui/svg-follow-scroll.tsx`.
 `SvgFollowScroll` wraps the content whose height determines the drawing, accepts
 `children`, optional `className` and an optional SVG `path` using the 64×1000
 viewBox. The Process phases use it for a curving route. Framer Motion is already
@@ -176,13 +175,12 @@ and a WhatsApp brief without a backend. The Next.js website remains independent.
 ## Firebase preparation
 
 The proposed web and Flutter admin architecture is documented in
-`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules`
-denies all client reads and writes. Firebase is not connected or deployed; the
-website still uses its WhatsApp brief and the web admin remains a local demo.
+`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules` permits published public content, owner-scoped client reads and trusted-admin writes on specific paths. It must be reviewed, validated and tested with the Firebase emulator before deployment; other paths are denied. Firebase is not connected or deployed; the
+website still uses its WhatsApp brief and the web admin remains a development-only local demo.
 The Flutter company app now includes a static admin design preview, not a
 secure login. No real customer records should be entered into either preview.
 
-On narrow screens the Home journey now has lightweight black intro and orange
+On narrow screens the Home journey now begins with the orange
 brand-story chapters, followed by the existing static studio introduction;
 the desktop WebGL story is unchanged. The mobile illustration is an SVG
 interpretation rather than the desktop shader. Reduced-motion users keep the
@@ -203,3 +201,12 @@ The acknowledgement email uses the Altraware logo from the public site over HTTP
 set `NEXT_PUBLIC_SITE_URL` to the public production origin before enabling sending.
 The local preview loads the logo from the same site. Some mail clients block
 remote images, so the wordmark and alt text remain visible as fallbacks.
+
+## Production-readiness notes
+
+- `/admin`, `/admin/workspace`, and `/admin/email-preview` are disabled in production builds, not protected by a login. The `/portal` is a public fictional demo. Do not collect sensitive records in these demos.
+- Firebase is not connected. Rules depend on a trusted `admin` custom claim and reviewed collection schemas; never let users assign their own claims. Run emulator tests for unauthenticated, other-user, revoked and admin requests before deploying.
+- `/privacy` and `/terms` describe the current demo flow and require owner/legal review before they are relied on as production policies. Configure retention, vendors and a process for requests before handling real enquiries.
+- Robots exclusions are crawler instructions, not access control. The sitemap contains only public routes.
+- The WhatsApp brief stays in browser memory until the visitor opens WhatsApp and explicitly sends it. The acknowledgement checkbox starts unchecked; it is not a substitute for legal review.
+- Local illustrations use WebP and image containers reserve layout space. This does not establish zero CLS: measure real pages and devices with Lighthouse/field metrics before release.

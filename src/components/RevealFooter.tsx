@@ -13,7 +13,7 @@ export function RevealFooter() {
     columns={[
       { title: "Explore", links: [{ label: "About the studio", href: "/about" }, { label: "Services & craft", href: "/services" }, { label: "Faida POS & CareTrack", href: "/platforms" }, { label: "Selected work", href: "/impact" }] },
       { title: "Engagement", links: [{ label: "Pricing & estimator", href: "/pricing" }, { label: "5-phase delivery", href: "/process" }, { label: "Project brief", href: "/contact" }, { label: "Faida POS APK", href: SITE_INFO.faidaApkUrl, external: true }] },
-      { title: "Studio", links: [{ label: "Email the studio", href: `mailto:${SITE_INFO.email}` }, { label: SITE_INFO.phone, href: `tel:${SITE_INFO.phone.replace(/\s+/g, "")}` }, { label: "WhatsApp", href: SITE_INFO.whatsappUrl, external: true }, { label: "Workspace preview", href: "/admin" }] },
+      { title: "Studio", links: [{ label: "Email the studio", href: `mailto:${SITE_INFO.email}` }, { label: SITE_INFO.phone, href: `tel:${SITE_INFO.phone.replace(/\s+/g, "")}` }, { label: "WhatsApp", href: SITE_INFO.whatsappUrl, external: true }, { label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }, ...(process.env.NODE_ENV !== "production" ? [{ label: "Workspace preview", href: "/admin" }] : [])] },
     ]}
   /><div id="download" /></>;
 }
