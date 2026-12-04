@@ -192,7 +192,7 @@ export default function ImpactPage() {
                 <div className="aspect-[16/10] overflow-hidden">
                   <img
                     src={sec.image}
-                    alt={sec.name}
+                    alt={sec.name} loading="lazy" decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </div>

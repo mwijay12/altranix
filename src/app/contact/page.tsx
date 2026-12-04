@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -48,6 +49,7 @@ function ContactBriefForm() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [consent, setConsent] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   useEffect(() => {
@@ -106,6 +108,7 @@ function ContactBriefForm() {
     e.preventDefault();
     if (step < 4) { advance(); return; }
     if (!canStep1) { setStep(1); setAttempted(true); return; }
+    if (!consent) return;
     setSubmitted(true);
   };
 
@@ -445,6 +448,10 @@ function ContactBriefForm() {
               </p>
             )}
           </div>
+          <label className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink-primary)]">
+            <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-[#e84a27]" />
+            <span>I understand that the brief is prepared for WhatsApp and I can review it before sending. I have read the <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">privacy notice</Link> and <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline">terms</Link>.</span>
+          </label>
         </div>
       )}
 
@@ -469,8 +476,8 @@ function ContactBriefForm() {
           </button>
         ) : (
           <button
-            type="submit"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#c93b1c]"
+            type="submit" disabled={!consent}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#e84a27] disabled:cursor-not-allowed disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#c93b1c]"
           >
             Prepare WhatsApp message <ArrowRight className="h-3.5 w-3.5" />
           </button>
