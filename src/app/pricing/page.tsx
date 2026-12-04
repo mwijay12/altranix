@@ -21,6 +21,7 @@ import {
   SITE_INFO,
 } from "@/data/altraware";
 import { useApp } from "@/components/Providers";
+import { CurrencySelector } from "@/components/CurrencySelector";
 import { cn } from "@/lib/utils";
 import { calculateEstimate } from "./estimate";
 import styles from "./pricing.module.css";
@@ -97,6 +98,7 @@ export default function PricingPage() {
             need — the estimator turns your choices into a realistic range,
             and indicative timeline in seconds. Support is priced separately.
           </p>
+          <CurrencySelector />
           <div className={styles.heroActions}><a href="#packages">Explore packages <ArrowRight size={16}/></a><a href="#estimator">Build an estimate <ArrowRight size={16}/></a></div>
           <svg className={styles.heroArt} viewBox="0 0 220 220" fill="none" aria-hidden="true"><rect x="35" y="25" width="150" height="170" rx="20"/><path d="M60 60h100M60 85h100M60 110h35M60 135h35M60 160h35M125 110h35M125 135h35M125 160h35"/></svg>
         </div>

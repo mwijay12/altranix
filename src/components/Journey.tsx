@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Fragment, useEffect, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { startJourney } from "@/lib/journey";
 import { JourneyHeader } from "./JourneyHeader";
 import Link from "next/link";
@@ -28,6 +29,13 @@ const PORTAL_COPY = {
 };
 
 export function Journey() {
+  const mobileHero = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress: mobileProgress } = useScroll({ target: mobileHero, offset: ["start start", "end start"] });
+  const artworkY = useTransform(mobileProgress, [0, 1], [0, -80]);
+  const artworkRotate = useTransform(mobileProgress, [0, 1], [-3, 9]);
+  const wordY = useTransform(mobileProgress, [0, 1], [0, -30]);
+  const wordOpacity = useTransform(mobileProgress, [0, .8], [.68, .18]);
   const journey = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -80,13 +88,9 @@ export function Journey() {
     <div id="top">
     {/* Lightweight mobile chapters preserve the desktop story without a WebGL context. */}
     <div className={styles.mobileStory}>
-      <section className={styles.mobileIntro} aria-label="Mizizi ya nyumbani">
-        <p className={styles.mobileIntroWords} aria-hidden="true"><span>mizizi</span><span>ya</span><span>nyumbani</span></p>
-        <a href="#mobile-brand-story" className={styles.mobileScrollHint}>Scroll to explore <span aria-hidden="true">↓</span></a>
-      </section>
-      <section id="mobile-brand-story" className={styles.mobileBrandStory} aria-label="Altraware story">
-        <div className={styles.mobileArtwork} aria-hidden="true"><svg viewBox="0 0 400 340" fill="none"><defs><linearGradient id="mobile-story-pillow" x1="40" y1="20" x2="360" y2="320" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd47e"/><stop offset=".55" stopColor="#ffa539"/><stop offset="1" stopColor="#e85a28"/></linearGradient></defs><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z" fill="url(#mobile-story-pillow)" stroke="#ffbd68" strokeWidth="3"/></svg><span>altraware</span></div>
-        <p className={styles.mobileStoryLine}>Dar es Salaam · Websites, apps &amp; business systems.</p>
+      <section ref={mobileHero} id="mobile-brand-story" className={styles.mobileBrandStory} aria-label="Altraware story">
+        <div className={styles.mobileArtwork} aria-hidden="true"><motion.svg style={reducedMotion ? undefined : { y: artworkY, rotate: artworkRotate }} viewBox="0 0 400 340" fill="none"><defs><linearGradient id="mobile-story-pillow" x1="40" y1="20" x2="360" y2="320" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd47e"/><stop offset=".55" stopColor="#ffa539"/><stop offset="1" stopColor="#e85a28"/></linearGradient></defs><path d="M48 41C132 73 244 74 353 35C325 108 321 215 359 297C265 267 138 267 38 308C73 216 77 118 48 41Z" fill="url(#mobile-story-pillow)" stroke="#ffbd68" strokeWidth="3"/></motion.svg><motion.span style={reducedMotion ? undefined : { y: wordY, opacity: wordOpacity }}>altraware</motion.span></div>
+        <p className={styles.mobileStoryLine}>Dar es Salaam · 6.7924° S — Websites, mobile apps &amp; business systems.<br/><span>Scroll to explore ↓</span></p>
       </section>
       <section className={styles.mobilePortal} aria-label="Your vision, brought to life">
         <div className={styles.mobilePortalGlow} aria-hidden="true"><span/></div>
