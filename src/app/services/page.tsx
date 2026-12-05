@@ -70,7 +70,7 @@ export default function ServicesPage() {
             What we build · Tunachojenga
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={STAGGER.base} lines={[<DiaText key="websites" text="Websites, apps." />, <DiaText key="systems" className="italic text-[var(--accent-terracotta)]" text="And systems that work." />]} />
+            <span className="block"><DiaText text="Websites, apps." /></span><span className="block"><DiaText className="italic text-[var(--accent-terracotta)]" text="And systems that work." delay={0.12} /></span>
           </h1>
           <StaggerGroup delay={0.11}><StaggerItem distance={14}>
             <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
