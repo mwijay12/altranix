@@ -20,9 +20,9 @@ test('the reveal starts after the curtain and leaves SSR and reduced motion read
   const css = read('src/components/ui/dia-text.module.css');
   assert.match(effect, /useSyncExternalStore/);
   assert.match(effect, /DURATION\.line \+ STAGGER\.base \+ delay/);
-  assert.match(effect, /initial=\{enabled \?/);
+  assert.match(effect, /<span className=\{styles\.base\}>\{text\}<\/span>/);
   assert.match(effect, /useInView\(ref/);
-  assert.match(effect, /aria-label=\{text\}/);
+  assert.doesNotMatch(effect, /aria-label=\{text\}/);
   assert.match(css, /#8755e8/);
   assert.doesNotMatch(read('src/app/services/page.tsx').split('What we build · Tunachojenga')[1].split('</h1>')[0], /MaskedLineReveal/);
   assert.doesNotMatch(read('src/app/impact/page.tsx').split('Our work · Kazi zetu')[1].split('</h1>')[0], /MaskedLineReveal/);

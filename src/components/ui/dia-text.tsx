@@ -17,12 +17,8 @@ export function DiaText({ text, className, delay = 0 }: { text: string; classNam
   const inView = useInView(ref, { once: true, amount: "some" });
   // Leave time for the route curtain to lift before the colour band travels across the text.
   const timing = { duration: DURATION.line * 3.4, delay: DURATION.line + STAGGER.base + delay, ease: "linear" as const };
-  return <span ref={ref} className={cn(styles.text, className)} aria-label={text}>
-    <motion.span key={enabled ? "animated" : "static"} className={styles.base} aria-hidden="true"
-      initial={enabled ? { clipPath: "inset(0 100% 0 0)" } : false}
-      animate={{ clipPath: !enabled || inView ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
-      transition={enabled ? timing : { duration: 0 }}
-    >{text}</motion.span>
+  return <span ref={ref} className={cn(styles.text, className)}>
+    <span className={styles.base}>{text}</span>
     {enabled && <motion.span aria-hidden="true" className={styles.sweep}
       initial={{ clipPath: "inset(0 100% 0 0)" }}
       animate={inView ? { clipPath: ["inset(0 100% 0 0)", "inset(0 66% 0 0)", "inset(0 0% 0 66%)", "inset(0 0 0 100%)"] } : { clipPath: "inset(0 100% 0 0)" }}

@@ -9,7 +9,8 @@ export function VerticalCutReveal({ children, delay = 0, decoration }: { childre
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, { once: true, amount: "some" });
-  return <span ref={ref} aria-label={children}>
+  return <span ref={ref}>
+    <span className="sr-only">{children}</span>
     <span aria-hidden="true">{children.split(" ").map((word, index) => <Fragment key={index}>
       {index > 0 && " "}
       <span style={{ display: "inline-block", position: "relative", isolation: "isolate" }}>
