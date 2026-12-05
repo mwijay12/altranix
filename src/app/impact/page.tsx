@@ -18,6 +18,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { ScrollStatement } from "@/components/ScrollStatement";
 import { ScrollHeading } from "@/components/ScrollHeading";
 import { cn } from "@/lib/utils";
+import { DiaText } from "@/components/ui/dia-text";
 import styles from "./impact.module.css";
 
 const CATEGORIES = [
@@ -63,7 +64,7 @@ export default function ImpactPage() {
             Our work · Kazi zetu
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={STAGGER.base} lines={["Work made for", <span key="people" className="italic text-[var(--accent-terracotta)]">the people who use it.</span>]} />
+            <MaskedLineReveal onMount stagger={STAGGER.base} lines={[<DiaText key="work" text="Work made for" />, <DiaText key="people" className="italic text-[var(--accent-terracotta)]" text="the people who use it." />]} />
           </h1>
           <StaggerGroup delay={0.1}><StaggerItem distance={12}><p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
             A selection of websites, applications and systems built for different
