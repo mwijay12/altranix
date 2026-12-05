@@ -7,3 +7,10 @@
 
 @media(prefers-reduced-motion:no-preference){.primaryAction,.primaryAction svg{transition:transform 160ms cubic-bezier(.22,1,.36,1)}.primaryAction:active{transform:scale(.97)}.primaryAction:active svg{transform:translate3d(3px,0,0)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.primaryAction:hover svg{transform:translate3d(3px,0,0)}}
+
+/* Separate progress from labels and keep future steps legible. */
+.stepper{margin-top:16px}
+.stepButton{min-width:0}
+.stepButton:disabled{cursor:not-allowed}
+.stepButton>div>span:first-child{flex:none}
+@media(min-width:640px) and (max-width:1050px){.stepButton>div{align-items:flex-start}.stepButton>div>span:last-child{line-height:1.3}}

@@ -165,7 +165,7 @@ function ContactBriefForm() {
       <div className={styles.formIntro}><span>YOUR PROJECT BRIEF</span><span aria-live="polite">STEP {step} OF 4</span></div>
       <div className={styles.progress} aria-hidden="true"><motion.span initial={false} animate={{ scaleX: step / 4 }} transition={reduced ? { duration: 0 } : SPRING_SOFT}/></div>
       {/* Stepper */}
-      <div className="grid grid-cols-4 gap-2 border-b border-[var(--border-hairline)] pb-6">
+      <div className={`${styles.stepper} grid grid-cols-4 gap-2 border-b border-[var(--border-hairline)] pb-6`}>
         {[
           { n: 1, title: "About you", sub: "Contact info" },
           { n: 2, title: "The project", sub: "What you need" },
@@ -184,7 +184,7 @@ function ContactBriefForm() {
               aria-current={active ? "step" : undefined}
               aria-label={`${item.title}, step ${item.n} of 4${active ? ", current step" : done ? ", completed" : ""}`}
               disabled={item.n > step && !canStep1}
-              className="min-h-[44px] text-left disabled:opacity-50"
+              className={`${styles.stepButton} min-h-[44px] text-left`}
             >
               <div className="flex items-center gap-2">
                 <span
