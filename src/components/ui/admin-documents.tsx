@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { FilePlus2, Plus, Printer, Save, Trash2 } from "lucide-react";
 import { type Client, type Quote, type Project, type DocumentDraft, type LineItem, documentTotals, normalizeDocument, paymentSummary, money, terms, uid } from "./admin-data";
 import s from "./admin.module.css";
@@ -8,6 +10,8 @@ function newDocument(project?: Project): DocumentDraft {
   return { id: uid(), number: `ALT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`, clientId: project?.clientId ?? "", project: project?.name ?? "", description: "", amount: 0, date: new Date().toISOString().slice(0, 10), dueDate: "", kind: "quotation", terms, items: [{ id: uid(), description: project?.service ?? "Design and development services", quantity: 1, unitPrice: project?.value ?? 0 }], discount: 0, taxRate: 0, payments: [] };
 }
 export function Documents({ quotes, clients, projects, save, remove, studio, onDirtyChange, initialProject }: { initialProject?: Project; quotes: Quote[]; clients: Client[]; projects: Project[]; save: (q: Quote) => void; remove: (id: string) => void; studio: string; onDirtyChange: (dirty: boolean) => void }) {
+  const reduced = useReducedMotion();
+  const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [draft, setDraft] = useState<DocumentDraft>(() => newDocument(initialProject));
   const [baseline, setBaseline] = useState(() => initialProject ? "" : JSON.stringify(draft));
   const [message, setMessage] = useState("");
@@ -32,7 +36,7 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
     return true;
   };
   const saveDraft = () => { if (!valid()) return; const next = { ...draft, number: draft.number.trim(), project: draft.project.trim(), description: draft.items.map(i => i.description).join(", "), amount: totals.total }; save(next); setDraft(next); setBaseline(JSON.stringify(next)); setMessage(`${draft.kind === "invoice" ? "Invoice" : "Quotation"} saved in this browser.`); };
-  const print = () => { if (valid()) window.print(); };
+  const print = () => { if (valid()) window.print(); else setMobileTab("edit"); };
   const createInvoice = () => {
     if (dirty || !saved || draft.kind !== "quotation") return;
     const fresh = newDocument();
@@ -57,7 +61,8 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
   return <>
     <div className={s.pageHead}><div><p className={s.kicker}>CLIENT DOCUMENTS</p><h1>Documents<span>.</span></h1><p>Create a clear quotation or invoice, ready to share.</p></div><button className={s.primary} onClick={print}><Printer size={17}/> Print / Save PDF</button></div>
     <div className={s.infoBar}>Save before leaving this page. Documents stay on this browser only. Confirm the tax rate, terms and payment details with your client before sending.</div>
-    <div className={s.documentLayout}><div className={s.documentControls}>
+    <div className={s.docTabs} role="group" aria-label="Document view">{([ ["edit", "Edit document"], ["preview", "Live A4 preview"] ] as const).map(([id, label]) => <button type="button" key={id} aria-pressed={mobileTab === id} onClick={() => setMobileTab(id)}>{mobileTab === id && <motion.i aria-hidden="true" layoutId="doc-mobile-tab" transition={reduced ? {duration:0} : SPRING_SNAPPY}/>} {label}</button>)}</div>
+    <div className={s.documentLayout} data-mobile-tab={mobileTab}><div className={s.documentControls}>
       <section className={s.panel}><div className={s.panelHead}><div><h2>Saved documents</h2><p>{quotes.length} saved on this device</p></div><button className={s.secondary} onClick={() => replace(newDocument())}><FilePlus2 size={16}/> New</button></div>
         {quotes.length ? <div className={s.quoteList}>{quotes.map(q => <div key={q.id} className={s.quoteRow}><button className={`${s.quoteSelect} ${q.id === draft.id ? s.quoteSelected : ""}`} onClick={() => selectQuote(q)}><strong>{q.number} · {q.kind === "invoice" ? "Invoice" : "Quotation"}</strong><span>{q.project} · {money(q.amount)}{q.kind === "invoice" ? ` · ${paymentSummary(q.amount, q.payments ?? []).status}` : ""}</span></button><button className={s.iconButton} aria-label={`Delete document ${q.number}`} onClick={() => { if (window.confirm(`Delete ${q.number}? This cannot be undone.`)) { remove(q.id); if (draft.id === q.id) { const next = newDocument(); setDraft(next); setBaseline(JSON.stringify(next)); } setMessage("Document deleted."); } }}><Trash2 size={16}/></button></div>)}</div> : <p className={s.empty}>No saved documents yet. Complete the form below and save one.</p>}
       </section>

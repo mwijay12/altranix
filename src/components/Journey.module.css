@@ -237,3 +237,6 @@
 
 /* The aurora belongs to the opening only; it never intercepts scroll or input. */
 .auroraBackdrop{position:absolute;inset:0;pointer-events:none;z-index:0}.intro{z-index:1}.hero,.portalCopy,.note{z-index:2}.intro>span{white-space:nowrap}.intro{font-size:clamp(58px,8.2vw,130px)}
+/* Keep the hand-drawn greeting large and legible over the opening Aurora. */
+.intro .welcomeWord{display:block;width:min(86vw,1080px);color:#fff;filter:drop-shadow(0 3px 22px rgba(0,0,0,.75))}
+.welcomeWord svg{display:block;width:100%;height:auto;overflow:visible}

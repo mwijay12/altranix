@@ -11,6 +11,7 @@ import { ThemeControl } from "./ThemeControl";
 import { MobileMenu } from "./MobileMenu";
 import styles from "./Journey.module.css";
 import Aurora from "./ui/aurora/Aurora";
+import { WelcomeDrawEffect } from "./ui/apple-hello-effect";
 
 const INTRO_LINES = ["ideas made", "for real", "life."];
 const auroraMedia = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
@@ -75,7 +76,7 @@ export function Journey() {
   const auroraEnabled = useSyncExternalStore(subscribeAurora, () => window.matchMedia(auroraMedia).matches, () => false);
   const [introVisible, setIntroVisible] = useState(true);
   const { scrollYProgress: introProgress } = useScroll({ target: journey, offset: ["start start", "end end"] });
-  const auroraOpacity = useTransform(introProgress, [0, .22, .39, .43], [.42, .42, .08, 0]);
+  const auroraOpacity = useTransform(introProgress, [0, .22, .39, .43], [.9, .9, .18, 0]);
   useMotionValueEvent(introProgress, "change", latest => setIntroVisible(latest < .43));
 
   useEffect(() => {
@@ -147,24 +148,22 @@ export function Journey() {
     <section className={styles.staticHero} aria-label="Altraware Technology">
       <div className={styles.staticTop}><Link href="/#top" className={styles.staticBrand}><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware<span>.</span></span></Link><div className={styles.staticNav}><Link href="/services">Services</Link><Link href="/impact">Our work</Link></div><ThemeControl/><MobileMenu pathname="/" extended/></div>
       <div className={styles.staticBody}><p className={styles.staticEyebrow}>DAR ES SALAAM · TANZANIA</p><h1>Ideas made<br/><span>for real life.</span></h1><p>Websites, apps and business systems shaped around the people who use them.</p><div className={styles.staticActions}><Link href="/contact">Start a project <ArrowUpRight size={17}/></Link><a href="#app">Explore the studio <ArrowDown size={17}/></a></div></div>
-      <div className={styles.staticBottom}><span>01 / MIZIZI YA NYUMBANI</span><span>SCROLL TO EXPLORE ↓</span></div>
+      <div className={styles.staticBottom}><span>01 / IDEAS MADE FOR REAL LIFE</span><span>SCROLL TO EXPLORE ↓</span></div>
       <svg className={styles.staticArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="96"/><circle cx="120" cy="120" r="60"/><path d="M24 120h192M120 24v192M52 52l136 136M188 52L52 188"/><circle cx="120" cy="120" r="9"/></svg>
     </section>
     <JourneyHeader ref={header} />
     <section
       ref={journey}
       className={styles.journey}
-      aria-label="Altraware Technology — Mizizi ya nyumbani. Ufundi wa dunia."
+      aria-label="Altraware Technology — welcome."
     >
       <div ref={stage} className={styles.stage}>
         <canvas ref={canvas} className={styles.light} aria-hidden="true" />
         <motion.div className={styles.auroraBackdrop} aria-hidden="true" style={{ opacity: auroraOpacity }}>
-          {auroraEnabled && introVisible && <Aurora colorStops={AURORA_COLORS} amplitude={.65} blend={.8} height={.38} speed={.4} scale={.7} glow={.7} brightness={.85} layers={1} mouseInteraction={false} dpr={1} />}
+          {auroraEnabled && introVisible && <Aurora colorStops={AURORA_COLORS} amplitude={1} blend={.55} height={.52} speed={.5} scale={.8} glow={.8} brightness={1.15} layers={2} mouseInteraction={false} dpr={1} />}
         </motion.div>
-        <div ref={introRef} className={styles.intro} aria-label="Ideas made for real life.">
-          {INTRO_LINES.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
+        <div ref={introRef} className={styles.intro} aria-label={`Welcome to Altraware. ${INTRO_LINES.join(" ")}`} role="img">
+          <span className={styles.welcomeWord}><WelcomeDrawEffect /></span>
         </div>
         <div ref={hero} className={styles.hero}>
           <h1 className={styles.heroTitle}>{HERO_WORD}</h1>
