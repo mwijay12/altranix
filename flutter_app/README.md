@@ -5,7 +5,7 @@ site. It includes a company home, services and indicative starting prices,
 five-phase process, four selected projects, and a brief that opens a prepared
 WhatsApp message. It does not replace or modify the website.
 
-Project bookmarks are stored locally with `shared_preferences`. The contact
+Project bookmarks are stored locally with `shared_preferences` and can be found using the Saved filter in Our work. The contact
 brief stays in memory while the app is open and is **not** submitted to a server;
 users must explicitly send the message in WhatsApp. There is no authentication,
 database, email sending, payment processing, analytics or sync. Do not use the
@@ -54,3 +54,7 @@ The dashboard icon opens a static **admin design preview**. It has no login,
 backend connection or real client data. The company screens remain accessible.
 See `../docs/firebase-integration-plan.md` for the planned web/mobile Firebase
 integration and security prerequisites; it is not configured or deployed.
+
+## Assistant preview
+
+The assistant is a local rules-based demonstration with prepared answers and navigation to Services, Work and Contact. It is not an AI model and does not transmit or persist conversations. A real AI service, server-side security and data review would be needed later. The website `/app-preview` is a separate interactive browser mockup, not a Flutter build.

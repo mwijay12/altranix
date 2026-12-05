@@ -9,6 +9,8 @@ import { StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import styles from "@/app/process/process.module.css";
 
 const PHASE_ICONS = [Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake];
+// Decorative, AI-generated illustrations: no real client or staff imagery is implied.
+const PHASE_IMAGES = ["discovery", "design", "engineering", "launch", "support"].map(name => `/images/process-${name}.webp`);
 const subscribe = () => () => {};
 
 function PhaseSticker({ active }: { active: boolean }) {
@@ -64,9 +66,10 @@ export function ProcessJourneyClient() {
           const Icon = PHASE_ICONS[index];
           const active = activeIndex === index;
           const reached = activeIndex >= index;
-          return <article id={`phase-${phase.number}`} key={phase.number} className={styles.phase} data-phase-state={active ? "active" : reached ? "passed" : "upcoming"}>
+          return <article id={`phase-${phase.number}`} key={phase.number} className={styles.phase} data-side={index % 2 ? "right" : "left"} data-phase-state={active ? "active" : reached ? "passed" : "upcoming"}>
             <div className={styles.phaseIndex}><span className={styles.node} data-phase-node aria-hidden="true"/><span>{phase.number}</span><small>PHASE</small></div>
             <div className={styles.phaseCard} data-snake-card>
+              <img className={styles.phaseImage} src={PHASE_IMAGES[index]} alt="" aria-hidden="true" loading="lazy" decoding="async"/>
               <PhaseSticker active={reached}/>
               <div className={styles.phaseContent}>
                 <div className={styles.phaseTop}><span>{phase.week} · ESTIMATED</span><Icon size={25} strokeWidth={1.4} aria-hidden="true"/></div><h3>{phase.title}</h3><p className={styles.summary}>{phase.summary}</p><p className={styles.detail}>{phase.detail}</p>

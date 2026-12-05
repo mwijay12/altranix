@@ -9,7 +9,7 @@ import { COMPARISON_FAQ } from "./package-copy";
 import { TierSettle } from "@/components/ui/scroll-choreography";
 import { ScrollHeading } from "@/components/ScrollHeading";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -37,6 +37,25 @@ export default function PricingPage() {
   const { currency, formatPrice } = useApp();
   const reducedMotion = useReducedMotion();
   const [pkgTab, setPkgTab] = useState<"websites" | "systems">("websites");
+
+  const estimatorRef = useRef<HTMLElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const [estimatorVisible, setEstimatorVisible] = useState(false);
+  const [summaryVisible, setSummaryVisible] = useState(true);
+  useEffect(() => {
+    const estimator = estimatorRef.current;
+    const summary = summaryRef.current;
+    if (!estimator || !summary || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === estimator) setEstimatorVisible(entry.isIntersecting);
+        if (entry.target === summary) setSummaryVisible(entry.isIntersecting);
+      }
+    });
+    observer.observe(estimator);
+    observer.observe(summary);
+    return () => observer.disconnect();
+  }, []);
 
   // Instant Estimator State
   const [baseId, setBaseId] = useState("website");
@@ -97,7 +116,7 @@ export default function PricingPage() {
       </section>
 
       {/* Fixed Packages */}
-      <section id="packages" className="scroll-mt-20 border-b border-[var(--border-hairline)]">
+      <section id="packages" className="overflow-x-clip scroll-mt-20 border-b border-[var(--border-hairline)]">
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
           <h2 className="font-serif-display text-3xl text-[var(--ink-primary)]">Clear packages for every stage.</h2>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">Choose a starting point for your business. We’ll agree the details in writing.</p>
@@ -118,7 +137,7 @@ export default function PricingPage() {
                   <h3 className={styles.packageTitle}>{pkg.name}</h3>
                   <p className={styles.packageDescription}>{pkg.description}</p>
                 </div>
-                <div className={styles.priceBlock}><div>{pkg.fromPrice && <span className={styles.pricePrefix}>From </span>}<strong>{formatPrice(pkg.priceTzs)}</strong></div><span>One-time · {pkg.timeline === "Timeline agreed after scoping" ? pkg.timeline : `Ready in ${pkg.timeline}`}</span></div>
+                <div className={styles.priceBlock}><div>{pkg.fromPrice && <span className={styles.pricePrefix}>From </span>}<strong className="tabular-nums"><AnimatedCurrency amount={pkg.priceTzs} /></strong></div><span>One-time · {pkg.timeline === "Timeline agreed after scoping" ? pkg.timeline : `Ready in ${pkg.timeline}`}</span></div>
                 <div className={styles.featureBlock}>
                   <p className={styles.inheritsLabel}>{pkg.inheritsFrom || "Included:"}</p>
                   <ul className={styles.packageFeatures}>{pkg.features.map(feature => <li key={feature}><Check size={15} aria-hidden="true"/><span>{feature}</span></li>)}</ul>
@@ -156,7 +175,7 @@ export default function PricingPage() {
       </section>
 
       {/* Instant Estimator */}
-      <section id="estimator" className="scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
+      <section ref={estimatorRef} id="estimator" className="overflow-x-clip scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-muted)]/40">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -272,7 +291,7 @@ export default function PricingPage() {
             </div>
 
             {/* Live Summary */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5 lg:sticky lg:top-24 self-start">
+            <div ref={summaryRef} id="estimator-summary" className="scroll-mt-24 flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[#000000] p-6 text-white sm:p-8 lg:col-span-5 lg:sticky lg:top-24 self-start">
               <div>
                 <p className="font-mono-tech text-sm uppercase tracking-[0.14em] text-[#f59e0b]">
                   ESTIMATED INVESTMENT RANGE
@@ -449,6 +468,15 @@ export default function PricingPage() {
         </div>
       </section>
       </div>
+      <AnimatePresence>
+        {estimatorVisible && !summaryVisible && <motion.aside
+          className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#0b0d12]/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md lg:hidden"
+          initial={reducedMotion ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reducedMotion ? { opacity: 1 } : { y: 24, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}
+          aria-label="Current estimate">
+          <div className="min-w-0"><p className="font-mono-tech text-[10px] uppercase tracking-wide text-white/75">ESTIMATE · {selectedFeatures.length} features</p><p className="text-sm font-bold tabular-nums sm:text-base"><AnimatedCurrency amount={minEstimate} /> – <AnimatedCurrency amount={maxEstimate} /></p></div>
+          <Link href={`/contact?package=${encodeURIComponent(baseId)}&estimate=${estimateQuery}`} className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[var(--accent-fill-on-white)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]">Review brief →</Link>
+        </motion.aside>}
+      </AnimatePresence>
     </>
   );
 }
