@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { STAGGER } from "@/lib/motion";
 import { motion, useAnimation, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { WebGLSeam } from "./WebGLSeam";
 import { startJourney } from "@/lib/journey";
@@ -12,6 +13,7 @@ import { MobileMenu } from "./MobileMenu";
 import styles from "./Journey.module.css";
 import Aurora from "./ui/aurora/Aurora";
 import { WelcomeDrawEffect } from "./ui/apple-hello-effect";
+import AnimatedText from "./ui/animated-text";
 
 const INTRO_LINES = ["ideas made", "for real", "life."];
 const auroraMedia = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
@@ -75,9 +77,13 @@ export function Journey() {
   const note = useRef<HTMLDivElement>(null);
   const auroraEnabled = useSyncExternalStore(subscribeAurora, () => window.matchMedia(auroraMedia).matches, () => false);
   const [introVisible, setIntroVisible] = useState(true);
+  const [portalTextActive, setPortalTextActive] = useState(false);
   const { scrollYProgress: introProgress } = useScroll({ target: journey, offset: ["start start", "end end"] });
   const auroraOpacity = useTransform(introProgress, [0, .22, .39, .43], [.9, .9, .18, 0]);
-  useMotionValueEvent(introProgress, "change", latest => setIntroVisible(latest < .43));
+  useMotionValueEvent(introProgress, "change", latest => {
+    setIntroVisible(latest < .43);
+    setPortalTextActive(latest >= .86);
+  });
 
   useEffect(() => {
     if (
@@ -139,7 +145,7 @@ export function Journey() {
       <section ref={mobilePortal} className={styles.mobilePortal} aria-label="Your vision, brought to life">
         <motion.div className={styles.mobilePortalRecede} style={reducedMotion ? undefined : { scale: portalDepth, y: portalSink }}>
         <div className={styles.mobilePortalGlow} aria-hidden="true"><motion.div className={styles.mobileGlowVertical} style={reducedMotion ? undefined : { y: glowY, scale: glowScale }}/><motion.span className={styles.mobileGlowArc} style={reducedMotion ? undefined : { y: arcY, scale: arcScale }}/></div>
-        <div className={styles.mobilePortalContent}><h1>{["your vision,", "brought to life."].map((line, i) => <span className={styles.mobileLineMask} key={line}><motion.span initial={false} animate={reveal ? { y: reducedMotion ? 0 : "105%", opacity: 0 } : { y: "0%", opacity: 1 }} transition={{ duration: reducedMotion ? .2 : .65, delay: reveal ? 0 : i * .07, ease: expo }}>{line}</motion.span></span>)}</h1>
+        <div className={styles.mobilePortalContent}><h1>{["your vision,", "brought to life."].map((line, i) => <span className={styles.mobileLineMask} key={line}><motion.span initial={false} animate={reveal ? { y: reducedMotion ? 0 : "105%", opacity: 0 } : { y: "0%", opacity: 1 }} transition={{ duration: reducedMotion ? .2 : .65, delay: reveal ? 0 : i * .07, ease: expo }}><AnimatedText text={line} active={portalVisible} delay={i * STAGGER.base}/></motion.span></span>)}</h1>
           <div className={styles.mobilePortalNotes}>{[{ label: "01 · DAR ES SALAAM", body: "Rooted in Dar es Salaam. Thoughtfully designed for the people who use them." }, { label: "02 · ENGINEERING", body: "From websites to Faida POS, we build tools to support your everyday work." }].map((item, i) => <div key={item.label}><motion.b initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 10 } : { opacity: 1, y: 0 }} transition={{ duration: .35, delay: reveal ? 0 : .8 + i * .08, ease: expo }}>{item.label}</motion.b><motion.p initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 16 } : { opacity: 1, y: 0 }} transition={{ duration: .4, delay: reveal ? 0 : .86 + i * .08, ease: expo }}>{item.body}</motion.p></div>)}</div>
           <motion.div initial={false} animate={reveal ? { opacity: 0, y: reducedMotion ? 0 : 12 } : { opacity: 1, y: 0 }} transition={reducedMotion ? { duration: .2 } : { type: "spring", stiffness: 220, damping: 23, delay: reveal ? 0 : 1.08 }}><Link href="/contact" className={styles.mobilePortalCta}>Start project <ArrowUpRight size={16}/></Link></motion.div></div>
         <motion.div className={styles.mobilePortalScrim} aria-hidden="true" style={reducedMotion ? { opacity: 0 } : { opacity: portalScrim }}/></motion.div>
@@ -174,7 +180,7 @@ export function Journey() {
             <span className={styles.asideTag}>01 · DAR ES SALAAM</span>
             <p className={styles.asideBody}>{lines(PORTAL_COPY.left)}</p>
           </div>
-          <h2 className={styles.portalTitle}>{lines(PORTAL_COPY.title)}</h2>
+          <h2 className={styles.portalTitle}>{PORTAL_COPY.title.map((line, i) => <Fragment key={line}>{i > 0 && <br />}<AnimatedText text={line} active={portalTextActive} delay={i * STAGGER.base}/></Fragment>)}</h2>
           <div className={`${styles.aside} ${styles.right}`}>
             <span className={styles.asideTag}>02 · ENGINEERING</span>
             <p className={styles.asideBody}>{lines(PORTAL_COPY.right)}</p>
