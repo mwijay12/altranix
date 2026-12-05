@@ -1,0 +1,212 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Firebase Project: altraware-tech
+// Used by: Altraware Technology website (Next.js) & Admin Flutter app
+//
+// Collection: site_media
+// Document ID: {placementId} (e.g., "hero-banner", "team-photo")
+// Access: Public read; Admin-only write
+// Fields:
+//   - url: string (required, length 1..2048, starts with "https://" or "/")
+//   - publicId: string (optional, length 0..512)
+//   - width: number (optional, > 0)
+//   - height: number (optional, > 0)
+//   - format: string (optional, length 1..32)
+//   - updatedAt: string | timestamp (optional)
+//   - updatedBy: string (optional, length 1..256)
+//
+// Collection: site_config
+// Document ID: {docId} (e.g., "general", "contact", "features")
+// Access: Public read; Admin-only write
+// Fields:
+//   - Flexible configuration map (max 50 keys)
+//
+// Collection: briefs
+// Document ID: {briefId}
+// Access: Admin-only read/write (public submissions use server-side Admin SDK)
+// Fields:
+//   - name: string (required, length 2..120)
+//   - email: string (required, length 3..254)
+//   - phone: string (required, length 5..40)
+//   - projectType: string (required, length 1..100)
+//   - company: string (optional, length 0..150)
+//   - budget: string (optional, length 0..100)
+//   - timeline: string (optional, length 0..100)
+//   - notes: string (optional, length 0..5000)
+//   - status: string (optional, length 1..40)
+//   - clientEmailSent: bool (optional)
+//   - adminEmailSent: bool (optional)
+//   - createdAt: string | timestamp (optional)
+//   - updatedAt: string | timestamp (optional)
+//
+// Collection: admin_devices
+// Document ID: {deviceId}
+// Access: Admin-only read/write (stores FCM tokens / device metadata for admin push notifications)
+// Fields:
+//   - fcmToken / token: string (optional, length 1..4096)
+//   - platform: string (optional, length 1..40)
+//   - email: string (optional, length 3..254)
+//   - uid: string (optional, length 1..128)
+//   - updatedAt / createdAt: string | timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Authorize only verified Altraware Technology admin accounts.
+    // Note: Intentionally does not require email_verified == true so
+    // console-created email/password admin accounts work immediately.
+    function isAltrawareAdmin() {
+      return isAuthenticated() &&
+             'email' in request.auth.token &&
+             request.auth.token.email is string &&
+             request.auth.token.email in [
+               'altrawaretechnology@gmail.com',
+               'mwijaydavie@gmail.com',
+               'clemencengunda08@gmail.com',
+               'davidbyanmwijage@gmail.com'
+             ];
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalPositiveNumber(data, field) {
+      return !(field in data) || (data[field] is number && data[field] > 0);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidOptionalTimestampOrString(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp ||
+             isValidString(data[field], 1, 64);
+    }
+
+    function isValidMediaUrl(url) {
+      return isValidString(url, 1, 2048) &&
+             (url.matches('^https://.*') || url.matches('^/.*'));
+    }
+
+    // ===============================================================
+    // Domain Validators (Applied on both create and update)
+    // ===============================================================
+
+    function isValidSiteMedia(data) {
+      return data is map &&
+             data.keys().size() <= 15 &&
+             hasRequiredFields(data, ['url']) &&
+             isValidMediaUrl(data.url) &&
+             isValidOptionalString(data, 'publicId', 0, 512) &&
+             isValidOptionalString(data, 'format', 1, 32) &&
+             isValidOptionalString(data, 'updatedBy', 1, 256) &&
+             isValidOptionalPositiveNumber(data, 'width') &&
+             isValidOptionalPositiveNumber(data, 'height') &&
+             isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidSiteConfig(data) {
+      return data is map &&
+             data.keys().size() <= 50;
+    }
+
+    function isValidBrief(data) {
+      return data is map &&
+             data.keys().size() <= 25 &&
+             hasRequiredFields(data, ['name', 'email', 'phone', 'projectType']) &&
+             isValidString(data.name, 2, 120) &&
+             isValidString(data.email, 3, 254) &&
+             isValidString(data.phone, 5, 40) &&
+             isValidString(data.projectType, 1, 100) &&
+             isValidOptionalString(data, 'id', 1, 128) &&
+             isValidOptionalString(data, 'company', 0, 150) &&
+             isValidOptionalString(data, 'budget', 0, 100) &&
+             isValidOptionalString(data, 'timeline', 0, 100) &&
+             isValidOptionalString(data, 'notes', 0, 5000) &&
+             isValidOptionalString(data, 'status', 1, 40) &&
+             isValidOptionalBool(data, 'clientEmailSent') &&
+             isValidOptionalBool(data, 'adminEmailSent') &&
+             isValidOptionalTimestampOrString(data, 'createdAt') &&
+             isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidAdminDevice(data) {
+      return data is map &&
+             data.keys().size() <= 20 &&
+             isValidOptionalString(data, 'fcmToken', 1, 4096) &&
+             isValidOptionalString(data, 'token', 1, 4096) &&
+             isValidOptionalString(data, 'platform', 1, 40) &&
+             isValidOptionalString(data, 'deviceName', 1, 120) &&
+             isValidOptionalString(data, 'email', 3, 254) &&
+             isValidOptionalString(data, 'uid', 1, 128) &&
+             isValidOptionalTimestampOrString(data, 'createdAt') &&
+             isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Website & app read media URLs publicly; only admins can manage media.
+    match /site_media/{placementId} {
+      allow read: if true;
+      allow create: if isAltrawareAdmin() && isValidSiteMedia(request.resource.data);
+      allow update: if isAltrawareAdmin() && isValidSiteMedia(request.resource.data);
+      allow delete: if isAltrawareAdmin();
+    }
+
+    // Website & app read site configuration publicly; only admins can manage it.
+    match /site_config/{docId} {
+      allow read: if true;
+      allow create: if isAltrawareAdmin() && isValidSiteConfig(request.resource.data);
+      allow update: if isAltrawareAdmin() && isValidSiteConfig(request.resource.data);
+      allow delete: if isAltrawareAdmin();
+    }
+
+    // Client project briefs: public submissions go through /api/contact (Admin SDK).
+    // Only Altraware admins can read or manage briefs directly.
+    match /briefs/{briefId} {
+      allow read: if isAltrawareAdmin();
+      allow create: if isAltrawareAdmin() && isValidBrief(request.resource.data);
+      allow update: if isAltrawareAdmin() && isValidBrief(request.resource.data);
+      allow delete: if isAltrawareAdmin();
+    }
+
+    // Admin device registrations (e.g., FCM push notification tokens).
+    match /admin_devices/{deviceId} {
+      allow read: if isAltrawareAdmin();
+      allow create: if isAltrawareAdmin() && isValidAdminDevice(request.resource.data);
+      allow update: if isAltrawareAdmin() && isValidAdminDevice(request.resource.data);
+      allow delete: if isAltrawareAdmin();
+    }
+
+    // Default deny all other paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

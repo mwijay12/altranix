@@ -1,0 +1,288 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Cloud, Cpu, ImageIcon, Mail, RefreshCw, Send, ShieldAlert } from "lucide-react";
+import s from "./admin.module.css";
+
+type ProviderInfo = {
+  id: "inception" | "agnes" | "groq";
+  label: string;
+  model: string;
+  baseUrl: string;
+  keyCount: number;
+  keysMasked: string[];
+};
+
+type KeyResult = {
+  provider: string;
+  label: string;
+  model: string;
+  keyMask: string;
+  status: "valid" | "rate_limited" | "invalid" | "error";
+  httpStatus?: number;
+  latencyMs: number;
+  detail?: string;
+};
+
+type StatusPayload = {
+  ok: boolean;
+  cloudinary: { ok: boolean; cloudName: string; message: string };
+  smtp: { ok: boolean; host: string; user: string; message: string };
+  aiProviders: ProviderInfo[];
+  briefCount: number;
+  mediaOverrideCount: number;
+};
+
+type BriefItem = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+  projectType: string;
+  budget: string;
+  timeline: string;
+  clientEmailSent: boolean;
+  adminEmailSent: boolean;
+  createdAt: string;
+};
+
+export function AdminBackendPanel() {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<StatusPayload | null>(null);
+  const [briefs, setBriefs] = useState<BriefItem[]>([]);
+  const [aiResults, setAiResults] = useState<KeyResult[] | null>(null);
+  const [aiSummary, setAiSummary] = useState<{ total: number; valid: number; rateLimited: number; invalid: number; errors: number } | null>(null);
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [testingAi, setTestingAi] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
+      const authData = (await authRes.json()) as { authenticated?: boolean };
+      const isAuth = Boolean(authData.authenticated);
+      setAuthenticated(isAuth);
+      if (!isAuth) return;
+
+      const [statusRes, briefsRes] = await Promise.all([
+        fetch("/api/admin/status", { cache: "no-store" }),
+        fetch("/api/admin/briefs", { cache: "no-store" }),
+      ]);
+      if (statusRes.ok) {
+        setStatus((await statusRes.json()) as StatusPayload);
+      }
+      if (briefsRes.ok) {
+        const bData = (await briefsRes.json()) as { briefs?: BriefItem[] };
+        setBriefs(bData.briefs || []);
+      }
+    } catch {
+      setError("Failed to load backend diagnostics.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function runTestEmail() {
+    setTestingEmail(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await fetch("/api/admin/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test-email" }),
+      });
+      const data = (await res.json()) as { ok?: boolean; to?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Test email failed.");
+      } else {
+        setMessage(`Nodemailer test email sent to ${data.to}.`);
+      }
+    } catch {
+      setError("Network error while sending test email.");
+    } finally {
+      setTestingEmail(false);
+    }
+  }
+
+  async function runTestAi(provider?: "inception" | "agnes" | "groq") {
+    setTestingAi(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await fetch("/api/admin/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test-ai", provider }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        summary?: { total: number; valid: number; rateLimited: number; invalid: number; errors: number };
+        results?: KeyResult[];
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "AI key test failed.");
+      } else {
+        setAiSummary(data.summary || null);
+        setAiResults(data.results || []);
+        setMessage(`Tested ${data.summary?.total || 0} API keys (${data.summary?.valid || 0} valid).`);
+      }
+    } catch {
+      setError("Network error while testing AI keys.");
+    } finally {
+      setTestingAi(false);
+    }
+  }
+
+  if (authenticated === false) {
+    return (
+      <section className={s.panel} style={{ marginTop: 18 }}>
+        <div className={s.panelHead}>
+          <div>
+            <h2>Backend services locked</h2>
+            <p>Sign in with your ADMIN_MASTER_KEY to manage Cloudinary, Nodemailer SMTP, and AI keys.</p>
+          </div>
+          <ShieldAlert size={20} />
+        </div>
+        <Link href="/admin" className={s.primary} style={{ display: "inline-flex", width: "fit-content" }}>
+          Unlock at /admin <ArrowUpRight size={15} />
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <section className={s.panel} style={{ marginTop: 18 }}>
+      <div className={s.panelHead}>
+        <div>
+          <span className={s.kicker}>LIVE BACKEND · DIAGNOSTICS</span>
+          <h2>Cloudinary, Nodemailer &amp; AI Keys</h2>
+          <p>Server-side status for media uploads, SMTP email delivery, and multi-provider AI fallback.</p>
+        </div>
+        <button type="button" className={s.secondary} onClick={() => void load()}>
+          <RefreshCw size={14} /> Refresh
+        </button>
+      </div>
+
+      {message && (
+        <p role="status" style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#e8f5ee", color: "#14532d", fontSize: 13, fontWeight: 600 }}>
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#fee2e2", color: "#991b1b", fontSize: 13, fontWeight: 600 }}>
+          {error}
+        </p>
+      )}
+
+      {status && (
+        <div style={{ display: "grid", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+            <div className={s.backupBox} style={{ margin: 0 }}>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Cloud size={15} /> Cloudinary ({status.cloudinary.cloudName || "—"})
+              </h3>
+              <p>
+                {status.cloudinary.ok ? "Connected" : `Error: ${status.cloudinary.message}`} · {status.mediaOverrideCount} overridden site pic(s)
+              </p>
+              <Link href="/admin/media" className={s.secondary}>
+                <ImageIcon size={14} /> Manage site pics <ArrowUpRight size={14} />
+              </Link>
+            </div>
+
+            <div className={s.backupBox} style={{ margin: 0 }}>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Mail size={15} /> Nodemailer SMTP
+              </h3>
+              <p>
+                {status.smtp.ok ? `Ready (${status.smtp.host})` : `Error: ${status.smtp.message}`}
+              </p>
+              <button type="button" className={s.secondary} disabled={testingEmail} onClick={() => void runTestEmail()}>
+                <Send size={14} /> {testingEmail ? "Sending..." : "Send test email"}
+              </button>
+            </div>
+
+            <div className={s.backupBox} style={{ margin: 0 }}>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Cpu size={15} /> AI Key Pools
+              </h3>
+              <p>
+                {status.aiProviders.map((p) => `${p.id}: ${p.keyCount}`).join(" · ")}
+              </p>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" className={s.secondary} disabled={testingAi} onClick={() => void runTestAi()}>
+                  <CheckCircle2 size={14} /> {testingAi ? "Testing..." : "Test all keys"}
+                </button>
+                <button type="button" className={s.secondary} disabled={testingAi} onClick={() => void runTestAi("groq")}>
+                  Test Groq
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {aiSummary && aiResults && (
+            <div className={s.backupBox} style={{ margin: 0 }}>
+              <h3>
+                AI Key Test Results ({aiSummary.valid}/{aiSummary.total} valid · {aiSummary.rateLimited} rate-limited · {aiSummary.invalid} invalid · {aiSummary.errors} error)
+              </h3>
+              <div style={{ display: "grid", gap: 6, maxHeight: 240, overflow: "auto", marginTop: 8 }}>
+                {aiResults.map((r, idx) => (
+                  <div
+                    key={`${r.provider}-${r.keyMask}-${idx}`}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: 12,
+                      padding: "6px 10px",
+                      borderRadius: 8,
+                      background: "rgba(0,0,0,0.03)",
+                    }}
+                  >
+                    <span>
+                      <strong>{r.provider.toUpperCase()}</strong> · <code>{r.keyMask}</code> ({r.model})
+                    </span>
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: r.status === "valid" ? "#15803d" : r.status === "rate_limited" ? "#b45309" : "#b91c1c",
+                      }}
+                    >
+                      {r.status} ({r.latencyMs}ms)
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className={s.backupBox} style={{ margin: 0 }}>
+            <h3>Submitted Contact Briefs ({briefs.length})</h3>
+            {briefs.length === 0 ? (
+              <p>No project briefs submitted via /contact yet.</p>
+            ) : (
+              <div style={{ display: "grid", gap: 8, maxHeight: 220, overflow: "auto" }}>
+                {briefs.slice(0, 10).map((b) => (
+                  <div key={b.id} style={{ fontSize: 12, padding: "8px 10px", borderRadius: 8, background: "rgba(0,0,0,0.03)" }}>
+                    <strong>{b.name}</strong> ({b.email} · {b.phone}) — {b.projectType} · {b.budget}
+                    <div style={{ opacity: 0.75, marginTop: 2 }}>
+                      {new Date(b.createdAt).toLocaleString()} · Client email: {b.clientEmailSent ? "Sent" : "No"} · Admin email: {b.adminEmailSent ? "Sent" : "No"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

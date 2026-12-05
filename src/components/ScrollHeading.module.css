@@ -1,0 +1,14 @@
+.heading { view-timeline-name:--heading; view-timeline-axis:block; }
+.mask { display:inline-block; overflow:hidden; vertical-align:bottom; padding:.08em .03em .12em; margin:-.08em -.03em -.12em; }
+.first,.accent { display:inline-block; }
+.accent { font-style:italic; color:var(--accent-terracotta); position:relative; }
+.accent::after { content:""; position:absolute; height:2px; left:0; right:0; bottom:.04em; background:currentColor; transform-origin:left; }
+@supports (animation-timeline:view()) {
+ @media (prefers-reduced-motion:no-preference) {
+  .first,.accent { animation:lift linear both; animation-timeline:--heading; animation-range:entry 0% entry 100%; }
+  .accent { animation-range:entry 15% entry 100%; }
+  .accent::after { animation:draw linear both; animation-timeline:--heading; animation-range:entry 40% entry 100%; }
+ }
+}
+@keyframes lift { from { transform:translateY(90%); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+@keyframes draw { from { transform:scaleX(0); } to { transform:scaleX(1); } }

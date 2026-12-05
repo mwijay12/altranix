@@ -1,0 +1,16 @@
+.text {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.base { display: inline-block; }
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  background: linear-gradient(90deg, #f34c24, #ff9f0a, #dc65b2, #8755e8, #2272f3);
+  background-clip: text;
+  -webkit-background-clip: text;
+}

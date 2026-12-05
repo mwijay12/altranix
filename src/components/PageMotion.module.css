@@ -1,0 +1,10 @@
+/* Legacy opt-in utilities: no page receives a blanket reveal. The stylesheet
+   remains for existing regression coverage; the application does not import it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revealSection:not([data-process-journey]) { animation: reveal both linear; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+    article:not([data-phase-state]).revealArticle { animation: rise both linear; animation-timeline: view(); animation-range: entry 0% entry 28%; }
+  }
+}
+@keyframes reveal { from { opacity:.35; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }
+@keyframes rise { from { opacity:.5; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }

@@ -1,0 +1,30 @@
+.statement { background:#171613; color:#f7f3eb; overflow:hidden; }
+.inner { max-width:1280px; margin:auto; padding:clamp(64px,9vw,130px) clamp(20px,5vw,64px); }
+.meta { display:flex; justify-content:space-between; gap:20px; color:#d5c8ba; font:600 11px/1.5 var(--font-mono),monospace; letter-spacing:.12em; text-transform:uppercase; }
+.content { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,260px); align-items:end; gap:40px; padding:clamp(48px,7vw,96px) 0; }
+.heading { margin:0; font-family:"Instrument Serif",Georgia,serif; font-size:clamp(3rem,7.6vw,7.6rem); line-height:.98; letter-spacing:-.045em; font-weight:400; }
+.line { display:block; overflow:hidden; padding:.06em 0; }
+.line > span { display:block; }
+.accent { color:#ff7744; font-style:italic; }
+.detail { display:flex; flex-direction:column; align-items:flex-start; gap:28px; }
+.detail p { margin:0; max-width:260px; color:#d4cec5; font-size:15px; line-height:1.7; }
+.orbit { position:relative; width:92px; aspect-ratio:1; display:grid; place-items:center; color:#ff7744; }
+.orbit span { position:absolute; inset:7px; border:1px solid currentColor; border-radius:50%; opacity:.65; }
+.orbit span:nth-child(2) { transform:scaleX(.45) rotate(45deg); }
+.orbit i { font-style:normal; font-size:27px; }
+.track { height:1px; background:#554940; }
+.track span { display:block; height:100%; width:100%; background:#ff7744; transform-origin:left; }
+@supports (animation-timeline: view()) {
+ @media (prefers-reduced-motion:no-preference) {
+  .statement { view-timeline-name:--statement; view-timeline-axis:block; }
+  .line > span { animation:line-in linear both; animation-timeline:--statement; animation-range:entry 5% entry 65%; }
+  .line:nth-child(2) > span { animation-range:entry 12% entry 72%; }
+  .line:nth-child(3) > span { animation-range:entry 19% entry 79%; }
+  .orbit { animation:orbit-in linear both; animation-timeline:--statement; animation-range:entry 0% exit 100%; }
+  .track span { animation:draw linear both; animation-timeline:--statement; animation-range:entry 10% entry 100%; }
+ }
+}
+@keyframes line-in { from { transform:translateY(105%); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+@keyframes orbit-in { from { transform:rotate(-35deg); } to { transform:rotate(35deg); } }
+@keyframes draw { from { transform:scaleX(.05); } to { transform:scaleX(1); } }
+@media(max-width:640px) { .meta { font-size:10px; } .content { grid-template-columns:1fr; gap:36px; } .detail { flex-direction:row; align-items:center; gap:22px; } .orbit { width:64px; flex:none; } .heading { font-size:clamp(2.8rem,11vw,4.6rem); } }

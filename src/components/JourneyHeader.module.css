@@ -1,0 +1,130 @@
+.header {
+  position: absolute;
+  inset: var(--header-top) var(--gutter) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 4;
+  font-size: 13px;
+  color: #f7f5f0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(247, 245, 240, 0.14);
+}
+
+.navPill a {
+  color: #e5e7eb;
+  text-decoration: none;
+  padding: 8px 2px;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navPill a:hover {
+  color: #ffffff;
+}
+
+.brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(247, 245, 240, 0.14);
+  color: #f7f5f0;
+  text-decoration: none;
+}
+
+.logoPlate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f5f0;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+.logoPlate img {
+  display: block;
+  width: 24px;
+  height: auto;
+}
+
+.brandText {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.rightCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ctaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #f7f5f0;
+  color: #0b0d12;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctaPill:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 960px) {
+  .brandText {
+    display: none;
+  }
+  .brand {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hideMobile {
+    display: none;
+  }
+  .navPill {
+    gap: 12px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .ctaPill {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+/* This is the same storytelling nav, carried over the seam and into the page. */
+.header{position:fixed;z-index:60}
+.navPill,.brand{background:rgba(11,13,18,.92)}
+@media(max-width:760px),(prefers-reduced-motion:reduce){.header{display:none}}
+@media(min-width:761px) and (max-width:1100px){.navPill{gap:9px;padding:0 10px;font-size:11px}.rightCluster{gap:5px}.ctaPill{padding:0 10px;font-size:11px}.brand{left:47%}}

@@ -1,0 +1,3 @@
+.anchor{height:1px;position:relative;z-index:4;pointer-events:none;overflow:visible}.curve{position:absolute;bottom:-2px;left:0;width:100%;height:120px;overflow:visible;fill:var(--bg-canvas,#f7f5f0);filter:drop-shadow(0 -10px 20px #0005)}
+@media(max-width:760px){.curve{height:72px}}
+@media(prefers-reduced-motion:reduce){.curve{filter:none}}
