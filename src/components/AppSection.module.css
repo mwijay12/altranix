@@ -525,3 +525,16 @@
  .storyLink:hover svg,.primaryBtn:hover svg{transform:translate3d(2px,-2px,0)}
 }
 .primaryBtn:hover,.stickyCta:hover{background:var(--accent-fill-hover);opacity:1}
+
+/* Mobile typing is a progressive enhancement: copy stays visible without JS. */
+.mobileTyping{display:none}
+@media(max-width:767px){
+ .desktopTitle{display:none}
+ .mobileTyping{display:block}
+ .mobileTyping>span{display:block}
+}
+@media(max-width:767px) and (prefers-reduced-motion:no-preference){
+ .mobileTyping[data-typing=true]>span:first-child{animation:mobile-type 1s steps(16,end) both}
+ .mobileTyping[data-typing=true]>span:last-child{animation:mobile-type 1.1s steps(19,end) 1s both}
+}
+@keyframes mobile-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
