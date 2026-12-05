@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { DURATION, EASE_EXPO, EASE_OUT } from "@/lib/motion";
 import styles from "./RouteCurtain.module.css";
 
 const titles: Record<string, [string, string]> = {
@@ -43,13 +44,19 @@ export function RouteCurtain({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback((href: string) => {
-    if (!isStudioPage(href) || href === pathname || !motionAllowed()) return false;
+    if (!isStudioPage(href) || href === pathname || !motionAllowed()) {
+      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+      if (watchdog.current) { clearTimeout(watchdog.current); watchdog.current = null; }
+      if (frame.current !== null) { cancelAnimationFrame(frame.current); frame.current = null; }
+      if (curtain.current) curtain.current.dataset.phase = "idle";
+      return false;
+    }
     if (timer.current) clearTimeout(timer.current);
     if (watchdog.current) clearTimeout(watchdog.current);
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     setTitle(href);
     if (curtain.current) curtain.current.dataset.phase = "cover";
-    timer.current = setTimeout(() => { router.push(href); timer.current = null; }, 380);
+    timer.current = setTimeout(() => { router.push(href); timer.current = null; }, DURATION.ui * 1000);
     // A failed or stalled navigation must never leave a curtain on screen.
     watchdog.current = setTimeout(finish, 3000);
     return true;
@@ -80,7 +87,7 @@ export function RouteCurtain({ children }: { children: ReactNode }) {
   }, []);
 
   return <NavigationContext.Provider value={navigate}>
-    <div ref={curtain} className={styles.curtain} data-phase="idle" aria-hidden="true">
+    <div ref={curtain} style={{ "--route-ui": `${DURATION.ui}s`, "--route-reveal": `${DURATION.reveal}s`, "--route-fast": `${DURATION.fast}s`, "--route-expo": `cubic-bezier(${EASE_EXPO.join(",")})`, "--route-out": `cubic-bezier(${EASE_OUT.join(",")})` } as CSSProperties} className={styles.curtain} data-phase="idle" aria-hidden="true">
       <svg className={styles.back} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V89Q50 111 0 89Z"/></svg>
       <svg className={styles.front} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V89Q50 111 0 89Z"/></svg>
       <div className={styles.label}><span ref={labelRef}>ALTRAWARE · DIGITAL STUDIO</span><strong><span ref={wordRef}>Altraware</span><i>.</i></strong><div className={styles.rule}/></div>

@@ -17,9 +17,11 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Check,
   ExternalLink,
 } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
+import { getBriefDefaults } from "./brief-defaults";
 import { cn } from "@/lib/utils";
 import styles from "./contact.module.css";
 
@@ -73,25 +75,13 @@ function ContactBriefForm() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [projectType, setProjectType] = useState(() => {
-    if (initialPkg.includes("faida")) return "Faida POS (Retail OS)";
-    if (initialPkg.includes("caretrack")) return "CareTrack / School System";
-    if (initialPkg.includes("app")) return "Web / Mobile App";
-    if (initialPkg.includes("system")) return "Business System";
-    return PROJECT_TYPES[0];
-  });
+  const [projectType, setProjectType] = useState(() => PROJECT_TYPES[getBriefDefaults(initialPkg).typeIndex]);
   const [notes, setNotes] = useState(() => {
     if (initialEst) return initialEst;
     if (initialPkg) return `Selected package: ${initialPkg}`;
     return "";
   });
-  const [budget, setBudget] = useState(() => {
-    if (initialPkg.includes("faida")) return BUDGET_RANGES[2];
-    if (initialPkg.includes("caretrack")) return BUDGET_RANGES[3];
-    if (initialPkg.includes("app")) return BUDGET_RANGES[1];
-    if (initialPkg.includes("system")) return BUDGET_RANGES[2];
-    return BUDGET_RANGES[0];
-  });
+  const [budget, setBudget] = useState(() => BUDGET_RANGES[getBriefDefaults(initialPkg).budgetIndex]);
   const [timeline, setTimeline] = useState(TIMELINES[1]);
 
   const canStep1 =
@@ -144,7 +134,7 @@ function ContactBriefForm() {
             href={whatsappSummaryUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className={`${styles.primaryAction} inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-fill-on-white)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]`}
           >
             <MessageCircle className="h-4 w-4" />
             <span>Send directly on WhatsApp</span>
@@ -192,7 +182,7 @@ function ContactBriefForm() {
                 if (item.n < step || canStep1) goToStep(item.n);
               }}
               aria-current={active ? "step" : undefined}
-              aria-label={`${item.title}, step ${item.n} of 4${active ? ", current step" : ""}`}
+              aria-label={`${item.title}, step ${item.n} of 4${active ? ", current step" : done ? ", completed" : ""}`}
               disabled={item.n > step && !canStep1}
               className="min-h-[44px] text-left disabled:opacity-50"
             >
@@ -207,7 +197,7 @@ function ContactBriefForm() {
                       : "bg-[var(--bg-muted)] text-[var(--ink-secondary)]"
                   )}
                 >
-                  {item.n}
+                  {done ? <motion.span initial={reduced ? false : { scale: .6 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : SPRING_SNAPPY}><Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" /></motion.span> : item.n}
                 </span>
                 <span className="hidden text-sm font-semibold text-[var(--ink-primary)] sm:inline">
                   {item.title}
@@ -235,7 +225,7 @@ function ContactBriefForm() {
             </p>
           </div>
 
-          {attempted && !canStep1 && <div className={styles.errorSummary} role="alert">Please check the following: <ul>{nameError && <li><a href="#contact-name">Enter your name (at least 2 characters).</a></li>}{phoneError && <li><a href="#contact-phone">Enter a phone number with at least 6 digits.</a></li>}{emailError && <li><a href="#contact-email">Enter a valid email address.</a></li>}</ul></div>}
+          {attempted && !canStep1 && <motion.div initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : { duration: DURATION.fast, ease: EASE_OUT }} className={styles.errorSummary} role="alert">Please check the following: <ul>{nameError && <li><a href="#contact-name">Enter your name (at least 2 characters).</a></li>}{phoneError && <li><a href="#contact-phone">Enter a phone number with at least 6 digits.</a></li>}{emailError && <li><a href="#contact-email">Enter a valid email address.</a></li>}</ul></motion.div>}
           <div>
             <label
               htmlFor="contact-name"
@@ -492,14 +482,14 @@ function ContactBriefForm() {
           <button
             type="button"
             onClick={advance}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#000000] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-80 disabled:opacity-40 dark:bg-[var(--accent-fill-on-white)]"
+            className={`${styles.primaryAction} inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-fill-on-white)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)] disabled:opacity-40`}
           >
             Continue <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
           <button
             type="submit" disabled={!consent}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-fill-on-white)] disabled:cursor-not-allowed disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]"
+            className={`${styles.primaryAction} inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-fill-on-white)] disabled:cursor-not-allowed disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]`}
           >
             Prepare WhatsApp message <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -642,7 +632,7 @@ export default function ContactPage() {
               <Suspense
                 fallback={
                   <div className="rounded-3xl bg-[var(--bg-surface)] p-8 text-base">
-                    Loading brief form…
+                    The interactive brief requires JavaScript. You can contact us using WhatsApp or email above.
                   </div>
                 }
               >

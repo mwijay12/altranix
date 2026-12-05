@@ -234,3 +234,6 @@
 
 /* Hero copy stays entirely above the alpha fade at the bottom. */
 @media(max-width:760px){.mobileBrandStory{overflow:visible}.mobileStoryLine{z-index:20;bottom:calc(180px + max(18px,env(safe-area-inset-bottom)));color:rgba(255,255,255,.9)}.mobileStoryLine>span{color:rgba(255,255,255,.75)}.mobilePortal{background:#000}}
+
+/* The aurora belongs to the opening only; it never intercepts scroll or input. */
+.auroraBackdrop{position:absolute;inset:0;pointer-events:none;z-index:0}.intro{z-index:1}.hero,.portalCopy,.note{z-index:2}.intro>span{white-space:nowrap}.intro{font-size:clamp(58px,8.2vw,130px)}
