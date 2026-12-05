@@ -39,3 +39,8 @@
 
 .journeyAnimated .phase[data-phase-state=upcoming] .phaseIndex>span:nth-child(2){color:#a9947a}
 .journeyAnimated .phase[data-phase-state=active] .phaseIndex>span:nth-child(2),.journeyAnimated .phase[data-phase-state=passed] .phaseIndex>span:nth-child(2){color:#f59e0b}
+
+/* Alternate milestone numbers beside the measured winding route. */
+@media(min-width:768px){.phase{grid-template-columns:110px minmax(0,1fr) 110px;gap:12px;padding-right:0}.phaseIndex{grid-column:1;padding:12px 18px 0 0;text-align:right;align-items:flex-end}.phaseCard{grid-column:2;grid-row:1}.phase[data-side=right] .phaseIndex{grid-column:3;grid-row:1;padding:12px 0 0 18px;text-align:left;align-items:flex-start}}
+.node{opacity:0;pointer-events:none}.phaseImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;opacity:.55}.phaseCard::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(22,24,27,.98) 0%,rgba(22,24,27,.94) 46%,rgba(22,24,27,.72) 100%)}.phase[data-phase-state=active] .phaseCard{background-color:#1b1e22}.journeyAnimated .phaseContent{opacity:.83}
+@media(max-width:767px){.phaseImage{opacity:.42}.phaseCard::before{background:rgba(22,24,27,.86)}.phaseIndex{padding-left:0}.phaseIndex .node{opacity:0}}
