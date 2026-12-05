@@ -42,7 +42,16 @@ jobs:
         working-directory: flutter_app
         run: |
           flutter pub get
-          flutter test
+          if ! flutter test --reporter expanded > /tmp/flutter-test.log 2>&1; then
+            cat /tmp/flutter-test.log
+            python3 - <<'PYTEST'
+          from pathlib import Path
+          text = Path('/tmp/flutter-test.log').read_text()[-15000:]
+          print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PYTEST
+            exit 1
+          fi
+          cat /tmp/flutter-test.log
       - name: Build installable debug APK
         working-directory: flutter_app
         run: flutter build apk --debug
