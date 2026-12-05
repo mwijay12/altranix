@@ -4,7 +4,7 @@ import { WorkAperture, WorkApertureMedia, WorkApertureMark } from "@/components/
 import React, { useEffect, useRef, useState } from "react";
 import { DURATION, EASE_OUT, SPRING_SNAPPY, STAGGER } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { MaskedLineReveal, EditorialFrame, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
+import { EditorialFrame, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import Link from "next/link";
 import { ArrowUpRight, X, CheckCircle2, Quote } from "lucide-react";
 import {
@@ -64,7 +64,7 @@ export default function ImpactPage() {
             Our work · Kazi zetu
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={STAGGER.base} lines={[<DiaText key="work" text="Work made for" />, <DiaText key="people" className="italic text-[var(--accent-terracotta)]" text="the people who use it." />]} />
+            <span className="block"><DiaText text="Work made for" /></span><span className="block"><DiaText className="italic text-[var(--accent-terracotta)]" text="the people who use it." delay={0.12} /></span>
           </h1>
           <StaggerGroup delay={0.1}><StaggerItem distance={12}><p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
             A selection of websites, applications and systems built for different

@@ -15,3 +15,15 @@ test('Dia-inspired sweeps only enhance the two requested headings', () => {
   assert.match(effect, /clipPath/);
   assert.doesNotMatch(effect, /animate=\{\{\s*width/);
 });
+test('the reveal starts after the curtain and leaves SSR and reduced motion readable', () => {
+  const effect = read('src/components/ui/dia-text.tsx');
+  const css = read('src/components/ui/dia-text.module.css');
+  assert.match(effect, /useSyncExternalStore/);
+  assert.match(effect, /DURATION\.line \+ STAGGER\.base \+ delay/);
+  assert.match(effect, /initial=\{enabled \?/);
+  assert.match(effect, /useInView\(ref/);
+  assert.match(effect, /aria-label=\{text\}/);
+  assert.match(css, /#8755e8/);
+  assert.doesNotMatch(read('src/app/services/page.tsx').split('What we build · Tunachojenga')[1].split('</h1>')[0], /MaskedLineReveal/);
+  assert.doesNotMatch(read('src/app/impact/page.tsx').split('Our work · Kazi zetu')[1].split('</h1>')[0], /MaskedLineReveal/);
+});
