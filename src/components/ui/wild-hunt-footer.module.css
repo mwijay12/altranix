@@ -24,3 +24,8 @@
  .circuit{transform:none}
  .posterBottom{font-size:9px}
 }
+/* A transparent idea sticker sits beside the eyebrow, never on top of the copy. */
+.ideaRow{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:420px}
+.ideaSticker{flex:none;width:clamp(54px,6vw,78px);cursor:default;transform-origin:50% 70%;filter:drop-shadow(0 8px 18px #e84a2755)}
+.ideaSticker img{display:block;width:100%;height:auto}
+@media(max-width:760px){.ideaSticker{width:56px}.ideaRow{max-width:320px}}
