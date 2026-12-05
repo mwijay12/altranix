@@ -125,7 +125,7 @@ export default function ImpactPage() {
                 </WorkAperture>
                 <StaggerGroup className={styles.projectBody}>
                   <StaggerItem><div><p className={styles.meta}>{project.category} · {project.year}</p><h3>{project.title}</h3><p className={styles.client}>{project.client}</p><p className={styles.summary}>{project.summary}</p></div></StaggerItem>
-                  <StaggerItem><div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit ${project.title} website`}>Visit site <ArrowUpRight size={15}/></a></div></div></StaggerItem>
+                  <StaggerItem><div className={styles.projectBottom}><div className={styles.tags}>{project.tags.slice(0,3).map(t => <span key={t}>{t}</span>)}</div><div className={styles.actions}><button type="button" onClick={() => setSelectedProject(project)}>Explore project <ArrowUpRight size={16}/></button><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit site: ${project.title}`}>Visit site <ArrowUpRight size={15}/></a></div></div></StaggerItem>
                 </StaggerGroup>
               </motion.article>
             ))}

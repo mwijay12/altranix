@@ -9,7 +9,7 @@ test('footer preserves its headline while revealing it accessibly', () => {
  assert.match(footer, /great engineering\./);
  assert.match(footer, /whileHover=\{reduced \? undefined/);
  assert.match(effect, /useReducedMotion/);
- assert.match(effect, /aria-label=\{children\}/);
+ assert.match(effect, /className="sr-only">\{children\}/);
  assert.match(effect, /aria-hidden="true"/);
  assert.match(effect, /initial=\{false\}/);
  assert.doesNotMatch(effect, /opacity:\s*0|y:\s*["']110%/);

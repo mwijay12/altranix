@@ -19,7 +19,8 @@ export default function AnimatedText({ text, active, delay = 0 }: AnimatedTextPr
   const enabled = hydrated && !reduced;
   let characterIndex = 0;
 
-  return <span aria-label={text}>
+  return <span>
+    <span className="sr-only">{text}</span>
     <span aria-hidden="true">{text.split(" ").map((word, wordIndex) => <Fragment key={wordIndex}>
       {wordIndex > 0 && " "}
       <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>{Array.from(word).map((letter, index) => {

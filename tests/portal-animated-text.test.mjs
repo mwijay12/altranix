@@ -11,7 +11,7 @@ test('portal lettering responds to its actual scroll chapter on desktop and mobi
   assert.match(journey, /"your vision,"/);
   assert.match(journey, /"brought to life\."/);
   assert.match(component, /useReducedMotion/);
-  assert.match(component, /aria-label=\{text\}/);
+  assert.match(component, /className="sr-only">\{text\}/);
   assert.match(component, /aria-hidden="true"/);
   assert.match(component, /STAGGER\.cap/);
   assert.match(component, /initial=\{false\}/);
