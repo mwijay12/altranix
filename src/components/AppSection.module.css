@@ -542,3 +542,6 @@
 /* Local, static SVG textures keep the home surfaces tactile without motion or overlays. */
 .storyIntro{background-image:url('/images/textures/sand-grain.svg');background-repeat:repeat;background-size:128px 128px}
 .closingBand{background-image:url('/images/textures/altraware-logo-pattern.svg'),url('/images/textures/sand-grain.svg'),radial-gradient(ellipse at 95% 0%,color-mix(in srgb,#e96d43 20%,transparent),transparent 50%);background-size:200px 150px,128px 128px,auto;background-repeat:repeat,repeat,no-repeat;background-color:var(--bg-surface)}
+
+/* Give the showcase title its own breathing room before the full-bleed drum. */
+.drumRunway{margin-top:clamp(24px,3vw,40px)}

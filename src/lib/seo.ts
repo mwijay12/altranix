@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // Override when the permanent public domain is confirmed.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://altraware-test-9bu4-eight.vercel.app").replace(/\/$/, "");
 export const SITE_DESCRIPTION = "Altraware Technology is a Dar es Salaam software studio building mobile-first websites, apps and business systems for Tanzania.";
-export const SOCIAL_IMAGE = "/images/altraware-social.png";
+export const SOCIAL_IMAGE = "/images/altraware-social-v2.png";
 export function pageSeo(path: string, title: string, description: string): Metadata {
   return {
     title,
