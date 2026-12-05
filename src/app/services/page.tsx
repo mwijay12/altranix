@@ -13,6 +13,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { ScrollStatement } from "@/components/ScrollStatement";
 import PixelHeatHero from "@/components/ui/kiln-pixel-heat-hero";
 import { MaskedLineReveal, HairlineDraw, EditorialFrame, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
+import { DiaText } from "@/components/ui/dia-text";
 import styles from "./services.module.css";
 
 import { cn } from "@/lib/utils";
@@ -69,7 +70,7 @@ export default function ServicesPage() {
             What we build · Tunachojenga
           </p>
           <h1 className="font-serif-display mt-3 max-w-4xl text-5xl leading-[1.04] tracking-tight text-[var(--ink-primary)] sm:text-6xl">
-            <MaskedLineReveal onMount stagger={STAGGER.base} lines={["Websites, apps.", <span key="systems" className="italic text-[var(--accent-terracotta)]">And systems that work.</span>]} />
+            <MaskedLineReveal onMount stagger={STAGGER.base} lines={[<DiaText key="websites" text="Websites, apps." />, <DiaText key="systems" className="italic text-[var(--accent-terracotta)]" text="And systems that work." />]} />
           </h1>
           <StaggerGroup delay={0.11}><StaggerItem distance={14}>
             <p className="mt-5 max-w-2xl text-lg text-[var(--ink-secondary)]">
