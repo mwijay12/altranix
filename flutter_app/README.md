@@ -54,3 +54,7 @@ The dashboard icon opens a static **admin design preview**. It has no login,
 backend connection or real client data. The company screens remain accessible.
 See `../docs/firebase-integration-plan.md` for the planned web/mobile Firebase
 integration and security prerequisites; it is not configured or deployed.
+
+## Assistant preview
+
+The assistant is a local rules-based demonstration with prepared answers and navigation to Services, Work and Contact. It is not an AI model and does not transmit or persist conversations. A real AI service, server-side security and data review would be needed later. The website `/app-preview` is a separate interactive browser mockup, not a Flutter build.
