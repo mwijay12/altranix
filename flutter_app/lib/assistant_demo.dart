@@ -35,13 +35,13 @@ class _AssistantDemoState extends State<AssistantDemo> {
     setState(() { messages.add((user: true, text: text, screen: null)); messages.add((user: false, text: reply, screen: screen)); input.clear(); });
   }
   @override
-  Widget build(BuildContext context) => SafeArea(child: Padding(
+  Widget build(BuildContext context) => SafeArea(child: FractionallySizedBox(heightFactor: .88, child: Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SizedBox(height: MediaQuery.sizeOf(context).height * .78, child: Column(children: [
+    child: Column(children: [
       ListTile(leading: const CircleAvatar(child: Icon(Icons.auto_awesome_outlined)), title: const Text('Altraware guide'), subtitle: const Text('DEMO · PREPARED ANSWERS'), trailing: IconButton(tooltip: 'Close assistant', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))),
       const Divider(height: 1),
       Expanded(child: ListView.builder(padding: const EdgeInsets.all(16), itemCount: messages.length, itemBuilder: (context, i) { final message = messages[i]; return Align(alignment: message.user ? Alignment.centerRight : Alignment.centerLeft, child: Container(constraints: const BoxConstraints(maxWidth: 310), margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: message.user ? const Color(0xffb83214) : const Color(0xfff3eee8), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(message.text, style: TextStyle(color: message.user ? Colors.white : const Color(0xff141719), height: 1.45)), if (message.screen != null) TextButton(onPressed: () { Navigator.pop(context); widget.onNavigate(message.screen!); }, child: Text('Open ${['Home','Services','Work','Contact'][message.screen!]} →'))]))); })),
       Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: Row(children: [Expanded(child: TextField(controller: input, textInputAction: TextInputAction.send, onSubmitted: (_) => send(), decoration: const InputDecoration(labelText: 'Ask a question', border: OutlineInputBorder()))), const SizedBox(width: 8), IconButton.filled(tooltip: 'Send question', onPressed: send, icon: const Icon(Icons.send_outlined))])),
-    ])),
-  ));
+    ]),
+  )));
 }

@@ -9,7 +9,7 @@ import 'admin_preview.dart';
 import 'assistant_demo.dart';
 
 const ink = Color(0xff141719);
-const orange = Color(0xffd94322);
+const orange = Color(0xffc93a18);
 const paper = Color(0xfff6f2ec);
 const muted = Color(0xff5d5b58);
 
@@ -53,6 +53,7 @@ class _StudioShellState extends State<StudioShell> {
   bool savedLoaded = false;
   bool savedAvailable = true;
   bool saving = false;
+  bool showSaved = false;
   final name = TextEditingController();
   final brief = TextEditingController();
   String projectType = services.first.title;
@@ -109,7 +110,7 @@ class _StudioShellState extends State<StudioShell> {
     final screens = <Widget>[
       HomeScreen(onExplore: () => setState(() => selected = 1), onContact: () => setState(() => selected = 3), onWork: () => setState(() => selected = 2)),
       ServicesScreen(onContact: () => setState(() => selected = 3)),
-      WorkScreen(saved: saved, savedLoaded: savedLoaded && !saving, savedAvailable: savedAvailable, onSave: _toggleSaved, onOpen: (url) => _open(Uri.parse(url))),
+      WorkScreen(saved: saved, savedLoaded: savedLoaded && !saving, savedAvailable: savedAvailable, showSaved: showSaved, onFilter: (value) => setState(() => showSaved = value), onSave: _toggleSaved, onOpen: (url) => _open(Uri.parse(url))),
       ContactScreen(name: name, brief: brief, projectType: projectType, onType: (value) => setState(() => projectType = value), onSend: _openBrief, onEmail: () => _open(Uri(scheme: 'mailto', path: 'altrawaretechnology@gmail.com'))),
     ];
     return Scaffold(
@@ -167,8 +168,8 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onExplore, onContact, onWork;
   @override
   Widget build(BuildContext context) => PageFrame(children: [
-    Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(24)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('MIZIZI YA NYUMBANI', style: TextStyle(color: Color(0xffffb096), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
+    Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xff572a20), ink, ink], stops: [0, .55, 1]), borderRadius: BorderRadius.circular(24)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('DESIGNED IN DAR ES SALAAM', style: TextStyle(color: Color(0xffffb096), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
       const SizedBox(height: 30),
       const Text('Built around\nreal life.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 42, height: 1.05, letterSpacing: -2)),
       const SizedBox(height: 16),
@@ -210,16 +211,23 @@ class ServicesScreen extends StatelessWidget {
 }
 
 class WorkScreen extends StatelessWidget {
-  const WorkScreen({super.key, required this.saved, required this.savedLoaded, required this.savedAvailable, required this.onSave, required this.onOpen});
+  const WorkScreen({super.key, required this.saved, required this.savedLoaded, required this.savedAvailable, required this.showSaved, required this.onFilter, required this.onSave, required this.onOpen});
   final Set<String> saved;
-  final bool savedLoaded, savedAvailable;
+  final bool savedLoaded, savedAvailable, showSaved;
+  final ValueChanged<bool> onFilter;
   final ValueChanged<String> onSave, onOpen;
   @override
   Widget build(BuildContext context) => PageFrame(children: [
     const SizedBox(height: 16), const SectionHeading('Selected work', 'Made for real life.', description: 'Explore a selection of platforms and websites. Save a project on this device to find it again.'),
     if (savedLoaded && !savedAvailable) const Padding(padding: EdgeInsets.only(top: 12), child: Text('Saving is unavailable on this device.', style: TextStyle(color: muted))),
-    const SizedBox(height: 24),
-    ...projects.map((p) => Container(margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xffe4ded6)), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    const SizedBox(height: 18),
+    Wrap(spacing: 8, children: [
+      ChoiceChip(label: const Text('All projects'), selected: !showSaved, onSelected: (_) => onFilter(false)),
+      ChoiceChip(label: Text('Saved (${saved.length})'), selected: showSaved, onSelected: savedAvailable ? (_) => onFilter(true) : null),
+    ]),
+    if (showSaved && saved.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Text('No saved projects yet. Tap Save on a project to find it here.', style: TextStyle(color: muted, height: 1.5))),
+    const SizedBox(height: 16),
+    ...projects.where((p) => !showSaved || saved.contains(p.id)).map((p) => Container(margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xffe4ded6)), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AspectRatio(aspectRatio: 16 / 9, child: Image.network(p.image, fit: BoxFit.cover, semanticLabel: '${p.title} project preview', loadingBuilder: (context, child, progress) => progress == null ? child : const ImagePlaceholder(label: 'Loading project image…'), errorBuilder: (context, error, stack) => const ImagePlaceholder(label: 'Project image unavailable offline'))),
       Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(p.type, style: const TextStyle(color: orange, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .7)),
@@ -250,9 +258,9 @@ class ContactScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageFrame(children: [
     const SizedBox(height: 16), const SectionHeading('Start a project', 'Tell us what you need.', description: 'A few details are enough to start. Review and send your message in WhatsApp.'), const SizedBox(height: 26),
-    TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Your name (optional)', border: OutlineInputBorder())),
+    TextField(controller: name, style: const TextStyle(fontSize: 16), textInputAction: TextInputAction.next, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Your name (optional)', border: OutlineInputBorder())),
     const SizedBox(height: 16), DropdownButtonFormField<String>(value: projectType, decoration: const InputDecoration(labelText: 'Project type', border: OutlineInputBorder()), items: services.map((s) => DropdownMenuItem(value: s.title, child: Text(s.title))).toList(), onChanged: (value) { if (value != null) onType(value); }),
-    const SizedBox(height: 16), TextField(controller: brief, maxLines: 5, maxLength: 1200, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Your project idea', hintText: 'What would you like to build?', alignLabelWithHint: true, border: OutlineInputBorder())),
+    const SizedBox(height: 16), TextField(controller: brief, style: const TextStyle(fontSize: 16), maxLines: 5, maxLength: 1200, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Your project idea', hintText: 'What would you like to build?', alignLabelWithHint: true, border: OutlineInputBorder())),
     const SizedBox(height: 10), FilledButton.icon(onPressed: onSend, icon: const Icon(Icons.arrow_outward, size: 18), label: const Text('Prepare WhatsApp message')),
     const SizedBox(height: 12), const Text('Nothing is sent automatically. Your message opens in WhatsApp for you to review and send. Avoid sharing passwords or sensitive data.', style: TextStyle(color: muted, fontSize: 13, height: 1.55)),
     const SizedBox(height: 32), const Divider(), const SizedBox(height: 16), const Text('Prefer email?', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)), const SizedBox(height: 5), const Text('altrawaretechnology@gmail.com', style: TextStyle(color: muted)), Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: onEmail, icon: const Icon(Icons.mail_outline), label: const Text('Open email app'))),

@@ -41,9 +41,8 @@ jobs:
       - name: Install packages
         working-directory: flutter_app
         run: flutter pub get
-      - name: Run Flutter tests (reported, non-blocking for demo APK)
+      - name: Run Flutter tests
         working-directory: flutter_app
-        continue-on-error: true
         run: |
           if ! flutter test --reporter expanded > /tmp/flutter-test.log 2>&1; then
             cat /tmp/flutter-test.log

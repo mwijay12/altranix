@@ -5,7 +5,7 @@ site. It includes a company home, services and indicative starting prices,
 five-phase process, four selected projects, and a brief that opens a prepared
 WhatsApp message. It does not replace or modify the website.
 
-Project bookmarks are stored locally with `shared_preferences`. The contact
+Project bookmarks are stored locally with `shared_preferences` and can be found using the Saved filter in Our work. The contact
 brief stays in memory while the app is open and is **not** submitted to a server;
 users must explicitly send the message in WhatsApp. There is no authentication,
 database, email sending, payment processing, analytics or sync. Do not use the
