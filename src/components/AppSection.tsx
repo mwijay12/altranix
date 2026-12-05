@@ -99,6 +99,7 @@ export function AppSection() {
   const drumTrackRef = useRef<HTMLDivElement>(null);
   const workRef = useRef<HTMLElement>(null);
   const storyRef = useRef<HTMLElement>(null);
+  const typingRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress: workProgress } = useScroll({ target: workRef, offset: ["start end", "end start"] });
   const workY = useTransform(workProgress, [0, 1], ["-3%", "3%"]);
@@ -113,6 +114,18 @@ export function AppSection() {
       entries.forEach((entry) => entry.target.toggleAttribute("data-in-view", entry.isIntersecting));
     }, { threshold: 0.1 });
     nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const node = typingRef.current;
+    if (!node || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        node.dataset.typing = "true";
+        observer.disconnect();
+      }
+    }, { threshold: 0.25 });
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
   const featuredIds = ["faida-pos", "uaut-connect", "aymi-africa", "caretrack"];
@@ -202,7 +215,8 @@ export function AppSection() {
           <div className={styles.grid}>
             <div>
               <h2 className={styles.title} aria-label="ufundi wa dunia. built for Tanzania.">
-                <MaskedLineReveal stagger={STAGGER.base} lines={["ufundi wa dunia.", "built for Tanzania."]} />
+                <span className={styles.desktopTitle}><MaskedLineReveal stagger={STAGGER.base} lines={["ufundi wa dunia.", "built for Tanzania."]} /></span>
+                <span ref={typingRef} className={styles.mobileTyping} aria-hidden="true"><span>ufundi wa dunia.</span><span>built for Tanzania.</span></span>
               </h2>
               <p className={styles.leadSub}>
                 From the first conversation to the finished product, we turn everyday challenges into useful digital tools.
