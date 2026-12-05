@@ -2,6 +2,9 @@
 
 import React, { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_SOFT } from "@/lib/motion";
+import { VerticalCutReveal } from "./vertical-cut-reveal";
 import styles from "./wild-hunt-footer.module.css";
 
 export interface WildHuntImage { src: string; alt?: string; position?: string; cutout?: string }
@@ -76,6 +79,7 @@ function TechArt() {
 /** Altraware adaptation of the supplied poster footer: normal-flow, working links and no fixed-height mobile clipping. */
 export default function WildHuntFooter({ wordmark = "altraware", image, tagline = "Mizizi ya nyumbani. Ufundi wa dunia.", sideNote = "DAR ES SALAAM · TANZANIA", columns, colophon = "Thoughtful design and engineering, rooted at home.", legal = "© Altraware Technology", backToTop = true, preset = "ink", palette, className = "" }: WildHuntFooterProps) {
   const colors = { ...PRESETS[preset], ...palette };
+  const reduced = useReducedMotion();
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = root.current;
@@ -89,7 +93,7 @@ export default function WildHuntFooter({ wordmark = "altraware", image, tagline 
       {image && <div className={styles.picture} aria-hidden="true"><img src={image.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: image.position ?? "center" }}/><div className={styles.imageTint}/><Dither/>{image.cutout && <img className={styles.cutout} src={image.cutout} alt="" loading="lazy" style={{ objectPosition: image.position ?? "center" }}/>}</div>}
       <div className={styles.posterInner}>
         <div className={styles.topline}><span>ALTRAWARE · DIGITAL STUDIO</span><span>{sideNote}</span></div>
-        <div className={styles.posterMain}><div><p className={styles.eyebrow}>A STUDIO FOR WHAT’S NEXT <span>✳</span></p><h2>Good ideas deserve<br/><em>great engineering.</em></h2><p>From the first conversation to the final detail, let’s build something useful together.</p><Link href="/contact" className={styles.cta}>Start a project <span aria-hidden="true">↗</span></Link></div><TechArt/></div>
+        <div className={styles.posterMain}><div><div className={styles.ideaRow}><p className={styles.eyebrow}>A STUDIO FOR WHAT’S NEXT <span>✳</span></p><motion.div className={styles.ideaSticker} aria-hidden="true" whileHover={reduced ? undefined : { rotate: 10, scale: 1.12, y: -5 }} whileTap={reduced ? undefined : { scale: .94, rotate: -6 }} transition={SPRING_SOFT}><img src="/images/idea-spark-sticker.png" alt="" loading="lazy" decoding="async" width="327" height="480"/></motion.div></div><h2><VerticalCutReveal>Good ideas deserve</VerticalCutReveal><br/><em><VerticalCutReveal delay={0.12}>great engineering.</VerticalCutReveal></em></h2><p>From the first conversation to the final detail, let’s build something useful together.</p><Link href="/contact" className={styles.cta}>Start a project <span aria-hidden="true">↗</span></Link></div><TechArt/></div>
         <div className={styles.posterBottom}><span>DESIGNED WITH PURPOSE</span><span>01 / LISTEN &nbsp; · &nbsp; 02 / BUILD &nbsp; · &nbsp; 03 / GROW</span></div>
       </div>
     </div>
