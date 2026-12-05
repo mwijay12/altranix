@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" fill="none">
-  <!-- A small cloud-and-loop motif inspired by the Altraware mark. -->
-  <g stroke="#dc6b43" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".25">
-    <g transform="translate(15 14)"><path d="M5 20c-3.6 0-5-2.8-5-5.1 0-3 2.3-5.2 5.1-5.3C6.5 5.4 9.6 3 13.5 3c4 0 7.4 2.8 8.3 6.6 3.7 0 6.2 2.2 6.2 5.3 0 3-2.4 5.1-5.4 5.1H5Z"/><path d="M5 15 11 8l7 7M10 18l7-7 6 6"/></g>
-    <g transform="translate(96 72)"><path d="M5 20c-3.6 0-5-2.8-5-5.1 0-3 2.3-5.2 5.1-5.3C6.5 5.4 9.6 3 13.5 3c4 0 7.4 2.8 8.3 6.6 3.7 0 6.2 2.2 6.2 5.3 0 3-2.4 5.1-5.4 5.1H5Z"/><path d="M5 15 11 8l7 7M10 18l7-7 6 6"/></g>
-  </g>
-  <g fill="#dc6b43" opacity=".2"><circle cx="70" cy="31" r="1"/><circle cx="142" cy="45" r="1"/><circle cx="42" cy="95" r="1"/></g>
-</svg>
