@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
   try {
     if (typeof body?.idToken === "string" && body.idToken.trim()) {
-      if (!getFirebaseAuth()) {
+      if (!(await getFirebaseAuth())) {
         console.error(
           "Google sign-in unavailable: Firebase Admin Auth is not configured (check FIREBASE_SERVICE_ACCOUNT_JSON in the deployment environment).",
         );

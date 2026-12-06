@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "Authentication required." }, { status: 401 });
   }
   const idToken = authHeader.slice(7).trim();
-  const auth = getFirebaseAuth();
+  const auth = await getFirebaseAuth();
   if (!auth) {
     return NextResponse.json({ ok: false, error: "Firebase Auth is not configured." }, { status: 500 });
   }

@@ -1,5 +1,5 @@
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
+import type { Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { getMessaging, type Messaging } from "firebase-admin/messaging";
 
@@ -73,9 +73,16 @@ export function getFirestoreDb(): Firestore | null {
   return app ? getFirestore(app) : null;
 }
 
-export function getFirebaseAuth(): Auth | null {
+export async function getFirebaseAuth(): Promise<Auth | null> {
   const app = getFirebaseAdminApp();
-  return app ? getAuth(app) : null;
+  if (!app) return null;
+  try {
+    const { getAuth } = await import("firebase-admin/auth");
+    return getAuth(app);
+  } catch (err) {
+    console.error("Failed to load firebase-admin/auth:", err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 export function getFirebaseMessaging(): Messaging | null {
@@ -86,7 +93,7 @@ export function getFirebaseMessaging(): Messaging | null {
 export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string } | null> {
   if (!idToken) return null;
   try {
-    const auth = getFirebaseAuth();
+    const auth = await getFirebaseAuth();
     if (!auth) return null;
     const decoded = await auth.verifyIdToken(idToken);
     const email = (decoded.email || "").trim().toLowerCase();
