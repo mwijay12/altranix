@@ -50,10 +50,21 @@ export function getFirebaseAdminApp(): App | null {
   }
   const sa = parseServiceAccount();
   if (!sa) return null;
-  cachedApp = initializeApp({
-    credential: cert(sa),
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "altraware-tech",
-  });
+  try {
+    cachedApp = initializeApp({
+      credential: cert(sa),
+      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "altraware-tech",
+    });
+  } catch (err) {
+    // A malformed FIREBASE_SERVICE_ACCOUNT_JSON (e.g. a bad private key pasted
+    // into the Vercel dashboard) must degrade to "not configured" instead of
+    // throwing a 500 with an empty body through every auth check.
+    console.error(
+      "Firebase Admin initialization failed (check FIREBASE_SERVICE_ACCOUNT_JSON):",
+      err instanceof Error ? err.message : "unknown error",
+    );
+    return null;
+  }
   return cachedApp;
 }
 
@@ -73,9 +84,10 @@ export function getFirebaseMessaging(): Messaging | null {
 }
 
 export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string } | null> {
-  const auth = getFirebaseAuth();
-  if (!auth || !idToken) return null;
+  if (!idToken) return null;
   try {
+    const auth = getFirebaseAuth();
+    if (!auth) return null;
     const decoded = await auth.verifyIdToken(idToken);
     const email = (decoded.email || "").trim().toLowerCase();
     if (!email || !getAllowedAdminEmails().includes(email)) {
