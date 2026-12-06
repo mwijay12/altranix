@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Keep firebase-admin out of the bundler so Vercel serverless functions
-  // trace/load its node_modules correctly. Without this, API routes that
-  // import the Admin SDK (e.g. /api/admin/auth) can crash at invocation
-  // time on Vercel with an empty 500 (FUNCTION_INVOCATION_FAILED) even
-  // though the same build runs fine under `next start` locally.
-  serverExternalPackages: ["firebase-admin"],
+  // firebase-admin -> jwks-rsa (CommonJS) -> jose (ESM-only entry).
+  // When Turbopack externalizes these packages, Node must require() the
+  // ESM jose build at runtime, which fails with ERR_REQUIRE_ESM on
+  // Vercel's Node runtime and kills every firebase-admin route with an
+  // empty 500 (reproduced locally with --no-experimental-require-module).
+  // Transpiling bundles them into server chunks so no runtime
+  // require(esm) is ever needed. (serverExternalPackages caused the
+  // explicit external load that surfaced this error.)
+  transpilePackages: ["firebase-admin", "jwks-rsa", "jose"],
   images: {
     unoptimized: true,
     remotePatterns: [
