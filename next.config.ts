@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep firebase-admin out of the bundler so Vercel serverless functions
+  // trace/load its node_modules correctly. Without this, API routes that
+  // import the Admin SDK (e.g. /api/admin/auth) can crash at invocation
+  // time on Vercel with an empty 500 (FUNCTION_INVOCATION_FAILED) even
+  // though the same build runs fine under `next start` locally.
+  serverExternalPackages: ["firebase-admin"],
   images: {
     unoptimized: true,
     remotePatterns: [
