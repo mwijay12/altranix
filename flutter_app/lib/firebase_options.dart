@@ -22,8 +22,8 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBFTmSlO-9pO2OndHn_SaKGOTJITlOpVxs',
-    appId: '1:285550515565:web:b57c14d39bbc71a27cb664',
+    apiKey: 'AIzaSyAyaGbghEZUWUHNlMkDnwZ_F5jt7R6XaMA',
+    appId: '1:285550515565:android:01b67542035474417cb664',
     messagingSenderId: '285550515565',
     projectId: 'altraware-tech',
     authDomain: 'altraware-tech.firebaseapp.com',
