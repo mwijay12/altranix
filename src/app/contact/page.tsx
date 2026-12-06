@@ -86,6 +86,7 @@ function ContactBriefForm() {
   });
   const [budget, setBudget] = useState(() => BUDGET_RANGES[getBriefDefaults(initialPkg).budgetIndex]);
   const [timeline, setTimeline] = useState(TIMELINES[1]);
+  const [website, setWebsite] = useState("");
 
   const canStep1 =
     name.trim().length > 1 &&
@@ -130,6 +131,7 @@ function ContactBriefForm() {
           timeline,
           notes,
           consent,
+          website,
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; clientEmailSent?: boolean };
@@ -196,6 +198,16 @@ function ContactBriefForm() {
       className={`${styles.briefForm} rounded-3xl bg-[var(--bg-surface)] p-6 shadow-[0_20px_50px_-24px_rgba(11,13,18,0.12)] sm:p-9`}
     >
       <div className={styles.formIntro}><span>YOUR PROJECT BRIEF</span><span aria-live="polite">STEP {step} OF 4</span></div>
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div className={styles.progress} aria-hidden="true"><motion.span initial={false} animate={{ scaleX: step / 4 }} transition={reduced ? { duration: 0 } : SPRING_SOFT}/></div>
       {/* Stepper */}
       <div className={`${styles.stepper} grid grid-cols-4 gap-2 border-b border-[var(--border-hairline)] pb-6`}>

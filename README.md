@@ -1,31 +1,18 @@
 # altranix
 
-## Studio admin demo
+## Live Backend, Admin Console & Client Portal
 
-Visit `/admin` for the animated demo access screen, `/admin/workspace` for the
-Altraware-branded dashboard, `/admin/email-preview` for a sample email, and `/portal` for the fictional client preview. These unauthenticated demos are public by default, including production and preview deployments. Set the server environment variable `DISABLE_ADMIN_DEMO=true` and redeploy or restart to return 404 for all four routes. This switch is not authentication. These are
-not protected accounts: no passwords are collected or client-specific data shared. Moving
-the dashboard to `/admin/workspace` does not change its browser storage key.
-The
-project uses Next.js, TypeScript and Tailwind CSS v4. Components live in
-`src/components`, reusable UI components in `src/components/ui`, and global
-styles in `src/app/globals.css` (with additional tokens in `src/styles`). The
-`@/` alias maps to `src/`.
+- **Admin Console (`/admin`, `/admin/workspace`, `/admin/media`, `/admin/email-preview`):**
+  Protected by server-side session cookies (`ADMIN_MASTER_KEY` or Firebase Google Sign-In restricted to `ADMIN_ALLOWED_EMAILS`).
+  - `/admin/media` manages website image placements via **Cloudinary** (`POST /api/media/upload`, `PATCH /api/media`) synced to Firestore (`site_media`).
+  - `/admin/workspace` includes local browser workspace tools (projects/tasks/quotations) plus a live **Backend Diagnostics & AI Studio Chatbot** panel (`GET/POST /api/admin/status`, `POST /api/ai/chat`) supporting Inception, Agnes, and Groq fallback pools.
+- **Client Portal (`/portal`):** Supports **Firebase Google Sign-In** to view submitted project briefs (`GET /api/portal/briefs`) matched by the authenticated user's email, alongside a sample milestone preview.
+- **Contact Briefs (`/contact` → `POST /api/contact`):** Saves briefs to Firestore (`briefs`) and `.data/briefs.json` first, sends client confirmation and admin notification emails via **Nodemailer SMTP**, and dispatches **FCM V1** push notifications to `altraware_admins` (with per-IP rate limiting and honeypot protection).
+- **Kill Switch:** Set `DISABLE_ADMIN_DEMO=true` to return `404` for `/admin` and `/portal` routes.
+- **Flutter App (`flutter_app/`):** Connects via Firebase Auth, real-time Firestore `briefs` stream, FCM push notifications, Cloudinary uploads (`/api/media/upload`), and backend AI chat (`/api/ai/chat`) with zero API keys in the app source. Built as a signed Release APK via `.github/workflows/flutter-apk.yml`.
+- **Web CI:** `.github/workflows/web-ci.yml` runs `tsc --noEmit`, `npm run lint`, `npm test`, and `npm run build` on `main`.
 
-The admin is a customized, Corbel-inspired implementation, not the original
-Corbel component. It uses `motion` and `lucide-react`. It is a front-end demo:
-project and client records start as examples. Changes and saved quotations are
-stored in unencrypted local browser storage; unsaved quotation edits are lost
-when leaving the Documents view. There is no authentication, backend or sync. Do not use it for sensitive client data until
-access control and storage are implemented. Tasks can be linked to projects and updated as work progresses. Project details
-open filtered tasks or start a prefilled quotation. In Documents, create a
-quotation or invoice with line items, discount and an
-explicit tax rate, then choose **Print / Save PDF** and select your browser’s
-PDF destination. Saved quotations can start invoice drafts. Invoice payments may be recorded or
-removed manually, and the outstanding balance is calculated from those records;
-no payment processing, verification or refund takes place. Review the terms,
-tax treatment and payment details before sending. Settings can export or restore a JSON backup; that file contains
-unencrypted client data and must be stored securely.
+> **Environment Variables:** Copy `.env.example` to `.env.local` (and configure the same variables in Vercel). For Google Sign-In on deployed domains, add your production and Vercel preview domains under **Firebase Console → Authentication → Settings → Authorized domains**.
 
 Run `node --experimental-strip-types --test tests/admin-data.test.mjs` (Node
 22+) to check document calculations, migration and backup validation.
