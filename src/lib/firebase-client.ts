@@ -1,7 +1,16 @@
 "use client";
 
 import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, type Auth, type User } from "firebase/auth";
+import {
+  getAuth,
+  getRedirectResult,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type Auth,
+  type User,
+} from "firebase/auth";
 
 let cachedApp: FirebaseApp | null = null;
 
@@ -36,16 +45,52 @@ export function getFirebaseClientAuth(): Auth | null {
   return app ? getAuth(app) : null;
 }
 
-export async function signInWithGooglePopup(): Promise<{ user: User; idToken: string }> {
+function formatFirebaseAuthError(err: unknown): string {
+  const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code: unknown }).code) : "";
+  const host = typeof window !== "undefined" ? window.location.hostname : "this domain";
+  if (code === "auth/unauthorized-domain") {
+    return `Domain "${host}" is not authorized in Firebase Auth. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Google sign-in popup was closed before completing.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "Network error while contacting Google / Firebase Auth.";
+  }
+  return err instanceof Error ? err.message : "Google sign-in failed.";
+}
+
+export async function signInWithGooglePopup(): Promise<{ user: User; idToken: string } | null> {
   const auth = getFirebaseClientAuth();
   if (!auth) {
     throw new Error("Firebase client configuration is missing.");
   }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  const cred = await signInWithPopup(auth, provider);
-  const idToken = await cred.user.getIdToken(true);
-  return { user: cred.user, idToken };
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    const idToken = await cred.user.getIdToken(true);
+    return { user: cred.user, idToken };
+  } catch (err) {
+    const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code: unknown }).code) : "";
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw new Error(formatFirebaseAuthError(err));
+  }
+}
+
+export async function consumeGoogleRedirectToken(): Promise<string | null> {
+  const auth = getFirebaseClientAuth();
+  if (!auth) return null;
+  try {
+    const cred = await getRedirectResult(auth);
+    if (!cred?.user) return null;
+    return await cred.user.getIdToken(true);
+  } catch (err) {
+    throw new Error(formatFirebaseAuthError(err));
+  }
 }
 
 export async function signOutFirebaseClient(): Promise<void> {

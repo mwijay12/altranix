@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, ImageIcon, KeyRound, Lock, LogOut, Mail, ShieldCheck, Users } from "lucide-react";
-import { signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
+import { consumeGoogleRedirectToken, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "./kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
 import styles from "./pro-sign-in-animation.module.css";
@@ -28,10 +28,44 @@ export function Component() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     fetch("/api/admin/auth", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data: { authenticated?: boolean }) => setAuthenticated(Boolean(data.authenticated)))
-      .catch(() => setAuthenticated(false));
+      .then((data: { authenticated?: boolean }) => {
+        if (active) setAuthenticated(Boolean(data.authenticated));
+      })
+      .catch(() => {
+        if (active) setAuthenticated(false);
+      });
+
+    consumeGoogleRedirectToken()
+      .then(async (idToken) => {
+        if (!active || !idToken) return;
+        setBusy(true);
+        const res = await fetch("/api/admin/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+        });
+        const data = await readAuthJson(res);
+        if (!active) return;
+        if (!res.ok || !data.ok) {
+          await signOutFirebaseClient().catch(() => {});
+          setError(data.error || `Server error (${res.status}) during Google sign-in.`);
+        } else {
+          setAuthenticated(true);
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Google sign-in failed.");
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -90,11 +124,12 @@ export function Component() {
     setBusy(true);
     setError("");
     try {
-      const { idToken } = await signInWithGooglePopup();
+      const result = await signInWithGooglePopup();
+      if (!result) return;
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({ idToken: result.idToken }),
       });
       const data = await readAuthJson(res);
       if (!res.ok || !data.ok) {

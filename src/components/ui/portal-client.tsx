@@ -5,7 +5,7 @@ import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
-import { getFirebaseClientAuth, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
+import { consumeGoogleRedirectToken, getFirebaseClientAuth, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
 import styles from "@/app/portal/portal.module.css";
@@ -36,6 +36,9 @@ export function PortalClient() {
   useEffect(() => {
     const auth = getFirebaseClientAuth();
     if (!auth) return;
+    consumeGoogleRedirectToken().catch((err) => {
+      setError(err instanceof Error ? err.message : "Could not complete Google sign-in.");
+    });
     return onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) {
@@ -65,7 +68,8 @@ export function PortalClient() {
     setError("");
     setLoading(true);
     try {
-      await signInWithGooglePopup();
+      const result = await signInWithGooglePopup();
+      if (!result) return;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in with Google.");
       setLoading(false);

@@ -76,6 +76,32 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _signingIn = true;
+      _authError = null;
+    });
+    try {
+      final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+      final cred = await FirebaseAuth.instance.signInWithProvider(provider);
+      final signedEmail = (cred.user?.email ?? '').trim().toLowerCase();
+      if (!AltrawareApi.isAllowedAdminEmail(signedEmail)) {
+        await FirebaseAuth.instance.signOut();
+        if (mounted) {
+          setState(() => _authError = 'Access denied: $signedEmail is not in the Altraware admin allowlist.');
+        }
+        return;
+      }
+      await _onSignedIn();
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => _authError = e.message ?? 'Google sign-in failed.');
+    } catch (e) {
+      if (mounted) setState(() => _authError = e.toString());
+    } finally {
+      if (mounted) setState(() => _signingIn = false);
+    }
+  }
+
   Future<void> _signIn() async {
     final email = _emailCtrl.text.trim().toLowerCase();
     final password = _passCtrl.text;
@@ -156,6 +182,33 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
                 const SizedBox(height: 8),
                 const Text('Sign in with an authorized Altraware, David, or Clemence email to manage briefs, site images, and notifications.',
                     style: TextStyle(color: Color(0xff5d5b58), height: 1.5)),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _signingIn ? null : _signInWithGoogle,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xff141719),
+                    minimumSize: const Size(double.infinity, 50),
+                    side: const BorderSide(color: Color(0xffd6cfc7)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: const Icon(Icons.g_mobiledata, size: 28, color: Color(0xffc93a18)),
+                  label: Text(
+                    _signingIn ? 'Signing in...' : 'Continue with Google',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Row(
+                  children: [
+                    Expanded(child: Divider(color: Color(0xffd6cfc7))),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Text('OR EMAIL & PASSWORD', style: TextStyle(fontSize: 11, color: Color(0xff5d5b58), fontWeight: FontWeight.w600)),
+                    ),
+                    Expanded(child: Divider(color: Color(0xffd6cfc7))),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 6,
