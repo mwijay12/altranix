@@ -10,6 +10,15 @@ import styles from "./pro-sign-in-animation.module.css";
 
 const ringSizes = [300, 372, 452, 542, 644, 758, 884, 1000];
 
+/** Parse a JSON response without throwing on empty/non-JSON error bodies. */
+async function readAuthJson(res: Response): Promise<{ ok?: boolean; error?: string }> {
+  try {
+    return (await res.json()) as { ok?: boolean; error?: string };
+  } catch {
+    return {};
+  }
+}
+
 export function Component() {
   const portalRef = useRef<HTMLDivElement>(null);
   const gradientId = useId();
@@ -57,9 +66,14 @@ export function Component() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: masterKey.trim() }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = await readAuthJson(res);
       if (!res.ok || !data.ok) {
-        setError(data.error || "Invalid master key.");
+        setError(
+          data.error ||
+            (res.status >= 500
+              ? `Server error (${res.status}). Please try again in a moment.`
+              : "Invalid master key."),
+        );
       } else {
         setAuthenticated(true);
         setMasterKey("");
@@ -82,10 +96,15 @@ export function Component() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idToken }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = await readAuthJson(res);
       if (!res.ok || !data.ok) {
         await signOutFirebaseClient().catch(() => {});
-        setError(data.error || "Google account is not authorized for Admin.");
+        setError(
+          data.error ||
+            (res.status >= 500
+              ? `Server error (${res.status}). The server could not verify your Google sign-in — please try the master key.`
+              : "Google account is not authorized for Admin."),
+        );
       } else {
         setAuthenticated(true);
       }

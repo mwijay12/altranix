@@ -5,22 +5,54 @@ import {
   setAdminSessionCookie,
   verifyMasterKey,
 } from "@/lib/server/admin-auth";
-import { verifyAdminFirebaseToken } from "@/lib/server/firebase-admin";
+import { getFirebaseAuth, verifyAdminFirebaseToken } from "@/lib/server/firebase-admin";
 
 export async function GET() {
-  const identity = await getAdminIdentity();
-  return NextResponse.json({
-    authenticated: identity.authenticated,
-    via: identity.via,
-    email: identity.email,
-  });
+  try {
+    const identity = await getAdminIdentity();
+    return NextResponse.json({
+      authenticated: identity.authenticated,
+      via: identity.via,
+      email: identity.email,
+    });
+  } catch (err) {
+    console.error(
+      "Admin auth check failed:",
+      err instanceof Error ? err.message : "unknown error",
+    );
+    return NextResponse.json(
+      { authenticated: false, error: "Authentication check unavailable." },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: Request) {
+  let body: { key?: string; idToken?: string };
   try {
-    const body = (await request.json()) as { key?: string; idToken?: string };
+    body = (await request.json()) as { key?: string; idToken?: string };
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Invalid request payload." },
+      { status: 400 },
+    );
+  }
 
+  try {
     if (typeof body?.idToken === "string" && body.idToken.trim()) {
+      if (!getFirebaseAuth()) {
+        console.error(
+          "Google sign-in unavailable: Firebase Admin Auth is not configured (check FIREBASE_SERVICE_ACCOUNT_JSON in the deployment environment).",
+        );
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Google sign-in is not configured on the server. Use the master key, or ask the studio admin to check the server configuration.",
+          },
+          { status: 500 },
+        );
+      }
       const verified = await verifyAdminFirebaseToken(body.idToken.trim());
       if (!verified) {
         return NextResponse.json(
@@ -28,7 +60,7 @@ export async function POST(request: Request) {
             ok: false,
             error: "Access denied: this Google account is not in the Altraware admin allowlist.",
           },
-          { status: 403 }
+          { status: 403 },
         );
       }
       await setAdminSessionCookie();
@@ -41,8 +73,15 @@ export async function POST(request: Request) {
     }
     await setAdminSessionCookie();
     return NextResponse.json({ ok: true, authenticated: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid request payload." }, { status: 400 });
+  } catch (err) {
+    console.error(
+      "Admin auth failed:",
+      err instanceof Error ? err.message : "unknown error",
+    );
+    return NextResponse.json(
+      { ok: false, error: "Authentication service unavailable. Please try again." },
+      { status: 500 },
+    );
   }
 }
 
