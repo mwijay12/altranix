@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Cloud, Cpu, ImageIcon, Mail, RefreshCw, Send, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Cloud, Cpu, Flame, ImageIcon, Mail, RefreshCw, Send, ShieldAlert, Trash2 } from "lucide-react";
 import s from "./admin.module.css";
 
 type ProviderInfo = {
@@ -27,6 +27,7 @@ type KeyResult = {
 
 type StatusPayload = {
   ok: boolean;
+  firebase?: { ok: boolean; projectId: string };
   cloudinary: { ok: boolean; cloudName: string; message: string };
   smtp: { ok: boolean; host: string; user: string; message: string };
   aiProviders: ProviderInfo[];
@@ -56,6 +57,8 @@ export function AdminBackendPanel() {
   const [aiSummary, setAiSummary] = useState<{ total: number; valid: number; rateLimited: number; invalid: number; errors: number } | null>(null);
   const [testingEmail, setTestingEmail] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
+  const [deletingBriefId, setDeletingBriefId] = useState<string | null>(null);
+  const [wipingBriefs, setWipingBriefs] = useState(false);
   const [chatProvider, setChatProvider] = useState<"" | "inception" | "agnes" | "groq">("");
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
@@ -175,6 +178,44 @@ export function AdminBackendPanel() {
     }
   }
 
+  async function deleteBrief(id: string) {
+    setDeletingBriefId(id);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/briefs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError("Failed to delete brief.");
+      } else {
+        setBriefs((prev) => prev.filter((b) => b.id !== id));
+        setMessage("Brief deleted.");
+      }
+    } catch {
+      setError("Network error while deleting brief.");
+    } finally {
+      setDeletingBriefId(null);
+    }
+  }
+
+  async function wipeAllBriefs() {
+    if (wipingBriefs || briefs.length === 0) return;
+    if (!window.confirm(`Delete all ${briefs.length} submitted briefs from dashboard & Firestore?`)) return;
+    setWipingBriefs(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/briefs?all=1", { method: "DELETE" });
+      if (!res.ok) {
+        setError("Failed to wipe briefs.");
+      } else {
+        setBriefs([]);
+        setMessage("All submitted briefs wiped from dashboard & Firestore.");
+      }
+    } catch {
+      setError("Network error while wiping briefs.");
+    } finally {
+      setWipingBriefs(false);
+    }
+  }
+
   async function sendChat() {
     const prompt = chatInput.trim();
     if (!prompt || chatBusy) return;
@@ -266,14 +307,33 @@ export function AdminBackendPanel() {
 
             <div className={s.backupBox} style={{ margin: 0 }}>
               <h3 style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Flame size={15} /> Firebase ({status.firebase?.projectId || "altraware-tech"})
+              </h3>
+              <p>
+                {status.firebase?.ok
+                  ? "Firestore & Admin Auth connected"
+                  : "Not connected — check FIREBASE_SERVICE_ACCOUNT_JSON in Vercel"}
+              </p>
+              <Link href="/portal" className={s.secondary}>
+                Client portal <ArrowUpRight size={14} />
+              </Link>
+            </div>
+
+            <div className={s.backupBox} style={{ margin: 0 }}>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <Mail size={15} /> Nodemailer SMTP
               </h3>
               <p>
                 {status.smtp.ok ? `Ready (${status.smtp.host})` : `Error: ${status.smtp.message}`}
               </p>
-              <button type="button" className={s.secondary} disabled={testingEmail} onClick={() => void runTestEmail()}>
-                <Send size={14} /> {testingEmail ? "Sending..." : "Send test email"}
-              </button>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" className={s.secondary} disabled={testingEmail} onClick={() => void runTestEmail()}>
+                  <Send size={14} /> {testingEmail ? "Sending..." : "Send test email"}
+                </button>
+                <Link href="/admin/email-preview" className={s.secondary}>
+                  Email template <ArrowUpRight size={14} />
+                </Link>
+              </div>
             </div>
 
             <div className={s.backupBox} style={{ margin: 0 }}>
@@ -379,17 +439,61 @@ export function AdminBackendPanel() {
           </div>
 
           <div className={s.backupBox} style={{ margin: 0 }}>
-            <h3>Submitted Contact Briefs ({briefs.length})</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>Submitted Contact Briefs ({briefs.length})</h3>
+              {briefs.length > 0 && (
+                <button
+                  type="button"
+                  className={s.secondary}
+                  disabled={wipingBriefs}
+                  onClick={() => void wipeAllBriefs()}
+                  style={{ color: "#b91c1c" }}
+                >
+                  <Trash2 size={14} /> {wipingBriefs ? "Wiping..." : "Wipe all"}
+                </button>
+              )}
+            </div>
             {briefs.length === 0 ? (
               <p>No project briefs submitted via /contact yet.</p>
             ) : (
-              <div style={{ display: "grid", gap: 8, maxHeight: 220, overflow: "auto" }}>
-                {briefs.slice(0, 10).map((b) => (
-                  <div key={b.id} style={{ fontSize: 12, padding: "8px 10px", borderRadius: 8, background: "rgba(0,0,0,0.03)" }}>
-                    <strong>{b.name}</strong> ({b.email} · {b.phone}) — {b.projectType} · {b.budget}
-                    <div style={{ opacity: 0.75, marginTop: 2 }}>
-                      {new Date(b.createdAt).toLocaleString()} · Client email: {b.clientEmailSent ? "Sent" : "No"} · Admin email: {b.adminEmailSent ? "Sent" : "No"}
+              <div style={{ display: "grid", gap: 8, maxHeight: 240, overflow: "auto" }}>
+                {briefs.slice(0, 20).map((b) => (
+                  <div
+                    key={b.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 10,
+                      fontSize: 12,
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      background: "rgba(0,0,0,0.03)",
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>{b.name}</strong> ({b.email} · {b.phone}) — {b.projectType} · {b.budget}
+                      <div style={{ opacity: 0.75, marginTop: 2 }}>
+                        {new Date(b.createdAt).toLocaleString()} · Client email: {b.clientEmailSent ? "Sent" : "No"} · Admin email: {b.adminEmailSent ? "Sent" : "No"}
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      aria-label={`Delete brief from ${b.name}`}
+                      disabled={deletingBriefId === b.id}
+                      onClick={() => void deleteBrief(b.id)}
+                      style={{
+                        flexShrink: 0,
+                        padding: "5px 8px",
+                        borderRadius: 7,
+                        border: "1px solid #fecaca",
+                        background: "#fff",
+                        color: "#b91c1c",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
                   </div>
                 ))}
               </div>

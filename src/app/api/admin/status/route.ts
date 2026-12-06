@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/server/admin-auth";
 import { getAiProviders, maskKey, testAiProviderKeys, type AiProviderId } from "@/lib/server/ai-router";
 import { listStoredBriefs } from "@/lib/server/briefs-store";
+import { getFirestoreDb } from "@/lib/server/firebase-admin";
 import { sendAdminTestEmail, verifySmtpConnection } from "@/lib/server/mailer";
 import { getMediaOverrides, pingCloudinary } from "@/lib/server/media-store";
 
@@ -26,8 +27,14 @@ export async function GET() {
     keysMasked: p.keys.map(maskKey),
   }));
 
+  const firestoreConnected = Boolean(getFirestoreDb());
+
   return NextResponse.json({
     ok: true,
+    firebase: {
+      ok: firestoreConnected,
+      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "altraware-tech",
+    },
     cloudinary: cloudinaryStatus,
     smtp: smtpStatus,
     aiProviders: providers,

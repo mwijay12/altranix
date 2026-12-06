@@ -88,3 +88,32 @@ export async function updateBriefDeliveryStatus(
     await db.collection("briefs").doc(id).set(status, { merge: true }).catch(() => {});
   }
 }
+
+export async function deleteStoredBrief(id: string): Promise<void> {
+  const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
+  await writeJsonStore(
+    STORE_FILE,
+    briefs.filter((b) => b.id !== id)
+  );
+  const db = getFirestoreDb();
+  if (db) {
+    await db.collection("briefs").doc(id).delete().catch(() => {});
+  }
+}
+
+export async function wipeStoredBriefs(): Promise<number> {
+  const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
+  let deleted = briefs.length;
+  await writeJsonStore(STORE_FILE, []);
+  const db = getFirestoreDb();
+  if (db) {
+    try {
+      const snap = await db.collection("briefs").limit(200).get();
+      deleted = Math.max(deleted, snap.size);
+      await Promise.all(snap.docs.map((doc) => doc.ref.delete()));
+    } catch {
+      // Non-blocking
+    }
+  }
+  return deleted;
+}

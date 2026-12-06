@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, ImageIcon, KeyRound, Lock, LogOut, Mail, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, ImageIcon, KeyRound, Lock, LogOut, ShieldCheck, Users } from "lucide-react";
 import { consumeGoogleRedirectToken, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "./kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
@@ -26,6 +26,13 @@ export function Component() {
   const [masterKey, setMasterKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showWelcomeToast, setShowWelcomeToast] = useState(false);
+
+  useEffect(() => {
+    if (!showWelcomeToast) return;
+    const timer = window.setTimeout(() => setShowWelcomeToast(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [showWelcomeToast]);
 
   useEffect(() => {
     let active = true;
@@ -54,6 +61,7 @@ export function Component() {
           setError(data.error || `Server error (${res.status}) during Google sign-in.`);
         } else {
           setAuthenticated(true);
+          setShowWelcomeToast(true);
         }
       })
       .catch((err) => {
@@ -110,6 +118,7 @@ export function Component() {
         );
       } else {
         setAuthenticated(true);
+        setShowWelcomeToast(true);
         setMasterKey("");
       }
     } catch {
@@ -142,6 +151,7 @@ export function Component() {
         );
       } else {
         setAuthenticated(true);
+        setShowWelcomeToast(true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google sign-in cancelled or failed.");
@@ -214,12 +224,29 @@ export function Component() {
 
         {authenticated ? (
           <>
-            <div className={styles.notice} style={{ borderColor: "#10b98166", background: "#11221b", color: "#bbf7d0" }}>
-              <ShieldCheck size={19} aria-hidden="true" />
-              <p>
-                <strong>Admin session active.</strong> Cloudinary, Nodemailer SMTP, and AI key diagnostics are unlocked.
-              </p>
-            </div>
+            {showWelcomeToast && (
+              <div
+                role="status"
+                className={styles.notice}
+                style={{
+                  position: "fixed",
+                  top: 20,
+                  right: 20,
+                  zIndex: 50,
+                  maxWidth: 360,
+                  margin: 0,
+                  borderColor: "#10b98188",
+                  background: "#11221bf2",
+                  color: "#bbf7d0",
+                  boxShadow: "0 16px 40px rgba(0,0,0,0.45)",
+                }}
+              >
+                <ShieldCheck size={19} aria-hidden="true" />
+                <p>
+                  <strong>Admin session active.</strong> Workspace &amp; tools unlocked.
+                </p>
+              </div>
+            )}
             <StaggerGroup className={styles.choices} stagger={STAGGER.base}>
               <StaggerItem>
                 <Link href="/admin/workspace" className={styles.choice}>
@@ -232,13 +259,6 @@ export function Component() {
                 <Link href="/admin/media" className={styles.choice}>
                   <span className={styles.choiceIcon}><ImageIcon size={20} /></span>
                   <span><strong>Site media &amp; Cloudinary</strong><small>View all website images and upload replacements</small></span>
-                  <ArrowUpRight size={19} />
-                </Link>
-              </StaggerItem>
-              <StaggerItem>
-                <Link href="/admin/email-preview" className={styles.choice}>
-                  <span className={styles.choiceIcon}><Mail size={20} /></span>
-                  <span><strong>Email template preview</strong><small>Inspect client confirmation copy</small></span>
                   <ArrowUpRight size={19} />
                 </Link>
               </StaggerItem>
