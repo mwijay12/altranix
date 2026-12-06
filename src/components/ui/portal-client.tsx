@@ -181,6 +181,16 @@ export function PortalClient() {
                     <div><span>TIMELINE</span><strong>{briefs[0].timeline || "—"}</strong></div>
                     <div><span>SUBMITTED</span><strong>{new Date(briefs[0].createdAt).toLocaleDateString()}</strong></div>
                   </div>
+                  {briefs.length > 1 && (
+                    <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
+                      <strong style={{ fontSize: 12 }}>All your briefs ({briefs.length})</strong>
+                      {briefs.slice(1).map((b) => (
+                        <div key={b.id} style={{ fontSize: 12, padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.04)" }}>
+                          <strong>{b.projectType}</strong> · {b.budget || "—"} · {new Date(b.createdAt).toLocaleDateString()}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </>
               ) : (
                 <>
@@ -218,7 +228,7 @@ export function PortalClient() {
         <section className={styles.timeline}>
           <div className={styles.timelineHead}>
             <div>
-              <p className={styles.kicker}>THE JOURNEY</p>
+              <p className={styles.kicker}>SAMPLE MILESTONE PREVIEW · HOW WE DELIVER</p>
               <h2>Every step, in view.</h2>
             </div>
             <Link href="/process">

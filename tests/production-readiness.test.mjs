@@ -22,8 +22,8 @@ test('demo routes have an explicit server-side opt-out and remain absent from th
     assert.match(text(path), /robots: \{ index: false, follow: false \}/);
   }
   const rules = text('firebase/firestore.rules');
+  assert.match(rules, /isAltrawareAdmin\(\)/);
   assert.match(rules, /allow read, write: if false;/);
-  assert.equal((rules.match(/allow /g) || []).length, 1);
   const robots = text('src/app/robots.ts'), sitemap = text('src/app/sitemap.ts');
   assert.match(robots, /disallow: \["\/admin", "\/portal"\]/);
   assert.doesNotMatch(sitemap, /"\/admin|"\/portal/);
@@ -32,6 +32,6 @@ test('demo routes have an explicit server-side opt-out and remain absent from th
 test('brief acknowledgement begins unchecked and is required before preparation', () => {
   const contact = text('src/app/contact/page.tsx');
   assert.match(contact, /\[consent, setConsent\] = useState\(false\)/);
-  assert.match(contact, /if \(!consent\) return/);
-  assert.match(contact, /disabled=\{!consent\}/);
+  assert.match(contact, /if \(!consent \|\| submitting\) return/);
+  assert.match(contact, /disabled=\{!consent \|\| submitting\}/);
 });

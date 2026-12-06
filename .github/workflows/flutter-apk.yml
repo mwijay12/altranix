@@ -99,6 +99,7 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
             python3 - <<'PY'
+          import re
           from pathlib import Path
           app_gradle = Path('android/app/build.gradle.kts')
           text = app_gradle.read_text()
@@ -115,19 +116,19 @@ jobs:
               signing_block = (
                   '    signingConfigs {\n'
                   '        create("release") {\n'
-                  '            keyAlias = keystoreProperties.getProperty("keyAlias")\n'
-                  '            keyPassword = keystoreProperties.getProperty("keyPassword")\n'
-                  '            storeFile = file(keystoreProperties.getProperty("storeFile"))\n'
-                  '            storePassword = keystoreProperties.getProperty("storePassword")\n'
+                  '            keyAlias = keystoreProperties.getProperty("keyAlias") ?: ""\n'
+                  '            keyPassword = keystoreProperties.getProperty("keyPassword") ?: ""\n'
+                  '            storeFile = file(keystoreProperties.getProperty("storeFile") ?: "upload-keystore.jks")\n'
+                  '            storePassword = keystoreProperties.getProperty("storePassword") ?: ""\n'
                   '        }\n'
                   '    }\n\n'
                   '    buildTypes {'
               )
-              text = text.replace('    buildTypes {', signing_block, 1)
-              text = text.replace(
-                  'signingConfig = signingConfigs.getByName("debug")',
+              text = re.sub(r'\n\s*buildTypes\s*\{', '\n' + signing_block, text, count=1)
+              text = re.sub(
+                  r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                   'signingConfig = signingConfigs.getByName("release")',
-                  1,
+                  text,
               )
               app_gradle.write_text(text)
           PY

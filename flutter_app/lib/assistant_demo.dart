@@ -76,9 +76,9 @@ class _AssistantDemoState extends State<AssistantDemo> {
 
     if (_signedInAdmin) {
       try {
-        final history = messages
-            .where((m) => m.text.isNotEmpty)
-            .take(10)
+        final nonEmpty = messages.where((m) => m.text.isNotEmpty).toList();
+        final recent = nonEmpty.length > 10 ? nonEmpty.sublist(nonEmpty.length - 10) : nonEmpty;
+        final history = recent
             .map((m) => {'role': m.user ? 'user' : 'assistant', 'content': m.text})
             .toList();
         final res = await AltrawareApi.askAi([

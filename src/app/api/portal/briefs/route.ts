@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAuth } from "@/lib/server/firebase-admin";
-import { listStoredBriefs } from "@/lib/server/briefs-store";
+import { listBriefsByEmail } from "@/lib/server/briefs-store";
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization") || "";
@@ -19,8 +19,7 @@ export async function GET(request: Request) {
     if (!email) {
       return NextResponse.json({ ok: false, error: "Verified email is required." }, { status: 403 });
     }
-    const allBriefs = await listStoredBriefs();
-    const mine = allBriefs.filter((b) => b.email.trim().toLowerCase() === email);
+    const mine = await listBriefsByEmail(email);
     return NextResponse.json({ ok: true, email, briefs: mine });
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid or expired session." }, { status: 401 });

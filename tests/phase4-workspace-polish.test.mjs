@@ -18,9 +18,9 @@ test('document mobile preview cannot suppress validation or print output', () =>
  assert.match(css, /@media print\{\.previewWrap\{display:block!important\}\.docTabs\{display:none!important\}/);
 });
 test('email frame remains sandboxed and the portal retains its demo guard', () => {
- const stage = read('src/app/admin/email-preview/EmailPreviewStage.tsx'), portal = read('src/app/portal/page.tsx');
+ const stage = read('src/app/admin/email-preview/EmailPreviewStage.tsx'), portal = read('src/app/portal/page.tsx'), portalClient = read('src/components/ui/portal-client.tsx');
  assert.match(stage, /sandbox="" srcDoc=\{html\}/);
  assert.match(stage, /layoutId="email-preview-mode"/);
  assert.match(portal, /DISABLE_ADMIN_DEMO === "true"/);
- assert.match(portal, /styles\.activeStage/);
+ assert.match(portalClient, /styles\.activeStage/);
 });

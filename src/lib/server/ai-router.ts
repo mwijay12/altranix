@@ -83,10 +83,17 @@ export async function chatWithFallback(options: {
     : all;
 
   const failures: string[] = [];
+  const startedAt = Date.now();
+  const maxAttempts = 6;
+  let attempts = 0;
 
   for (const provider of ordered) {
     if (!provider.keys.length) continue;
     for (const key of provider.keys) {
+      if (attempts >= maxAttempts || Date.now() - startedAt > 24000) {
+        throw new Error(`AI request budget exceeded after ${attempts} attempts. ${failures.slice(0, 3).join(" | ")}`);
+      }
+      attempts++;
       try {
         const body: Record<string, unknown> = {
           model: provider.model,
@@ -104,7 +111,7 @@ export async function chatWithFallback(options: {
             Authorization: `Bearer ${key}`,
           },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(12000),
         });
 
         if (!res.ok) {

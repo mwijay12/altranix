@@ -33,10 +33,31 @@ export async function listStoredBriefs(): Promise<StoredBrief[]> {
   return readJsonStore<StoredBrief[]>(STORE_FILE, []);
 }
 
+export async function listBriefsByEmail(email: string): Promise<StoredBrief[]> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return [];
+  const db = getFirestoreDb();
+  if (db) {
+    try {
+      const snap = await db.collection("briefs").where("email", "==", normalized).limit(50).get();
+      if (!snap.empty) {
+        return snap.docs
+          .map((d) => ({ ...(d.data() as StoredBrief), id: d.id }))
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      }
+    } catch {
+      // Fall back to local store
+    }
+  }
+  const local = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
+  return local.filter((b) => b.email.trim().toLowerCase() === normalized);
+}
+
 export async function saveStoredBrief(entry: Omit<StoredBrief, "id" | "createdAt">): Promise<StoredBrief> {
   const id = `brief-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   const item: StoredBrief = {
     ...entry,
+    email: entry.email.trim().toLowerCase(),
     id,
     createdAt: new Date().toISOString(),
   };
@@ -50,4 +71,20 @@ export async function saveStoredBrief(entry: Omit<StoredBrief, "id" | "createdAt
     await db.collection("briefs").doc(id).set(item).catch(() => {});
   }
   return item;
+}
+
+export async function updateBriefDeliveryStatus(
+  id: string,
+  status: { clientEmailSent: boolean; adminEmailSent: boolean }
+): Promise<void> {
+  const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
+  const idx = briefs.findIndex((b) => b.id === id);
+  if (idx !== -1) {
+    briefs[idx] = { ...briefs[idx], ...status };
+    await writeJsonStore(STORE_FILE, briefs);
+  }
+  const db = getFirestoreDb();
+  if (db) {
+    await db.collection("briefs").doc(id).set(status, { merge: true }).catch(() => {});
+  }
 }

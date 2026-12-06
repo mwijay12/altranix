@@ -91,8 +91,36 @@ export function AdminBackendPanel() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    (async () => {
+      try {
+        const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
+        const authData = (await authRes.json()) as { authenticated?: boolean };
+        const isAuth = Boolean(authData.authenticated);
+        if (!active) return;
+        setAuthenticated(isAuth);
+        if (!isAuth) return;
+
+        const [statusRes, briefsRes] = await Promise.all([
+          fetch("/api/admin/status", { cache: "no-store" }),
+          fetch("/api/admin/briefs", { cache: "no-store" }),
+        ]);
+        if (!active) return;
+        if (statusRes.ok) {
+          setStatus((await statusRes.json()) as StatusPayload);
+        }
+        if (briefsRes.ok) {
+          const bData = (await briefsRes.json()) as { briefs?: BriefItem[] };
+          setBriefs(bData.briefs || []);
+        }
+      } catch {
+        if (active) setError("Failed to load backend diagnostics.");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function runTestEmail() {
     setTestingEmail(true);

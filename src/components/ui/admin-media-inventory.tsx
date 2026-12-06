@@ -66,8 +66,26 @@ export function MediaInventory() {
   }, []);
 
   useEffect(() => {
-    void loadMedia();
-  }, [loadMedia]);
+    let active = true;
+    fetch("/api/media?includeLibrary=1", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean; cloudName?: string; items?: MediaItem[]; library?: CloudinaryAsset[] }) => {
+        if (!active) return;
+        setAuthenticated(Boolean(data.authenticated));
+        setCloudName(data.cloudName || "");
+        setItems(data.items || []);
+        setLibrary(data.library || []);
+      })
+      .catch(() => {
+        if (active) setErrorMessage("Could not load media inventory.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const sections = useMemo(() => ["All", ...new Set(items.map((item) => item.section))], [items]);
   const filtered = useMemo(
