@@ -1,199 +1,127 @@
-# altranix
+<p align="center">
+  <img src="public/altraware-logo.png" alt="Altraware Technology logo" width="120" />
+</p>
 
-## Live Backend, Admin Console & Client Portal
+<h1 align="center">Altraware Technology</h1>
 
-- **Admin Console (`/admin`, `/admin/workspace`, `/admin/media`, `/admin/email-preview`):**
-  Protected by server-side session cookies (`ADMIN_MASTER_KEY` or Firebase Google Sign-In restricted to `ADMIN_ALLOWED_EMAILS`).
-  - `/admin/media` manages website image placements via **Cloudinary** (`POST /api/media/upload`, `PATCH /api/media`) synced to Firestore (`site_media`).
-  - `/admin/workspace` includes local browser workspace tools (projects/tasks/quotations) plus a live **Backend Diagnostics & AI Studio Chatbot** panel (`GET/POST /api/admin/status`, `POST /api/ai/chat`) supporting Inception, Agnes, and Groq fallback pools.
-- **Client Portal (`/portal`):** Supports **Firebase Google Sign-In** to view submitted project briefs (`GET /api/portal/briefs`) matched by the authenticated user's email, alongside a sample milestone preview.
-- **Contact Briefs (`/contact` → `POST /api/contact`):** Saves briefs to Firestore (`briefs`) and `.data/briefs.json` first, sends client confirmation and admin notification emails via **Nodemailer SMTP**, and dispatches **FCM V1** push notifications to `altraware_admins` (with per-IP rate limiting and honeypot protection).
-- **Kill Switch:** Set `DISABLE_ADMIN_DEMO=true` to return `404` for `/admin` and `/portal` routes.
-- **Flutter App (`flutter_app/`):** Connects via Firebase Auth, real-time Firestore `briefs` stream, FCM push notifications, Cloudinary uploads (`/api/media/upload`), and backend AI chat (`/api/ai/chat`) with zero API keys in the app source. Built as a signed Release APK via `.github/workflows/flutter-apk.yml`.
-- **Web CI:** `.github/workflows/web-ci.yml` runs `tsc --noEmit`, `npm run lint`, `npm test`, and `npm run build` on `main`.
+<p align="center">
+  <strong>Mizizi ya nyumbani. Ufundi wa dunia.</strong> 🌍<br />
+  Rooted at home. Engineered for the world.
+</p>
 
-> **Environment Variables:** Copy `.env.example` to `.env.local` (and configure the same variables in Vercel). For Google Sign-In on deployed domains, add your production and Vercel preview domains under **Firebase Console → Authentication → Settings → Authorized domains**.
+<p align="center">
+  A Dar es Salaam software studio building mobile-first websites, apps &amp; business systems for Tanzania 🇹🇿
+</p>
 
-Run `node --experimental-strip-types --test tests/admin-data.test.mjs` (Node
-22+) to check document calculations, migration and backup validation.
+<p align="center">
+  <a href="https://altra.tanzaniareach.com">🌐 Live site</a> ·
+  <a href="https://altraware-technology.vercel.app">▲ Vercel app</a> ·
+  <a href="https://github.com/mwijay12/altranix">📦 GitHub repo</a>
+</p>
 
-The repository already has the usual shadcn-style `src/components/ui` folder,
-but does not have a shadcn CLI configuration. If you need to add shadcn
-components, run `npx shadcn@latest init` and select the existing TypeScript,
-Tailwind CSS and `@/components/ui` paths. Keeping reusable UI components there
-makes CLI-generated imports predictable and separates them from app-specific
-components. No additional Tailwind or TypeScript setup is required.
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Firebase_Admin-FFCA28?logo=firebase&logoColor=black" alt="Firebase Admin" />
+  <img src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js 22" />
+</p>
 
-## Aperture scroll section
+---
 
-The reusable `ApertureScroll` is in `src/components/ui/aperture-scroll-hero.tsx`;
-The About page uses it
-as a chapter within the existing page, not as a replacement for the Home journey.
-It uses the existing `motion` and `lucide-react` dependencies. Desktop reveals the
-section on scroll; small screens, reduced-motion preferences and no-JavaScript
-browsers receive a static version with the same links and content. No stock images
-or extra providers are required.
+## ✨ What lives here
 
-## Pixel heat section
+- 🌐 **Public website** — Home journey, About, Services, Platforms, Impact (portfolio), Pricing, Process, Contact brief, Privacy & Terms. Bilingual flavour (Kiswahili + English), M-Pesa-aware copy, motion-rich sections.
+- 🛠️ **Admin Console** (`/admin`) — Google Sign-In (allowlisted team emails) _or_ master key → HMAC-signed HttpOnly session cookie. Workspace tools (projects, tasks, quotations), live backend diagnostics, and an AI studio chat.
+- 🖼️ **Media Manager** (`/admin/media`) — every image placement on the site in one gallery. Upload to Cloudinary, paste any image URL, or pick from the Cloudinary library. Overrides live in Firestore (`site_media`) and can be reset anytime.
+- 📬 **Client Portal** (`/portal`) — clients sign in with Google to follow the briefs they've submitted.
+- 📩 **Contact pipeline** — `/contact` saves the brief first (Firestore + local JSON fallback), then sends Nodemailer SMTP emails and FCM push notifications to admins. Honeypot + per-IP rate limiting included.
+- 🤖 **AI chat** (`/api/ai/chat`) — admin-only, with an Inception → Agnes → Groq fallback chain.
+- 📱 **Flutter app** (`flutter_app/`) — admin preview with Google Sign-In, live briefs stream, FCM push, Cloudinary uploads. Signed release APK is built by GitHub Actions.
 
-`src/components/ui/kiln-pixel-heat-hero.tsx` adapts the supplied Kiln pixel-field
-idea for the Services page; the production component is in `src/components/ui/kiln-pixel-heat-hero.tsx`.
-It uses the existing `motion`, `lucide-react` and `@/lib/utils` `cn` helper, so no
-separate `cn` package or new provider is needed. The section omits the supplied
-placeholder testimonials, social links and availability claims. The canvas pauses
-when offscreen or hidden, honours reduced motion, and has play/pause and intensity
-controls. With JavaScript disabled, the content and links remain available over a
-static background. No images or externally loaded fonts are required.
+## 🧱 Tech stack
 
-## Text scroll reveal
+| Layer    | Tools                                                                 |
+| -------- | --------------------------------------------------------------------- |
+| Web      | Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 · Motion |
+| Backend  | Firebase Admin SDK (Auth, Firestore, FCM) · Cloudinary · Nodemailer SMTP |
+| Mobile   | Flutter (Android) — signed APK via GitHub Actions                     |
+| Hosting  | Vercel (production) · GitHub Actions CI (Web + APK)                   |
 
-`src/components/ui/text-scroll-reveal.tsx` contains the reusable word-by-word
-scroll effects; presets are exported by `src/components/ui/text-scroll-reveal.tsx`.
-The About and Process pages use the component without replacing the Home story.
-It uses `framer-motion`; TypeScript, Tailwind and the project's `@/components/ui`
-alias are already set up. Static text is rendered for reduced-motion users and
-without JavaScript. The scrollbar uses browser-native scrolling and will respect
-forced-colors mode. No images, additional providers, or icon assets are needed.
+## 🚀 Quick start
 
-## Demo workspace access
+**Prerequisites:** Node.js 22.x + npm.
 
-The access screen is an adaptation of the supplied ring animation in
-`src/components/ui/pro-sign-in-animation.tsx`, with an example in
-the workspace access component. The client portal is a static, fictional preview; it
-does not read the admin browser's local data. Never use these routes for actual
-client records until authentication, server-side authorization, a database and
-secure per-client access are implemented and reviewed. The UI uses existing
-Tailwind, TypeScript and lucide-react; no external image or animation CSS
-dependency is required.
+```bash
+npm ci
+cp .env.example .env.local   # fill in the values below
+npm run dev                  # → http://localhost:3000
+```
 
-## Poster footer
+**Checks before you push:**
 
-`src/components/ui/wild-hunt-footer.tsx` adapts the supplied Wild Hunt poster
-concept to Altraware; `wild-hunt-footer.tsx` contains the implementation. The live
-site passes its existing routes and contact details through `RevealFooter`.
-Props allow a wordmark, background image and optional cutout, tagline, side
-note, link columns, legal text, back-to-top link, preset and custom colors.
-The local studio image replaces the supplied embedded artwork. Two original
-inline tech SVGs are decorative; the optional canvas dither does not read image
-pixels. The footer remains readable without JavaScript and respects reduced
-motion. It uses existing React, Next.js and CSS modules; no new dependency is
-needed. TypeScript and Tailwind are already configured; shadcn CLI setup is
-explained above.
+```bash
+npm test            # node:test suite
+npm run lint        # ESLint
+npx tsc --noEmit    # typecheck
+npm run build       # production build
+```
 
-The two website service photographs are sourced from Unsplash (web development
-workspace: photo 1498050108023-c5249f4df085; wireframe sketch: photo
-1600132806608-231446b2e7af). They are illustrative stock photographs, not
-images of the Altraware team or its own work.
+## 🔐 Environment variables
 
-## Project brief acknowledgement email
+Copy `.env.example` to `.env.local` locally, and set the same variables in Vercel (Production + Preview).
 
-`/admin/email-preview` shows a fictional preview of the client acknowledgement;
-it sends nothing and stores no enquiry. `src/lib/email/project-received.ts`
-provides the subject, plain-text and escaped, responsive HTML versions ready to
-pass to a future server-side Nodemailer `sendMail`. The contact form currently
-prepares a WhatsApp message only; opening or sending it does not trigger this
-email. Nodemailer, SMTP credentials, an API and database are intentionally not
-configured yet.
+| Group          | Variables                                                                 |
+| -------------- | ------------------------------------------------------------------------- |
+| Site / SEO     | `NEXT_PUBLIC_SITE_URL`                                                    |
+| Cloudinary     | `CLOUDINARY_URL` · `CLOUDINARY_API_KEY` · `CLOUDINARY_API_SECRET` · `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` · `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |
+| Firebase (web) | `NEXT_PUBLIC_FIREBASE_API_KEY` · `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` · `NEXT_PUBLIC_FIREBASE_PROJECT_ID` · `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` · `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` · `NEXT_PUBLIC_FIREBASE_APP_ID` · `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` |
+| Firebase Admin | `FIREBASE_SERVICE_ACCOUNT_JSON` (server-only — required for Google Sign-In verification) |
+| Admin          | `ADMIN_MASTER_KEY` · `ADMIN_ALLOWED_EMAILS`                               |
+| SMTP           | `SMTP_HOST` · `SMTP_PORT` · `SMTP_SECURE` · `SMTP_USER` · `SMTP_PASS` · `SMTP_FROM` · `ADMIN_NOTIFICATION_EMAIL` |
+| AI engines     | `INCEPTION_API_KEY(S)` · `AGNES_API_KEY(S)` · `GROQ_API_KEY(S)` (base URL / model overrides in `.env.example`) |
+| Kill switch    | `DISABLE_ADMIN_DEMO=true` → `/admin` & `/portal` return 404               |
 
-When the backend is built, validate and store the brief server-side, then send
-the acknowledgement only after confirmed acceptance, to the validated address.
-Keep SMTP credentials and a verified sender on the server, add rate limiting,
-anti-spam and idempotency to prevent abuse/duplicate messages, handle delivery
-failures separately from persistence, and test actual rendering/deliverability
-with the chosen provider. Do not claim receipt or success before confirmation.
+## ☁️ Deployment
 
-The Process roadmap uses an AI-generated abstract route artwork as a decorative
-background; it does not depict a client project. The contact page's next-steps
-story reflects the current WhatsApp-only brief flow. Scroll-timeline effects are
-progressive enhancements with static, readable fallbacks.
+- 🚀 Push to `main` → **Vercel** production deploy (Node 22.x via `engines`). GitHub Actions **Web CI** runs lint, typecheck, tests & build on every push.
+- 🔑 **Firebase → Authentication → Authorized domains:** add `altra.tanzaniareach.com` and your `*.vercel.app` preview domain so Google Sign-In works on deployed URLs.
+- 📱 **Android:** Actions → **Build Altraware Signed Android APK** → download the `altraware-app-release-apk` artifact (`app-release.apk`).
 
-## Scroll-following SVG roadmap
+## 🖼️ Images & Google indexing
 
-`src/components/ui/svg-follow-scroll.tsx` is an Altraware adaptation of the
-provided Skiper19 example, in `src/components/ui/svg-follow-scroll.tsx`.
-`SvgFollowScroll` wraps the content whose height determines the drawing, accepts
-`children`, optional `className` and an optional SVG `path` using the 64×1000
-viewBox. The Process phases use it for a curving route. Framer Motion is already
-installed; no provider or external images are required. The route is decorative,
-and remains fully visible with reduced motion or without JavaScript. The path
-tracks scroll both forwards and backwards; phase navigation and text remain
-usable independently. `src/components/ui` is the existing shadcn-style component
-path; CLI setup instructions are above.
+- Every public image carries descriptive `alt` text, and `src/app/sitemap.ts` emits an **image sitemap** (`<image:image>` entries) covering the hero, founder, service, process and project imagery — so Google Images can discover and index the studio's pictures. 🖼️
+- `src/app/robots.ts` allows all crawlers — including **Googlebot-Image** — everywhere except `/admin` and `/portal`.
+- Site images are managed from `/admin/media` (Cloudinary cloud `oc8018um`); the default catalogue lives in `src/data/media-inventory.ts`.
 
-## Brand intro and search visibility
+## 🗂️ Project structure
 
-`src/components/ui/amour-sunrise-preloader.tsx` and its demo adapt the supplied
-sunrise idea into a short Altraware brand intro on Home, using the existing logo.
-It is decorative rather than a real progress meter: it doesn't wait for assets,
-hides no content from crawlers or no-JavaScript users, doesn't trap interaction,
-plays on each Home page load, and is
-skipped for reduced motion. `durationMs`, `word`, `caption`, and demo `loop`
-are optional; no additional dependencies, assets or providers are required.
+```
+src/
+  app/            → routes, pages & API endpoints (contact, media, admin, ai, portal)
+  components/ui/  → reusable UI + admin/portal screens
+  lib/server/     → firebase-admin, admin-auth, ai-router, mailer, media-store, briefs-store
+  lib/seo.ts      → SITE_URL, descriptions & page metadata helpers
+  data/           → altraware.ts (site content) · media-inventory.ts (image placements)
+flutter_app/      → Flutter admin app (Android APK via CI)
+firebase/         → firestore.rules
+tests/            → node:test suite (npm test)
+docs/             → audit & integration notes
+```
 
-The public pages have page-specific metadata, canonical paths, a 1200×630 social
-card, robots.txt and a sitemap (including relevant image URLs). The admin and
-portal previews remain noindex; Vercel preview deployments are also noindex.
-The URL shown in the user's deployment screenshot is the temporary default
-canonical origin. **Set `NEXT_PUBLIC_SITE_URL` to the final public origin in
-Vercel for production before indexing**, then redeploy. Do not set it to a
-preview domain. Submit `/sitemap.xml` in Google Search Console for that
-verified property and inspect key URLs and images after deployment. SEO tags
-and sitemaps cannot guarantee indexing or rankings. Real stock photos are
-identified above; decorative generated artwork is not presented as a client
-project. Check accessibility, actual search indexing, and social sharing with
-real browsers/crawlers after deployment.
+## 🔒 Security notes
 
-The original About iris photograph-and-dot reveal is restored ahead of the Faida
-story; the retail image is an AI-generated illustration, not a documentary
-photograph. Desktop opens the dot on scroll. Small screens, reduced-motion
-settings and no JavaScript show the same content as a static image section.
-The Process page uses bold scroll-drawn loops around the five phase cards,
-alongside the existing progress route. The loops start partially drawn and
-complete as each card enters the viewport; content and static paths do not
-depend on motion support. The original poster-stroke example remains in the
-reusable component.
+- Admin sessions are HMAC-SHA256 signed, HttpOnly, 7-day cookies; master-key comparison is constant-time.
+- Firestore rules: admin-allowlist writes, public read for `site_media` / `site_config`, deny-all catch-all.
+- Contact briefs: rate-limited (5 / 10 min / IP), honeypot field, input clamps, HTML-escaped emails.
+- Keep secrets server-only; in Vercel, store Cloudinary keys as **Sensitive** variables.
 
-## Flutter company app
+## 🤝 Contributing
 
-A separate local-demo Flutter app is in `flutter_app/`; see its README for
-platform setup and commands. It includes services, projects, pricing, process
-and a WhatsApp brief without a backend. The Next.js website remains independent.
+Small studio repo — branch off `main`, open a PR, and keep Web CI green (`npm test` before pushing). 🙏
 
-## Firebase preparation
+---
 
-The proposed web and Flutter admin architecture is documented in
-`docs/firebase-integration-plan.md`. The starter `firebase/firestore.rules` denies all client reads and writes. A future access policy must be designed, reviewed and tested with the Firebase emulator before use. Firebase is not connected or deployed; the
-website still uses its WhatsApp brief and the web admin remains a local-storage demo.
-The Flutter company app now includes a static admin design preview, not a
-secure login. No real customer records should be entered into either preview.
-
-On narrow screens the Home journey now begins with the orange
-brand-story chapters, followed by the existing static studio introduction;
-the desktop WebGL story is unchanged. The mobile illustration is an SVG
-interpretation rather than the desktop shader. Reduced-motion users keep the
-shorter static introduction, and the mobile chapters remain readable without
-JavaScript. Scroll effects are progressive enhancements.
-
-### Workspace sidebar
-
-The local demo workspace sidebar can be collapsed with the header control or
-Ctrl/⌘+B. On desktop, drag its edge (or use the focused separator's arrow keys)
-to resize it; Enter or double-click folds it. The width and folded state are
-stored in this browser only. On phones, use the menu button or swipe in from
-the left edge; swipe left, press Escape, or tap the backdrop to close it.
-This is an adaptation of the supplied Hairline sidebar interaction, not the
-Hairline registry component, and does not add accounts or synced workspaces.
-
-The acknowledgement email uses the Altraware logo from the public site over HTTPS;
-set `NEXT_PUBLIC_SITE_URL` to the public production origin before enabling sending.
-The local preview loads the logo from the same site. Some mail clients block
-remote images, so the wordmark and alt text remain visible as fallbacks.
-
-## Production-readiness notes
-
-- `/admin`, `/admin/workspace`, `/admin/email-preview`, and `/portal` are public fictional demos by default, not protected by a login. Set `DISABLE_ADMIN_DEMO=true` to disable them. Do not collect sensitive records in these demos.
-- Firebase is not connected and the checked-in rules deny all client access. Design and emulator-test any future rules before connecting real data; never let users assign their own admin claims.
-- `/privacy` and `/terms` describe the current demo flow and require owner/legal review before they are relied on as production policies. Configure retention, vendors and a process for requests before handling real enquiries.
-- Robots exclusions are crawler instructions, not access control. The sitemap contains only public routes.
-- The WhatsApp brief stays in browser memory until the visitor opens WhatsApp and explicitly sends it. The acknowledgement checkbox starts unchecked; it is not a substitute for legal review.
-- Local illustrations use WebP and image containers reserve layout space. This does not establish zero CLS: measure real pages and devices with Lighthouse/field metrics before release.
+<p align="center">Made with ❤️ in Dar es Salaam · © 2026 Altraware Technology</p>
