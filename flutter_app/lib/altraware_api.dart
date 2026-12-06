@@ -104,4 +104,29 @@ class AltrawareApi {
       throw Exception(data['error']?.toString() ?? 'Push failed');
     }
   }
+
+  static Future<({String content, String provider, String model})> askAi(
+    List<Map<String, String>> messages,
+  ) async {
+    final headers = await _authHeaders();
+    if (headers.isEmpty) {
+      throw Exception('Sign in to use live AI.');
+    }
+    final res = await http
+        .post(
+          Uri.parse('$baseUrl/api/ai/chat'),
+          headers: {...headers, 'Content-Type': 'application/json'},
+          body: jsonEncode({'messages': messages}),
+        )
+        .timeout(const Duration(seconds: 25));
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    if (res.statusCode != 200 || data['ok'] != true) {
+      throw Exception(data['error']?.toString() ?? 'AI request failed (${res.statusCode})');
+    }
+    return (
+      content: data['content']?.toString() ?? '',
+      provider: data['provider']?.toString() ?? 'ai',
+      model: data['model']?.toString() ?? '',
+    );
+  }
 }

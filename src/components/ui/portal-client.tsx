@@ -1,0 +1,253 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
+import { SITE_INFO } from "@/data/altraware";
+import { getFirebaseClientAuth, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
+import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
+import { STAGGER } from "@/lib/motion";
+import styles from "@/app/portal/portal.module.css";
+
+type ClientBrief = {
+  id: string;
+  name: string;
+  projectType: string;
+  budget: string;
+  timeline: string;
+  notes: string;
+  createdAt: string;
+};
+
+const stages = [
+  { title: "Discovery & scope", detail: "We define the problem, goals and project plan together.", state: "Complete" },
+  { title: "Design & prototype", detail: "Review the proposed direction and share feedback.", state: "In review" },
+  { title: "Build & test", detail: "The approved experience becomes a working product.", state: "Upcoming" },
+  { title: "Launch & handover", detail: "We prepare the launch and hand over the essentials.", state: "Upcoming" },
+];
+
+export function PortalClient() {
+  const [user, setUser] = useState<User | null>(null);
+  const [briefs, setBriefs] = useState<ClientBrief[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const auth = getFirebaseClientAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) {
+        setBriefs([]);
+        return;
+      }
+      setLoading(true);
+      try {
+        const token = await nextUser.getIdToken();
+        const res = await fetch("/api/portal/briefs", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { briefs?: ClientBrief[] };
+          setBriefs(data.briefs || []);
+        }
+      } catch {
+        // Non-blocking
+      } finally {
+        setLoading(false);
+      }
+    });
+  }, []);
+
+  async function handleGoogleLogin() {
+    setError("");
+    setLoading(true);
+    try {
+      await signInWithGooglePopup();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not sign in with Google.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <Link href="/#top" className={styles.brand}>
+          <span><img src="/altraware-logo.png" width="32" height="23" alt="" /></span>
+          altraware<strong>.</strong>
+        </Link>
+        <div>
+          <span className={styles.demoTag}>{user ? user.email : "CLIENT PORTAL"}</span>
+          <Link href="/admin" className={styles.back}>
+            <ArrowLeft size={16} /> Workspace access
+          </Link>
+        </div>
+      </header>
+
+      <main className={styles.main}>
+        {user ? (
+          <div className={styles.notice} style={{ background: "#edf8f1", borderColor: "#9bd7b2", color: "#155734", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <ShieldCheck size={18} />
+              <p>
+                <strong>Signed in as {user.displayName || user.email}.</strong> Showing briefs linked to <code>{user.email}</code>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void signOutFirebaseClient()}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "7px 12px",
+                borderRadius: 9,
+                border: "1px solid #9bd7b2",
+                background: "#fff",
+                color: "#155734",
+                fontWeight: 600,
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              <LogOut size={13} /> Sign out
+            </button>
+          </div>
+        ) : (
+          <div className={styles.notice} style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
+            <p>
+              <strong>Client Sign In.</strong> Sign in with the Google account you used on your project brief to view your submissions and progress.
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleGoogleLogin()}
+              disabled={loading}
+              style={{
+                padding: "9px 16px",
+                borderRadius: 10,
+                border: 0,
+                background: "#141719",
+                color: "#fff",
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: "pointer",
+              }}
+            >
+              {loading ? "Signing in..." : "Sign in with Google"}
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" style={{ color: "#b91c1c", fontSize: 13, marginTop: 10 }}>
+            {error}
+          </p>
+        )}
+
+        <div className={styles.hero}>
+          <div>
+            <p className={styles.kicker}>{user ? "YOUR CLIENT SPACE" : "CLIENT SPACE · ALTRAWARE"}</p>
+            <h1 aria-label="Karibu. Let’s make progress.">
+              <MaskedLineReveal onMount lines={["Karibu.", <span key="progress" className={styles.heroAccent}>Let’s make progress.</span>]} />
+            </h1>
+            <p>A clearer view of the journey, from the first brief to the final handover.</p>
+          </div>
+          <div className={styles.heroMark} aria-hidden="true">
+            <svg viewBox="0 0 180 180" fill="none">
+              <circle cx="90" cy="90" r="68" />
+              <circle cx="90" cy="90" r="43" />
+              <path d="M22 90h136M90 22v136M42 42l96 96M138 42L42 138" />
+              <circle cx="90" cy="90" r="6" />
+            </svg>
+          </div>
+        </div>
+
+        <StaggerGroup className={styles.grid} stagger={STAGGER.base}>
+          <StaggerItem>
+            <section className={styles.project}>
+              <div className={styles.cardTop}>
+                <span>01 / {user ? "YOUR SUBMISSIONS" : "PROJECT OVERVIEW"}</span>
+                <span className={styles.status}>{user ? `${briefs.length} BRIEF(S)` : "PREVIEW"}</span>
+              </div>
+              {user && briefs.length > 0 ? (
+                <>
+                  <h2>{briefs[0].projectType}</h2>
+                  <p>{briefs[0].notes || "Your project brief has been received by the Altraware team."}</p>
+                  <div className={styles.projectMeta}>
+                    <div><span>BUDGET</span><strong>{briefs[0].budget || "—"}</strong></div>
+                    <div><span>TIMELINE</span><strong>{briefs[0].timeline || "—"}</strong></div>
+                    <div><span>SUBMITTED</span><strong>{new Date(briefs[0].createdAt).toLocaleDateString()}</strong></div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2>{user ? "No briefs found for this email yet" : "Example website project"}</h2>
+                  <p>
+                    {user
+                      ? "Submit a project brief on /contact using this email address and it will appear here automatically."
+                      : "Sign in with Google above or start a new brief to track your project milestones here."}
+                  </p>
+                  <div className={styles.projectMeta}>
+                    <div><span>PROJECT TYPE</span><strong>Website / App</strong></div>
+                    <div><span>CURRENT PHASE</span><strong>Discovery &amp; scope</strong></div>
+                    <div><span>ACCESS</span><strong>{user ? "Authenticated" : "Guest"}</strong></div>
+                  </div>
+                </>
+              )}
+            </section>
+          </StaggerItem>
+
+          <StaggerItem>
+            <aside className={styles.support}>
+              <span className={styles.kicker}>NEED A HAND?</span>
+              <h2>Let’s talk about your project.</h2>
+              <p>For a real enquiry, reach our team through the project brief or WhatsApp.</p>
+              <Link href="/contact" className={styles.primary}>
+                Start a project <ArrowUpRight size={17} />
+              </Link>
+              <a href={SITE_INFO.whatsappUrl} target="_blank" rel="noreferrer" className={styles.secondary}>
+                <MessageCircle size={16} /> WhatsApp our team
+              </a>
+            </aside>
+          </StaggerItem>
+        </StaggerGroup>
+
+        <section className={styles.timeline}>
+          <div className={styles.timelineHead}>
+            <div>
+              <p className={styles.kicker}>THE JOURNEY</p>
+              <h2>Every step, in view.</h2>
+            </div>
+            <Link href="/process">
+              Explore our process <ArrowRight size={16} />
+            </Link>
+          </div>
+          <StaggerGroup as="ul" className={styles.stageList} stagger={STAGGER.base}>
+            {stages.map((stage, index) => (
+              <StaggerItem as="li" className={index === 1 ? styles.activeStage : undefined} key={stage.title}>
+                <div className={`${styles.stageIcon} ${index === 0 ? styles.done : ""}`}>
+                  {index === 0 ? <Check size={17} /> : <Circle size={13} />}
+                </div>
+                <div>
+                  <span className={styles.stageNumber}>{String(index + 1).padStart(2, "0")} · {stage.state}</span>
+                  <h3>{stage.title}</h3>
+                  <p>{stage.detail}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+        </section>
+
+        <div className={styles.end}>
+          <span>ALTRAWARE TECHNOLOGY · DAR ES SALAAM</span>
+          <Link href="/admin">
+            Workspace access <ArrowUpRight size={14} />
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+}

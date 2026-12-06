@@ -56,6 +56,12 @@ export function AdminBackendPanel() {
   const [aiSummary, setAiSummary] = useState<{ total: number; valid: number; rateLimited: number; invalid: number; errors: number } | null>(null);
   const [testingEmail, setTestingEmail] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
+  const [chatProvider, setChatProvider] = useState<"" | "inception" | "agnes" | "groq">("");
+  const [chatInput, setChatInput] = useState("");
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatMessages, setChatMessages] = useState<Array<{ role: "user" | "assistant"; content: string; meta?: string }>>([
+    { role: "assistant", content: "Habari! I'm connected to your Inception, Agnes, and Groq pools. Ask me to draft a client email, quote, or system plan." },
+  ]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -138,6 +144,39 @@ export function AdminBackendPanel() {
       setError("Network error while testing AI keys.");
     } finally {
       setTestingAi(false);
+    }
+  }
+
+  async function sendChat() {
+    const prompt = chatInput.trim();
+    if (!prompt || chatBusy) return;
+    setChatInput("");
+    const nextHistory = [...chatMessages, { role: "user" as const, content: prompt }];
+    setChatMessages(nextHistory);
+    setChatBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextHistory.map((m) => ({ role: m.role, content: m.content })),
+          preferredProvider: chatProvider || undefined,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; content?: string; provider?: string; model?: string; keyMask?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "AI chat request failed.");
+      } else {
+        setChatMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: data.content || "", meta: `${data.provider} · ${data.model} (${data.keyMask})` },
+        ]);
+      }
+    } catch {
+      setError("Network error while contacting AI studio.");
+    } finally {
+      setChatBusy(false);
     }
   }
 
@@ -263,6 +302,53 @@ export function AdminBackendPanel() {
               </div>
             </div>
           )}
+
+          <div className={s.backupBox} style={{ margin: 0 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>Studio AI Assistant (Live API Keys)</h3>
+              <select
+                value={chatProvider}
+                onChange={(e) => setChatProvider(e.target.value as "" | "inception" | "agnes" | "groq")}
+                style={{ padding: "5px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              >
+                <option value="">Auto Fallback (Inception → Agnes → Groq)</option>
+                <option value="inception">Inception (Mercury 2.5)</option>
+                <option value="agnes">Agnes AI (3.0 Flash)</option>
+                <option value="groq">Groq (GPT-OSS 20B)</option>
+              </select>
+            </div>
+            <div style={{ display: "grid", gap: 8, maxHeight: 260, overflow: "auto", marginBottom: 10 }}>
+              {chatMessages.map((m, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: "9px 12px",
+                    borderRadius: 10,
+                    fontSize: 13,
+                    lineHeight: 1.5,
+                    background: m.role === "user" ? "#141719" : "rgba(0,0,0,0.04)",
+                    color: m.role === "user" ? "#fff" : "inherit",
+                  }}
+                >
+                  <div style={{ whiteSpace: "pre-wrap" }}>{m.content}</div>
+                  {m.meta && <div style={{ fontSize: 10, opacity: 0.7, marginTop: 4 }}>{m.meta}</div>}
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void sendChat(); } }}
+                placeholder="Ask AI to draft a proposal, email, or estimate..."
+                style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: 10, border: "1px solid #d5c8bc", fontSize: 13 }}
+              />
+              <button type="button" className={s.primary} disabled={chatBusy || !chatInput.trim()} onClick={() => void sendChat()}>
+                <Send size={14} /> {chatBusy ? "..." : "Ask AI"}
+              </button>
+            </div>
+          </div>
 
           <div className={s.backupBox} style={{ margin: 0 }}>
             <h3>Submitted Contact Briefs ({briefs.length})</h3>

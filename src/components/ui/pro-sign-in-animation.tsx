@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, ImageIcon, KeyRound, Lock, LogOut, Mail, ShieldCheck, Users } from "lucide-react";
+import { signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "./kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
 import styles from "./pro-sign-in-animation.module.css";
@@ -70,10 +71,38 @@ export function Component() {
     }
   }
 
+  async function handleGoogleSignIn() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { idToken } = await signInWithGooglePopup();
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        await signOutFirebaseClient().catch(() => {});
+        setError(data.error || "Google account is not authorized for Admin.");
+      } else {
+        setAuthenticated(true);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in cancelled or failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSignOut() {
     setBusy(true);
     try {
-      await fetch("/api/admin/auth", { method: "DELETE" });
+      await Promise.all([
+        fetch("/api/admin/auth", { method: "DELETE" }),
+        signOutFirebaseClient().catch(() => {}),
+      ]);
       setAuthenticated(false);
     } finally {
       setBusy(false);
@@ -190,64 +219,94 @@ export function Component() {
             </div>
           </>
         ) : (
-          <form onSubmit={handleSignIn} style={{ marginTop: 24, display: "grid", gap: 12 }}>
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "0 14px",
-                minHeight: 52,
-                borderRadius: 14,
-                border: "1px solid #ffffff30",
-                background: "#151719e8",
-              }}
-            >
-              <KeyRound size={18} style={{ color: "#ff9b71", flexShrink: 0 }} />
-              <input
-                type="password"
-                value={masterKey}
-                onChange={(e) => setMasterKey(e.target.value)}
-                placeholder="Enter ADMIN_MASTER_KEY"
-                autoComplete="current-password"
-                style={{
-                  width: "100%",
-                  background: "transparent",
-                  border: 0,
-                  outline: 0,
-                  color: "#fff",
-                  fontSize: 15,
-                }}
-              />
-            </label>
-            {error && (
-              <p role="alert" style={{ margin: 0, color: "#fca5a5", fontSize: 13 }}>
-                {error}
-              </p>
-            )}
+          <div style={{ marginTop: 24, display: "grid", gap: 14 }}>
             <button
-              type="submit"
+              type="button"
+              onClick={handleGoogleSignIn}
               disabled={busy || authenticated === null}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 8,
-                minHeight: 48,
+                gap: 10,
+                minHeight: 50,
                 borderRadius: 14,
-                border: 0,
-                background: "#e84a27",
-                color: "#fff",
+                border: "1px solid #ffffff38",
+                background: "#fff",
+                color: "#141719",
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: busy ? "wait" : "pointer",
               }}
             >
-              <Lock size={16} />
-              {busy ? "Verifying..." : "Unlock Admin Console"}
+              <span>Continue with Google (Team Account)</span>
             </button>
-            <p className={styles.caption}>Server-verified session cookie · Protected by ADMIN_MASTER_KEY.</p>
-          </form>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#9e948e", fontSize: 11 }}>
+              <span style={{ flex: 1, height: 1, background: "#ffffff20" }} />
+              <span>OR MASTER KEY</span>
+              <span style={{ flex: 1, height: 1, background: "#ffffff20" }} />
+            </div>
+
+            <form onSubmit={handleSignIn} style={{ display: "grid", gap: 12 }}>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "0 14px",
+                  minHeight: 52,
+                  borderRadius: 14,
+                  border: "1px solid #ffffff30",
+                  background: "#151719e8",
+                }}
+              >
+                <KeyRound size={18} style={{ color: "#ff9b71", flexShrink: 0 }} />
+                <input
+                  type="password"
+                  value={masterKey}
+                  onChange={(e) => setMasterKey(e.target.value)}
+                  placeholder="Enter ADMIN_MASTER_KEY"
+                  autoComplete="current-password"
+                  style={{
+                    width: "100%",
+                    background: "transparent",
+                    border: 0,
+                    outline: 0,
+                    color: "#fff",
+                    fontSize: 15,
+                  }}
+                />
+              </label>
+              {error && (
+                <p role="alert" style={{ margin: 0, color: "#fca5a5", fontSize: 13 }}>
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={busy || authenticated === null}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  minHeight: 48,
+                  borderRadius: 14,
+                  border: 0,
+                  background: "#e84a27",
+                  color: "#fff",
+                  fontWeight: 700,
+                  fontSize: 14,
+                  cursor: busy ? "wait" : "pointer",
+                }}
+              >
+                <Lock size={16} />
+                {busy ? "Verifying..." : "Unlock with Master Key"}
+              </button>
+              <p className={styles.caption}>Authorized Google team emails or ADMIN_MASTER_KEY.</p>
+            </form>
+          </div>
         )}
       </main>
 
