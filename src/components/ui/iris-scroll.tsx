@@ -1,5 +1,7 @@
 "use client";
 
+import { useMediaUrl } from "@/components/ManagedMedia";
+
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 export type IrisPhoto = { src: string; alt: string };
@@ -47,6 +49,7 @@ export function IrisScroll({
   weight = 600,
   className = "",
 }: Props) {
+  const mediaImage = useMediaUrl("about-retail", image.src);
   const enabled = useSyncExternalStore(subscribeIris, irisEnabled, irisServer);
   const host = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -209,7 +212,7 @@ export function IrisScroll({
 
   if (!enabled) return <section style={{ background: ground, color: ink }} className={`relative ${className}`}>
     <div className="px-6 pt-16 pb-8 text-center"><p className="mx-auto max-w-[16ch] text-[clamp(2.4rem,7vw,5rem)] leading-[1.05] tracking-[-.05em]" style={{ fontWeight: weight }}>{text}</p></div>
-    <div className="relative min-h-[560px] overflow-hidden"><img src={image.src} alt={image.alt} className="absolute inset-0 size-full object-cover"/><div className="relative min-h-[560px]">{children}</div></div>
+    <div className="relative min-h-[560px] overflow-hidden"><img src={mediaImage} alt={image.alt} className="absolute inset-0 size-full object-cover"/><div className="relative min-h-[560px]">{children}</div></div>
   </section>;
 
   return (
@@ -228,7 +231,7 @@ export function IrisScroll({
           {/* eslint-disable-next-line @next/next/no-img-element -- sized and moved by hand */}
           <img
             ref={photo}
-            src={image.src}
+            src={mediaImage}
             alt={image.alt}
             className="absolute inset-0 size-full object-cover will-change-transform"
           />

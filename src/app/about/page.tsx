@@ -1,3 +1,5 @@
+
+import { ManagedImage } from "@/components/ManagedMedia";
 import { pageSeo } from "@/lib/seo";
 import React from "react";
 import Link from "next/link";
@@ -141,10 +143,10 @@ export default function AboutPage() {
           </h2>
 
           <div className="mt-12 grid gap-12 md:grid-cols-2">
-            {FOUNDERS.map((founder) => (
+            {FOUNDERS.map((founder, founderIndex) => (
               <article key={founder.name}>
                 <EditorialFrame className={styles.portrait}>
-                  <img
+                  <ManagedImage placementId={`founder-${founderIndex + 1}`}
                     src={founder.image}
                     alt={`Portrait of ${founder.name}`} loading="lazy" decoding="async"
                     className={styles.portraitImage}
@@ -232,23 +234,23 @@ export default function AboutPage() {
             </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { src: SITE_INFO.streetImage, label: "Dar es Salaam commerce" },
+                { id: "about-retail", src: SITE_INFO.streetImage, label: "Dar es Salaam commerce" },
                 {
-                  src: SITE_INFO.communityImage,
+                  id: "about-community", src: SITE_INFO.communityImage,
                   label: "Engineering & product studio",
                 },
                 {
-                  src: SITE_INFO.analyticsImage,
+                  id: "about-analytics", src: SITE_INFO.analyticsImage,
                   label: "Analytics that owners read",
                 },
                 {
-                  src: "https://res.cloudinary.com/oc8018um/image/upload/f_auto,q_auto,w_840,dpr_auto/v1791497492/faidahq.png",
+                  id: "project-faida-pos", src: "https://res.cloudinary.com/oc8018um/image/upload/f_auto,q_auto,w_840,dpr_auto/v1791497492/faidahq.png",
                   label: "Faida POS Terminal & Dashboard",
                 },
               ].map((photo) => (
                 <figure key={photo.label} className="m-0">
                   <EditorialFrame parallax className="aspect-[4/3] bg-[var(--bg-muted)]">
-                    <img
+                    <ManagedImage placementId={photo.id}
                       src={photo.src}
                       alt={photo.label} loading="lazy" decoding="async"
                       className={styles.galleryImage}

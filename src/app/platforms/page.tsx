@@ -1,3 +1,5 @@
+
+import { ManagedImage } from "@/components/ManagedMedia";
 import { PlatformUnfold, WorkApertureMedia, ScrollSpin } from "@/components/ui/scroll-choreography";
 import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
@@ -31,7 +33,7 @@ export default function PlatformsPage() {
         <div className={styles.sectionIntro}><div><p className={styles.eyebrow}>THE COLLECTION / 02</p><ScrollHeading first="Made to be" accent="useful." /></div><p>Two different places of work. One shared idea: technology should make the everyday simpler.</p></div>
         <HairlineDraw />
         <article id="faida" className={styles.product}>
-          <PlatformUnfold className={`${styles.visual} ${styles.faidaVisual}`}><span className={styles.visualTop}>ALTRAWARE / 01 <span>RETAIL</span></span><div className={styles.screenFrame}><WorkApertureMedia className={styles.screenImage}>{faida && <img src={faida.image} alt="Preview of the Faida POS website" loading="lazy" decoding="async"/>}</WorkApertureMedia></div><div className={styles.visualBottom}><span>FAIDA POS</span><span>MADE FOR THE<br/>EVERYDAY SALE</span></div></PlatformUnfold>
+          <PlatformUnfold className={`${styles.visual} ${styles.faidaVisual}`}><span className={styles.visualTop}>ALTRAWARE / 01 <span>RETAIL</span></span><div className={styles.screenFrame}><WorkApertureMedia className={styles.screenImage}>{faida && <ManagedImage placementId="project-faida-pos" src={faida.image} alt="Preview of the Faida POS website" loading="lazy" decoding="async"/>}</WorkApertureMedia></div><div className={styles.visualBottom}><span>FAIDA POS</span><span>MADE FOR THE<br/>EVERYDAY SALE</span></div></PlatformUnfold>
           <div className={styles.productCopy}><div><p className={styles.productNumber}>01 / RETAIL OPERATIONS</p><h3><MaskedLineReveal lines={[<>Faida POS<span>.</span></>]} /></h3><p className={styles.productLead}>A better day at the counter.</p><p className={styles.description}>Keep sales and day-to-day shop operations together in a system designed for the way businesses work here.</p><StaggerGroup as="ul"><StaggerItem as="li"><Check size={16}/> Sales and checkout in one place</StaggerItem><StaggerItem as="li"><Check size={16}/> Designed with local payment workflows in mind</StaggerItem><StaggerItem as="li"><Check size={16}/> Built for unreliable connectivity</StaggerItem></StaggerGroup></div><div className={styles.actions}><a className={styles.primary} href={SITE_INFO.faidaLiveUrl} target="_blank" rel="noreferrer">Open Faida web app <ArrowUpRight size={17}/></a><a className={styles.secondary} href={SITE_INFO.faidaApkUrl}>Download Android APK <ArrowDownToLine size={17}/></a></div><p className={styles.actionNote}>Android download: install only if you trust the source and your device permits APK installation.</p></div>
         </article>
         <HairlineDraw />

@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage, useMediaUrl } from "@/components/ManagedMedia";
+
 import React, { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAGGER } from "@/lib/motion";
 import { motion, useAnimation, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
@@ -41,6 +43,7 @@ const PORTAL_COPY = {
 };
 
 export function Journey() {
+  const journeyImage = useMediaUrl("home-journey", "/images/dar-studio-journey.webp");
   const mobileHero = useRef<HTMLElement>(null);
   const mobilePortal = useRef<HTMLElement>(null);
   const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -117,12 +120,12 @@ export function Journey() {
     const sync = () => {
       stop?.();
       stop = undefined;
-      if (!media.matches) stop = startJourney(parts, HERO_WORD, "/images/dar-studio-journey.webp");
+      if (!media.matches) stop = startJourney(parts, HERO_WORD, journeyImage);
     };
     sync();
     media.addEventListener("change", sync);
     return () => { media.removeEventListener("change", sync); stop?.(); };
-  }, []);
+  }, [journeyImage]);
 
   return (
     <div id="top">
@@ -152,7 +155,7 @@ export function Journey() {
       </section>
     </div>
     <section className={styles.staticHero} aria-label="Altraware Technology">
-      <div className={styles.staticTop}><Link href="/#top" className={styles.staticBrand}><img src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware<span>.</span></span></Link><div className={styles.staticNav}><Link href="/services">Services</Link><Link href="/impact">Our work</Link></div><ThemeControl/><MobileMenu pathname="/" extended/></div>
+      <div className={styles.staticTop}><Link href="/#top" className={styles.staticBrand}><ManagedImage placementId="brand-logo" src="/altraware-logo.png" alt="" width="34" height="25"/><span>altraware<span>.</span></span></Link><nav className={styles.staticNav} aria-label="Primary navigation"><Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/platforms">Platforms</Link><Link href="/impact">Our work</Link><Link href="/pricing">Pricing</Link><Link href="/process">Process</Link><Link href="/contact">Contact</Link></nav><ThemeControl/><MobileMenu pathname="/" extended/></div>
       <div className={styles.staticBody}><p className={styles.staticEyebrow}>DAR ES SALAAM · TANZANIA</p><h1>Ideas made<br/><span>for real life.</span></h1><p>Websites, apps and business systems shaped around the people who use them.</p><div className={styles.staticActions}><Link href="/contact">Start a project <ArrowUpRight size={17}/></Link><a href="#app">Explore the studio <ArrowDown size={17}/></a></div></div>
       <div className={styles.staticBottom}><span>01 / IDEAS MADE FOR REAL LIFE</span><span>SCROLL TO EXPLORE ↓</span></div>
       <svg className={styles.staticArt} viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="120" cy="120" r="96"/><circle cx="120" cy="120" r="60"/><path d="M24 120h192M120 24v192M52 52l136 136M188 52L52 188"/><circle cx="120" cy="120" r="9"/></svg>

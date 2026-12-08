@@ -3,6 +3,7 @@ import { isAdminAuthenticated } from "@/lib/server/admin-auth";
 import {
   clearMediaOverride,
   getMergedMediaInventory,
+  getCloudinaryAsset,
   listCloudinaryAssets,
   setMediaOverride,
 } from "@/lib/server/media-store";
@@ -11,7 +12,12 @@ import { MEDIA_INVENTORY } from "@/data/media-inventory";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const includeLibrary = searchParams.get("includeLibrary") === "1";
-  const items = await getMergedMediaInventory();
+  let items: Awaited<ReturnType<typeof getMergedMediaInventory>>;
+  try { items = await getMergedMediaInventory(); }
+  catch (error) {
+    console.error("Media inventory unavailable:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({ ok: false, error: "Media storage unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const authenticated = await isAdminAuthenticated();
 
   let library: Awaited<ReturnType<typeof listCloudinaryAssets>> = [];
@@ -32,7 +38,7 @@ export async function GET(request: Request) {
     items,
     library,
     libraryError,
-  });
+  }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }
 
 export async function PATCH(request: Request) {
@@ -49,7 +55,7 @@ export async function PATCH(request: Request) {
     };
 
     const placementId = body.placementId?.trim();
-    if (!placementId || !MEDIA_INVENTORY.some((m) => m.id === placementId)) {
+    if (!placementId || !MEDIA_INVENTORY.some((m) => m.id === placementId && m.editable !== false)) {
       return NextResponse.json({ ok: false, error: "Unknown placementId." }, { status: 400 });
     }
 
@@ -59,16 +65,12 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ ok: true, item: items.find((i) => i.id === placementId) });
     }
 
-    const url = body.url?.trim();
-    if (!url || !/^https?:\/\//i.test(url)) {
-      return NextResponse.json({ ok: false, error: "Valid HTTPS image URL is required." }, { status: 400 });
+    const publicId = body.publicId?.trim();
+    if (!publicId || publicId.length > 512) {
+      return NextResponse.json({ ok: false, error: "A Cloudinary asset ID is required." }, { status: 400 });
     }
-
-    await setMediaOverride(placementId, {
-      url,
-      publicId: body.publicId?.trim(),
-      updatedAt: new Date().toISOString(),
-    });
+    const asset = await getCloudinaryAsset(publicId);
+    await setMediaOverride(placementId, asset);
     const items = await getMergedMediaInventory();
     return NextResponse.json({ ok: true, item: items.find((i) => i.id === placementId) });
   } catch (err) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage } from "@/components/ManagedMedia";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -30,7 +32,7 @@ export function HomeMobileHeader() {
   }, []);
   const light = inStudio && theme === "light";
   return <header className={`${styles.header} ${light ? styles.light : ""} ${inStudio ? styles.inStudio : ""}`}>
-    <Link href="/#top" className={styles.brand} aria-label="Altraware home"><span className={styles.logo}><img src="/altraware-logo.png" alt="" width="34" height="25"/></span><span className={styles.wordmark}>altraware</span></Link>
+    <Link href="/#top" className={styles.brand} aria-label="Altraware home"><span className={styles.logo}><ManagedImage placementId="brand-logo" src="/altraware-logo.png" alt="" width="34" height="25"/></span><span className={styles.wordmark}>altraware</span></Link>
     <div className={styles.actions}>
       <ThemeControl />
       {inStudio && <Link href="/contact" className={styles.cta}>Start project <ArrowUpRight size={14}/></Link>}

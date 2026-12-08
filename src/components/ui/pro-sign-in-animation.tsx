@@ -61,6 +61,7 @@ export function Component() {
           setError(data.error || `Server error (${res.status}) during Google sign-in.`);
         } else {
           setAuthenticated(true);
+          window.dispatchEvent(new Event("altraware:admin-session"));
           setShowWelcomeToast(true);
         }
       })
@@ -118,6 +119,7 @@ export function Component() {
         );
       } else {
         setAuthenticated(true);
+          window.dispatchEvent(new Event("altraware:admin-session"));
         setShowWelcomeToast(true);
         setMasterKey("");
       }
@@ -151,6 +153,7 @@ export function Component() {
         );
       } else {
         setAuthenticated(true);
+          window.dispatchEvent(new Event("altraware:admin-session"));
         setShowWelcomeToast(true);
       }
     } catch (err) {
@@ -243,7 +246,7 @@ export function Component() {
               >
                 <ShieldCheck size={19} aria-hidden="true" />
                 <p>
-                  <strong>Admin session active.</strong> Workspace &amp; tools unlocked.
+                  <strong>Admin session active.</strong> Workspace &amp; tools unlocked for 10 minutes.
                 </p>
               </div>
             )}

@@ -1,3 +1,5 @@
+
+import { ManagedImage } from "@/components/ManagedMedia";
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -19,7 +21,7 @@ export function AboutIrisShowcase() {
         <StaggerItem><div className={styles.links}><Link href="/platforms#faida">Explore Faida POS <ArrowUpRight size={16}/></Link><a href={faida.liveUrl} target="_blank" rel="noreferrer">Visit the live site <ArrowUpRight size={16}/></a></div></StaggerItem>
       </StaggerGroup>
       <figure className={styles.visual}>
-        <EditorialFrame className={styles.imageFrame} parallax><img src={faida.image} alt="Preview of the Faida POS website" loading="lazy" decoding="async"/></EditorialFrame>
+        <EditorialFrame className={styles.imageFrame} parallax><ManagedImage placementId="project-faida-pos" src={faida.image} alt="Preview of the Faida POS website" loading="lazy" decoding="async"/></EditorialFrame>
         <HairlineDraw className={styles.captionRule} style={{ background: "rgba(255,255,255,0.22)" }} />
         <figcaption><span>01 / BUILT IN DAR ES SALAAM</span><strong>Faida POS</strong><span>Retail tools for everyday work ↗</span></figcaption>
       </figure>

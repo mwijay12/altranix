@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage } from "@/components/ManagedMedia";
+
 import { WorkAperture, WorkApertureMedia, WorkApertureMark } from "@/components/ui/scroll-choreography";
 import React, { useEffect, useRef, useState } from "react";
 import { DURATION, EASE_OUT, SPRING_SNAPPY, STAGGER } from "@/lib/motion";
@@ -119,7 +121,7 @@ export default function ImpactPage() {
             {visibleProjects.map((project) => (
               <motion.article layout={!reduced} key={project.id} className={styles.project} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, scale: .98 }} transition={reduced ? { duration: 0 } : { duration: DURATION.ui, ease: EASE_OUT }}>
                 <WorkAperture className={styles.media}>
-                  <WorkApertureMedia className={styles.imageFrame}><img src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} /></WorkApertureMedia>
+                  <WorkApertureMedia className={styles.imageFrame}><ManagedImage placementId={`project-${project.id}`} src={project.image} alt={`${project.title} — ${project.category} project by Altraware`} loading="lazy" decoding="async" className={styles.image} /></WorkApertureMedia>
                   <span className={styles.number}>{project.number} / {project.category}</span>
                   <WorkApertureMark className={styles.graphic}><svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="29"/><path d="M44 4v18M44 66v18M4 44h18M66 44h18M30 44h28M44 30v28"/></svg></WorkApertureMark>
                 </WorkAperture>
@@ -189,13 +191,13 @@ export default function ImpactPage() {
           </p>
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {SECTORS.map((sec) => (
+            {SECTORS.map((sec, sectorIndex) => (
               <div
                 key={sec.name}
                 className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
               >
                 <EditorialFrame parallax className="aspect-[16/10]">
-                  <img
+                  <ManagedImage placementId={`sector-${sectorIndex + 1}`}
                     src={sec.image}
                     alt={sec.name} loading="lazy" decoding="async"
                     className="h-full w-full object-cover"
@@ -290,7 +292,7 @@ export default function ImpactPage() {
             </div>
 
             <div className="mt-5 aspect-[16/9] overflow-hidden rounded-2xl bg-[var(--bg-muted)]">
-              <img
+              <ManagedImage placementId={`project-${selectedProject.id}`}
                 src={selectedProject.image}
                 alt={selectedProject.title}
                 className="h-full w-full object-contain"

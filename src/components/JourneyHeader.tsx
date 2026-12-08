@@ -1,3 +1,5 @@
+
+import { ManagedImage } from "@/components/ManagedMedia";
 import React, { type Ref } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -18,7 +20,7 @@ export function JourneyHeader({ ref }: { ref: Ref<HTMLElement> }) {
 
       <a className={styles.brand} href="#top" aria-label="Altraware home">
         <span className={styles.logoPlate}>
-          <img
+          <ManagedImage placementId="brand-logo"
             src="/altraware-logo.png"
             alt="Altraware"
             width="36"

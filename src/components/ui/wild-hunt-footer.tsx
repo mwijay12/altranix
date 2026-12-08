@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage, useMediaUrl } from "@/components/ManagedMedia";
+
 import React, { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
@@ -78,6 +80,7 @@ function TechArt() {
 
 /** Altraware adaptation of the supplied poster footer: normal-flow, working links and no fixed-height mobile clipping. */
 export default function WildHuntFooter({ wordmark = "altraware", image, tagline = "Mizizi ya nyumbani. Ufundi wa dunia.", sideNote = "DAR ES SALAAM · TANZANIA", columns, colophon = "Thoughtful design and engineering, rooted at home.", legal = "© Altraware Technology", backToTop = true, preset = "ink", palette, className = "" }: WildHuntFooterProps) {
+  const footerImage = useMediaUrl("home-journey", image?.src || "");
   const colors = { ...PRESETS[preset], ...palette };
   const reduced = useReducedMotion();
   const root = useRef<HTMLElement>(null);
@@ -90,7 +93,7 @@ export default function WildHuntFooter({ wordmark = "altraware", image, tagline 
   }, []);
   return <footer ref={root} className={`${styles.footer} ${className}`} style={{ "--poster-bg": colors.background, "--poster-ink": colors.ink } as CSSProperties}>
     <div className={styles.poster}>
-      {image && <div className={styles.picture} aria-hidden="true"><img src={image.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: image.position ?? "center" }}/><div className={styles.imageTint}/><Dither/>{image.cutout && <img className={styles.cutout} src={image.cutout} alt="" loading="lazy" style={{ objectPosition: image.position ?? "center" }}/>}</div>}
+      {image && <div className={styles.picture} aria-hidden="true"><img src={footerImage} alt="" loading="lazy" decoding="async" style={{ objectPosition: image.position ?? "center" }}/><div className={styles.imageTint}/><Dither/>{image.cutout && <img className={styles.cutout} src={image.cutout} alt="" loading="lazy" style={{ objectPosition: image.position ?? "center" }}/>}</div>}
       <div className={styles.posterInner}>
         <div className={styles.topline}><span>ALTRAWARE · DIGITAL STUDIO</span><span>{sideNote}</span></div>
         <div className={styles.posterMain}><div><p className={styles.eyebrow}>A STUDIO FOR WHAT’S NEXT <span>✳</span></p><h2><VerticalCutReveal decoration={{ word: "ideas", node: <motion.span className={styles.ideaSticker} tabIndex={-1} whileHover={reduced ? undefined : { rotate: -10, scale: 1.12, y: -3 }} transition={SPRING_SOFT}><img src="/images/idea-mini.png" alt="" loading="lazy" decoding="async" width="177" height="282"/></motion.span> }}>Good ideas deserve</VerticalCutReveal><br/><em><VerticalCutReveal delay={0.12} decoration={{ word: "engineering.", node: <motion.span className={styles.ideaSticker} tabIndex={-1} whileHover={reduced ? undefined : { rotate: 12, scale: 1.12, y: -3 }} transition={SPRING_SOFT}><img src="/images/engineering-mini.png" alt="" loading="lazy" decoding="async" width="285" height="286"/></motion.span> }}>great engineering.</VerticalCutReveal></em></h2><p>From the first conversation to the final detail, let’s build something useful together.</p><Link href="/contact" className={styles.cta}>Start a project <span aria-hidden="true">↗</span></Link></div><TechArt/></div>
@@ -99,7 +102,7 @@ export default function WildHuntFooter({ wordmark = "altraware", image, tagline 
     </div>
     <div className={styles.footerBody}>
       <div className={styles.content}>
-        <div className={styles.brandArea}><Link className={styles.brand} href="/#top" aria-label="Altraware Technology home"><span className={styles.logoPlate}><img src="/altraware-logo.png" alt="" width="40" height="31"/></span><span>altraware<span className={styles.brandDot}>.</span></span></Link><p>{tagline}</p><span className={styles.coordinates}><i/> {sideNote}</span></div>
+        <div className={styles.brandArea}><Link className={styles.brand} href="/#top" aria-label="Altraware Technology home"><span className={styles.logoPlate}><ManagedImage placementId="brand-logo" src="/altraware-logo.png" alt="" width="40" height="31"/></span><span>altraware<span className={styles.brandDot}>.</span></span></Link><p>{tagline}</p><span className={styles.coordinates}><i/> {sideNote}</span></div>
         <div className={styles.columns}>{columns.map(column => <nav key={column.title} aria-label={`Footer ${column.title}`}><h3>{column.title}</h3><ul>{column.links.map(link => <li key={link.label}>{link.external || /^(mailto:|tel:|https?:)/.test(link.href) ? <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noreferrer" : undefined}>{link.label}{link.external && <span aria-hidden="true"> ↗</span>}</a> : <Link href={link.href}>{link.label}</Link>}</li>)}</ul></nav>)}</div>
       </div>
       <div className={styles.legal}><span>{legal}</span><span>{colophon}</span>{backToTop && <a href="#">Back to top ↑</a>}</div>
