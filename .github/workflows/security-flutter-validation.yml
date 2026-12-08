@@ -37,9 +37,4 @@ jobs:
           channel: stable
           cache: true
       - working-directory: flutter_app
-        run: |
-          flutter create --platforms=android,ios --project-name altraware_app --org com.altraware .
-          flutter pub get
-          dart run flutter_launcher_icons
-          flutter analyze
-          flutter test --reporter expanded
+        run: bash tool/ci-validate.sh
