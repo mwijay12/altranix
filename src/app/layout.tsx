@@ -8,6 +8,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { ManagedMediaProvider } from "@/components/ManagedMedia";
 import { SiteChrome } from "@/components/SiteChrome";
+import { PublicAiChat } from "@/components/PublicAiChat";
 import { RouteCurtain } from "@/components/RouteCurtain";
 import { SITE_URL, SITE_DESCRIPTION, SOCIAL_IMAGE } from "@/lib/seo";
 
@@ -36,7 +37,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col">
         <Providers>
-          <ManagedMediaProvider><RouteCurtain><SiteChrome>{children}</SiteChrome></RouteCurtain></ManagedMediaProvider>
+          <ManagedMediaProvider><RouteCurtain><SiteChrome>{children}</SiteChrome><PublicAiChat /></RouteCurtain></ManagedMediaProvider>
         </Providers>
       </body>
     </html>

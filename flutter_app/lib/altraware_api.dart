@@ -136,6 +136,20 @@ class AltrawareApi {
     }
   }
 
+  /// Public assistant: the API keys stay on the website server.
+  static Future<String> askPublicAi(List<Map<String, String>> messages) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/ai/public-chat'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'messages': messages}),
+    ).timeout(const Duration(seconds: 30));
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    if (res.statusCode != 200 || data['ok'] != true || data['content'] is! String) {
+      throw Exception(data['error']?.toString() ?? 'The assistant is temporarily unavailable.');
+    }
+    return data['content'] as String;
+  }
+
   static Future<({String content, String provider, String model})> askAi(
     List<Map<String, String>> messages,
   ) async {

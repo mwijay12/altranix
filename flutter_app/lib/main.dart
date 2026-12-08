@@ -133,6 +133,12 @@ class _StudioShellState extends State<StudioShell> {
     }
   }
 
+  void _openAssistant() {
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: paper, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => AssistantDemo(onNavigate: (index) => setState(() => selected = index)));
+  }
+
   void _openBrief() {
     if (brief.text.trim().isEmpty) { _message('Please add a short description of your project.'); return; }
     final text = 'Habari Altraware!${name.text.trim().isEmpty ? '' : ' My name is ${name.text.trim()}.'}\nProject: $projectType\nBrief: ${brief.text.trim()}';
@@ -145,24 +151,49 @@ class _StudioShellState extends State<StudioShell> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      HomeScreen(onExplore: () => setState(() => selected = 1), onContact: () => setState(() => selected = 3), onWork: () => setState(() => selected = 2)),
+      HomeScreen(onExplore: () => setState(() => selected = 1), onContact: () => setState(() => selected = 3), onWork: () => setState(() => selected = 2), onAssistant: _openAssistant),
       ServicesScreen(onContact: () => setState(() => selected = 3)),
       WorkScreen(media: media, saved: saved, savedLoaded: savedLoaded && !saving, savedAvailable: savedAvailable, showSaved: showSaved, onFilter: (value) => setState(() => showSaved = value), onSave: _toggleSaved, onOpen: (url) => _open(Uri.parse(url))),
       ContactScreen(name: name, brief: brief, projectType: projectType, onType: (value) => setState(() => projectType = value), onSend: _openBrief, onEmail: () => _open(Uri(scheme: 'mailto', path: 'altrawaretechnology@gmail.com'))),
     ];
     return Scaffold(
-      appBar: AppBar(titleSpacing: 20, title: const Brand(), actions: [IconButton(tooltip: 'Open demo assistant', onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => AssistantDemo(onNavigate: (index) => setState(() => selected = index))), icon: const Icon(Icons.auto_awesome_outlined)), IconButton(tooltip: 'Open admin preview', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminPreview())), icon: const Icon(Icons.dashboard_outlined)), const SizedBox(width: 8)]),
+      appBar: AppBar(titleSpacing: 20, title: const Brand(), actions: [
+        TextButton.icon(onPressed: _openAssistant, icon: const Icon(Icons.auto_awesome, size: 18), label: const Text('Ask AI')),
+        IconButton(tooltip: 'Studio admin Google login', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminPreview())), icon: const Icon(Icons.lock_outline)),
+        const SizedBox(width: 8),
+      ]),
       body: SafeArea(child: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
         child: KeyedSubtree(key: ValueKey(selected), child: screens[selected]),
       )),
-      bottomNavigationBar: NavigationBar(selectedIndex: selected, onDestinationSelected: (index) => setState(() => selected = index), destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'Services'),
-        NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Our work'),
-        NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Contact'),
-      ]),
+      bottomNavigationBar: StudioBottomBar(selected: selected, onSelect: (index) {
+        if (index == 4) { _openAssistant(); } else { setState(() => selected = index); }
+      }),
     );
+  }
+}
+
+class StudioBottomBar extends StatelessWidget {
+  const StudioBottomBar({super.key, required this.selected, required this.onSelect});
+  final int selected;
+  final ValueChanged<int> onSelect;
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['Home', 'Services', 'Our work', 'Contact', 'AI chat'];
+    const icons = [Icons.home_outlined, Icons.grid_view_rounded, Icons.work_outline_rounded, Icons.chat_bubble_outline, Icons.auto_awesome_outlined];
+    return SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 12), child: Container(
+      constraints: const BoxConstraints(maxWidth: 650),
+      decoration: BoxDecoration(color: const Color(0xff141519), borderRadius: BorderRadius.circular(36), boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 20, offset: Offset(0, 8))]),
+      child: Row(children: List.generate(labels.length, (index) {
+        final active = index == selected;
+        return Expanded(child: Semantics(label: labels[index], selected: active, button: true, child: InkWell(
+          borderRadius: BorderRadius.circular(32), onTap: () => onSelect(index), child: SizedBox(height: 70, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(width: 34, height: 34, decoration: BoxDecoration(color: active ? Colors.white : Colors.transparent, shape: BoxShape.circle), child: Icon(icons[index], color: active ? ink : Colors.white, size: 21)),
+            const SizedBox(height: 2), Text(labels[index], maxLines: 1, style: TextStyle(color: active ? Colors.white : const Color(0xffd5d0cc), fontSize: 9, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+          ])),
+        )));
+      })),
+    )));
   }
 }
 
@@ -201,29 +232,57 @@ class SectionHeading extends StatelessWidget {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onExplore, required this.onContact, required this.onWork});
-  final VoidCallback onExplore, onContact, onWork;
+  const HomeScreen({super.key, required this.onExplore, required this.onContact, required this.onWork, required this.onAssistant});
+  final VoidCallback onExplore, onContact, onWork, onAssistant;
   @override
   Widget build(BuildContext context) => PageFrame(children: [
-    Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xff572a20), ink, ink], stops: [0, .55, 1]), borderRadius: BorderRadius.circular(24)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('DESIGNED IN DAR ES SALAAM', style: TextStyle(color: Color(0xffffb096), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
-      const SizedBox(height: 30),
-      const Text('Built around\nreal life.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 42, height: 1.05, letterSpacing: -2)),
-      const SizedBox(height: 16),
-      const Text('Websites, apps and business systems for the people who use them.', style: TextStyle(color: Color(0xffe2dcd6), fontSize: 16, height: 1.55)),
-      const SizedBox(height: 26),
-      FilledButton.icon(onPressed: onContact, icon: const Icon(Icons.arrow_outward, size: 18), label: const Text('Start a project')),
-      const SizedBox(height: 24),
-      const Divider(color: Color(0xff494745)),
-      const Text('DAR ES SALAAM · TANZANIA', style: TextStyle(color: Color(0xffc9c3bd), fontSize: 10, letterSpacing: 1)),
-    ])),
-    const SizedBox(height: 38),
-    const SectionHeading('What we do', 'Useful tools, thoughtfully made.', description: 'From the first conversation to handover, we make technology fit the work.'),
-    const SizedBox(height: 12),
-    ...services.map((s) => ListTile(contentPadding: EdgeInsets.zero, leading: Text(s.iconLabel, style: const TextStyle(color: orange, fontWeight: FontWeight.bold)), title: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w700)), trailing: const Icon(Icons.arrow_forward, size: 19), onTap: onExplore)),
+    const SizedBox(height: 8),
+    const Text('HABARI, WELCOME TO', style: TextStyle(color: orange, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+    const SizedBox(height: 8),
+    const Text('Your ideas,
+beautifully built.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 35, height: 1.08, letterSpacing: -1.5)),
+    const SizedBox(height: 18),
+    Container(clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: const Color(0xffffe9d7), borderRadius: BorderRadius.circular(25)), child: LayoutBuilder(builder: (context, constraints) => Row(children: [
+      Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(20, 22, 0, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('THE STUDIO', style: TextStyle(color: Color(0xffaa4529), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        const SizedBox(height: 12), const Text('Built around
+real life.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 25, height: 1.05, letterSpacing: -1)),
+        const SizedBox(height: 12), const Text('Thoughtful digital tools for everyday life.', style: TextStyle(color: Color(0xff66544b), fontSize: 12, height: 1.4)),
+        const SizedBox(height: 14), TextButton(onPressed: onContact, style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: orange), child: const Text('Start a project ↗', style: TextStyle(fontWeight: FontWeight.w800))),
+      ]))),
+      SizedBox(width: constraints.maxWidth * .46, child: Image.asset('assets/studio-3d.png', fit: BoxFit.cover, excludeFromSemantics: true)),
+    ]))),
     const SizedBox(height: 28),
-    OutlinedButton.icon(onPressed: onWork, icon: const Icon(Icons.arrow_outward, size: 18), label: const Text('Explore selected work'), style: OutlinedButton.styleFrom(minimumSize: const Size(48, 50), foregroundColor: ink)),
+    Row(children: [const Expanded(child: Text('Explore the studio', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -.7))), TextButton(onPressed: onExplore, child: const Text('See all ↗'))]),
+    const SizedBox(height: 8),
+    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: _HomeCard(color: const Color(0xfff7be72), icon: Icons.grid_view_rounded, label: 'WHAT WE DO', title: 'Services &
+ideas', subtitle: 'Find the right tool.', onTap: onExplore)),
+      const SizedBox(width: 12),
+      Expanded(child: Column(children: [
+        _HomeCard(color: const Color(0xffc4b4ed), icon: Icons.auto_awesome, label: 'YOUR GUIDE', title: 'Ask AI', subtitle: 'Let’s talk ideas.', onTap: onAssistant),
+        const SizedBox(height: 12),
+        _HomeCard(color: const Color(0xffb5d4ec), icon: Icons.arrow_outward, label: 'MADE WITH CARE', title: 'Our work', subtitle: 'Explore projects.', onTap: onWork),
+      ])),
+    ]),
+    const SizedBox(height: 24),
+    const Text('Made in Dar es Salaam, for everywhere.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 12)),
   ]);
+}
+
+class _HomeCard extends StatelessWidget {
+  const _HomeCard({required this.color, required this.icon, required this.label, required this.title, required this.subtitle, required this.onTap});
+  final Color color;
+  final IconData icon;
+  final String label, title, subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(color: color, borderRadius: BorderRadius.circular(22), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(22), child: Padding(padding: const EdgeInsets.all(17), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Container(width: 38, height: 38, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .45), borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 20, color: ink)),
+    const SizedBox(height: 18), Text(label, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .6)),
+    const SizedBox(height: 7), Text(title, style: const TextStyle(fontSize: 20, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+    const SizedBox(height: 7), Text(subtitle, style: const TextStyle(fontSize: 11, height: 1.3)),
+  ]))));
 }
 
 class ServicesScreen extends StatelessWidget {

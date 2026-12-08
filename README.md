@@ -156,3 +156,19 @@ In production, brief submission now fails visibly if Firestore is unavailable
 instead of silently saving to ephemeral memory. Monitor delivery and establish a
 backup/retry process. Test production login, contact, media upload, alerts and
 Android/iOS device flows before treating the deployment as fully verified.
+
+### Public AI assistant
+
+The website and Flutter app offer a public assistant through
+`/api/ai/public-chat`, separate from the authenticated admin AI route. The server
+keeps provider keys private, restricts message size/history, applies an in-memory
+per-instance throttle and reserves a shared daily request budget in Firestore.
+The durable cap defaults to 200 requests per UTC day and can be adjusted using
+`PUBLIC_AI_DAILY_LIMIT` (0–5000); set `PUBLIC_AI_DISABLED=true` to disable it.
+Firestore Admin configuration and at least one configured AI provider are
+required; the endpoint fails closed if its shared budget cannot be checked.
+Configure provider billing limits and distributed abuse protection at the edge:
+the per-instance throttle alone is not a distributed per-IP limiter. Messages
+are sent to the configured external AI provider; users are warned not to share
+sensitive information. Verify provider configuration and live behavior before
+announcing availability.

@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'altraware_api.dart';
@@ -80,8 +82,22 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       _authError = null;
     });
     try {
-      final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
-      final cred = await FirebaseAuth.instance.signInWithProvider(provider);
+      UserCredential cred;
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+        cred = await FirebaseAuth.instance.signInWithPopup(provider);
+      } else {
+        final google = GoogleSignIn();
+        await google.signOut(); // Always offer an account chooser for team members.
+        final account = await google.signIn();
+        if (account == null) {
+          if (mounted) setState(() => _authError = 'Google sign-in was cancelled.');
+          return;
+        }
+        final tokens = await account.authentication;
+        if (tokens.idToken == null) throw FirebaseAuthException(code: 'missing-google-token', message: 'Google sign-in is not configured for this app. Check the Firebase OAuth client and signing certificate.');
+        cred = await FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken));
+      }
       final signedEmail = (cred.user?.email ?? '').trim().toLowerCase();
       if (cred.user?.emailVerified != true || !AltrawareApi.isAllowedAdminEmail(signedEmail)) {
         await FirebaseAuth.instance.signOut();
@@ -124,9 +140,9 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       }
       await _onSignedIn();
     } on FirebaseAuthException catch (e) {
-      setState(() => _authError = e.message ?? 'Sign-in failed.');
+      if (mounted) setState(() => _authError = e.message ?? 'Sign-in failed.');
     } catch (e) {
-      setState(() => _authError = e.toString());
+      if (mounted) setState(() => _authError = e.toString());
     } finally {
       if (mounted) setState(() => _signingIn = false);
     }

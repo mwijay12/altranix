@@ -32,7 +32,7 @@ jobs:
       - name: Generate Android runner & permissions
         working-directory: flutter_app
         run: |
-          flutter create --platforms=android --project-name altraware_app --org com.altraware .
+          flutter create --platforms=android,ios --project-name altraware_app --org com.altraware .
           python3 - <<'PY'
           from pathlib import Path
           manifest = Path('android/app/src/main/AndroidManifest.xml')
@@ -154,6 +154,10 @@ jobs:
       - name: Install packages
         working-directory: flutter_app
         run: flutter pub get
+
+      - name: Generate app launcher icons
+        working-directory: flutter_app
+        run: dart run flutter_launcher_icons
 
       - name: Run Flutter analyze & tests
         working-directory: flutter_app

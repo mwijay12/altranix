@@ -11,7 +11,7 @@ test('app preview is a labelled frontend demo with navigable preset answers', ()
  assert.match(preview, /not an AI yet/);
  assert.match(preview, /page:"Services"/);
  assert.match(preview, /page:"Contact"/);
- assert.match(flutter, /AltrawareApi\.askAi/);
- assert.match(flutter, /_localFallback/);
- assert.match(flutter, /widget\.onNavigate\(message\.screen!\)/);
+ assert.match(flutter, /AltrawareApi\.askPublicAi/);
+ assert.match(flutter, /Messages are sent to an AI provider/);
+ assert.match(flutter, /widget\.onNavigate\(3\)/);
 });
