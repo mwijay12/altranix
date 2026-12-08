@@ -40,6 +40,20 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('compact phone keeps bottom navigation and AI accessible', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const AltrawareApp());
+    await tester.pumpAndSettle();
+    expect(find.text('AI chat'), findsOneWidget);
+    await tester.tap(find.text('AI chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Altraware AI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('saved projects filter is usable when empty', (tester) async {
     await tester.pumpWidget(const AltrawareApp());
     await tester.pumpAndSettle();
