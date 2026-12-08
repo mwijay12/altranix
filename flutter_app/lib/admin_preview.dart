@@ -16,7 +16,6 @@ class AdminPreview extends StatefulWidget {
 class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderStateMixin {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
-  final _serverCtrl = TextEditingController(text: AltrawareApi.baseUrl);
   late final TabController _tabs = TabController(length: 3, vsync: this);
 
   bool _signingIn = false;
@@ -40,7 +39,6 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
-    _serverCtrl.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -85,10 +83,10 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
       final cred = await FirebaseAuth.instance.signInWithProvider(provider);
       final signedEmail = (cred.user?.email ?? '').trim().toLowerCase();
-      if (!AltrawareApi.isAllowedAdminEmail(signedEmail)) {
+      if (cred.user?.emailVerified != true || !AltrawareApi.isAllowedAdminEmail(signedEmail)) {
         await FirebaseAuth.instance.signOut();
         if (mounted) {
-          setState(() => _authError = 'Access denied: $signedEmail is not in the Altraware admin allowlist.');
+          setState(() => _authError = 'Access denied. Use a verified account in the Altraware admin allowlist.');
         }
         return;
       }
@@ -118,7 +116,12 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       _authError = null;
     });
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+      if (cred.user?.emailVerified != true) {
+        await FirebaseAuth.instance.signOut();
+        if (mounted) setState(() => _authError = 'Verify your email before signing in.');
+        return;
+      }
       await _onSignedIn();
     } on FirebaseAuthException catch (e) {
       setState(() => _authError = e.message ?? 'Sign-in failed.');
@@ -135,7 +138,7 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
     if (picked == null) return;
     setState(() => _uploadingId = item.id);
     try {
-      final updated = await AltrawareApi.uploadSiteMedia(placementId: item.id, filePath: picked.path);
+      final updated = await AltrawareApi.uploadSiteMedia(placementId: item.id, file: picked);
       if (!mounted) return;
       setState(() {
         _media = _media.map((m) => m.id == updated.id ? updated : m).toList();
@@ -166,7 +169,7 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         final user = snapshot.data;
-        final isAllowed = user != null && AltrawareApi.isAllowedAdminEmail(user.email);
+        final isAllowed = user != null && user.emailVerified && AltrawareApi.isAllowedAdminEmail(user.email);
 
         if (!isAllowed) {
           return Scaffold(
@@ -318,16 +321,14 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
-                              leading: item.src.startsWith('http')
-                                  ? ClipRRect(
+                              leading: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(item.src, width: 52, height: 52, fit: BoxFit.cover),
-                                    )
-                                  : const CircleAvatar(child: Icon(Icons.image_outlined)),
+                                      child: Image.network(Uri.parse(AltrawareApi.baseUrl).resolve(item.src).toString(), width: 52, height: 52, fit: BoxFit.cover, errorBuilder: (_, error, stack) => const Icon(Icons.image_not_supported_outlined)),
+                                    ),
                               title: Text(item.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                              subtitle: Text('${item.section}${item.overridden ? ' · Cloudinary Override' : ''}', style: const TextStyle(fontSize: 12)),
+                              subtitle: Text('${item.section}${item.overridden ? ' · Cloudinary Override' : ''}${item.editable ? '' : ' · Read-only'}', style: const TextStyle(fontSize: 12)),
                               trailing: FilledButton(
-                                onPressed: busy ? null : () => _pickAndUpload(item),
+                                onPressed: busy || !item.editable ? null : () => _pickAndUpload(item),
                                 child: Text(busy ? '...' : 'Change'),
                               ),
                             ),
@@ -336,24 +337,12 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
                       ),
               ),
 
-              // 3. Notifications & Server URL
+              // 3. Notifications
               ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  TextField(
-                    controller: _serverCtrl,
-                    decoration: const InputDecoration(labelText: 'Website API Base URL', border: OutlineInputBorder(), filled: true, fillColor: Colors.white),
-                  ),
-                  const SizedBox(height: 10),
-                  FilledButton(
-                    onPressed: () {
-                      AltrawareApi.baseUrl = _serverCtrl.text.trim().replaceAll(RegExp(r'/+$'), '');
-                      _toast('API URL updated to ${AltrawareApi.baseUrl}');
-                      _loadMedia();
-                    },
-                    child: const Text('Save Server URL & Reload Media'),
-                  ),
-                  const SizedBox(height: 20),
+                  const Text('Connected to the official Altraware website.', style: TextStyle(color: Color(0xff5d5b58))),
+                  const SizedBox(height: 16),
                   Text('FCM Device Token: ${_fcmToken != null ? '${_fcmToken!.substring(0, 18)}...' : 'Pending / Emulator'}',
                       style: const TextStyle(fontSize: 12, color: Color(0xff5d5b58))),
                   const SizedBox(height: 10),

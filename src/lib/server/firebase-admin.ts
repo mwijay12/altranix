@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from "firebase-admin/app";
 import type { Auth } from "firebase-admin/auth";
+import { verifiedEmail, recentAdminAuthentication } from "./token-policy";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { getMessaging, type Messaging } from "firebase-admin/messaging";
 
@@ -90,17 +91,17 @@ export function getFirebaseMessaging(): Messaging | null {
   return app ? getMessaging(app) : null;
 }
 
-export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string } | null> {
+export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string; expiresAt: number } | null> {
   if (!idToken) return null;
   try {
     const auth = await getFirebaseAuth();
     if (!auth) return null;
     const decoded = await auth.verifyIdToken(idToken);
-    const email = (decoded.email || "").trim().toLowerCase();
-    if (!email || !getAllowedAdminEmails().includes(email)) {
+    const email = verifiedEmail(decoded);
+    if (!email || !recentAdminAuthentication(decoded.auth_time) || !getAllowedAdminEmails().includes(email)) {
       return null;
     }
-    return { email, uid: decoded.uid };
+    return { email, uid: decoded.uid, expiresAt: (decoded.auth_time + 600) * 1000 };
   } catch {
     return null;
   }

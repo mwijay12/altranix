@@ -57,15 +57,16 @@ export async function isAdminAuthenticated(): Promise<boolean> {
   return id.authenticated;
 }
 
-export async function setAdminSessionCookie(): Promise<void> {
+export async function setAdminSessionCookie(expiresAt?: number): Promise<void> {
   const store = await cookies();
-  const token = createSessionToken();
+  const now = Date.now();
+  const token = expiresAt === undefined ? createSessionToken() : createSignedSession(getMasterKey(), now, Math.min(expiresAt, now + SESSION_TTL_MS));
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: Math.floor(SESSION_TTL_MS / 1000),
+    maxAge: Math.max(0, Math.floor(((expiresAt ?? now + SESSION_TTL_MS) - now) / 1000)),
   });
 }
 

@@ -6,9 +6,10 @@ function sign(payload: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createSignedSession(secret: string, now = Date.now()): string {
+export function createSignedSession(secret: string, now = Date.now(), expiresAt = now + SESSION_TTL_MS): string {
   if (!secret) throw new Error("ADMIN_MASTER_KEY is not configured.");
-  const payload = Buffer.from(JSON.stringify({ role: "admin", iat: now, exp: now + SESSION_TTL_MS })).toString("base64url");
+  if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + SESSION_TTL_MS) throw new Error("Invalid session expiration.");
+  const payload = Buffer.from(JSON.stringify({ role: "admin", iat: now, exp: expiresAt })).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;
 }
 
@@ -22,7 +23,7 @@ export function verifySignedSession(token: string | undefined, secret: string, n
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { role?: string; iat?: number; exp?: number };
-    if (decoded.role !== "admin" || typeof decoded.iat !== "number" || typeof decoded.exp !== "number" || decoded.iat > now || decoded.exp <= now || decoded.exp - decoded.iat !== SESSION_TTL_MS) return null;
+    if (decoded.role !== "admin" || typeof decoded.iat !== "number" || typeof decoded.exp !== "number" || decoded.iat > now || decoded.exp <= now || (decoded.exp - decoded.iat <= 0 || decoded.exp - decoded.iat > SESSION_TTL_MS)) return null;
     return decoded.exp;
   } catch { return null; }
 }

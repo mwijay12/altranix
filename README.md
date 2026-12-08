@@ -129,3 +129,30 @@ Small studio repo — branch off `main`, open a PR, and keep Web CI green (`npm 
 ### Live media
 
 Admin media uploads require Cloudinary credentials and a working `FIREBASE_SERVICE_ACCOUNT_JSON` with Firestore access in production. The uploaded image is stored in Cloudinary and its placement is saved to Firestore. Signed-in administrators can replace or reset supported placements in `/admin/media`; open site tabs receive updates live where Firebase public reads are configured, or check every five seconds as a fallback. The favicon, social-sharing metadata, and unused UAUT secondary image remain static; those placements are marked read-only. Without JavaScript, visitors see the bundled default images.
+
+### Firestore security rules rollout
+
+The repository's `firebase/firestore.rules` now requires verified admin email
+and a recent interactive sign-in (10 minutes) for direct admin collection
+access. Existing email/password admin accounts **must have verified emails**
+before rollout. The website Admin SDK bypasses Firestore rules, so the server
+also checks verified email and authentication time for Firebase admin tokens.
+The client portal requires a verified email before reading matching briefs.
+
+GitHub/Vercel deployment does **not** publish Firestore rules. Compare the
+currently published rules in Firebase Console, test these rules in a staging
+project or emulator (including allowed, unverified, expired and denied users),
+and confirm the correct project and admin accounts before replacing them.
+`firebase.json` points only to the rules file. After approval and testing, a
+Firebase-authorized operator can deploy specifically with:
+
+```sh
+firebase deploy --only firestore:rules --project altraware-tech
+```
+
+Do not put credentials in the repository or chat. Deploying rules is separate
+from deploying the web application and can lock existing unverified users out.
+In production, brief submission now fails visibly if Firestore is unavailable
+instead of silently saving to ephemeral memory. Monitor delivery and establish a
+backup/retry process. Test production login, contact, media upload, alerts and
+Android/iOS device flows before treating the deployment as fully verified.

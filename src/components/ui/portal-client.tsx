@@ -39,29 +39,31 @@ export function PortalClient() {
     consumeGoogleRedirectToken().catch((err) => {
       setError(err instanceof Error ? err.message : "Could not complete Google sign-in.");
     });
-    return onAuthStateChanged(auth, async (nextUser) => {
+    let generation = 0;
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      const current = ++generation;
       setUser(nextUser);
-      if (!nextUser) {
-        setBriefs([]);
-        return;
-      }
+      setBriefs([]);
+      setError("");
+      if (!nextUser) { setLoading(false); return; }
       setLoading(true);
       try {
         const token = await nextUser.getIdToken();
         const res = await fetch("/api/portal/briefs", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
+          headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
         });
-        if (res.ok) {
-          const data = (await res.json()) as { briefs?: ClientBrief[] };
-          setBriefs(data.briefs || []);
-        }
+        const data = await res.json() as { briefs?: ClientBrief[]; error?: string };
+        if (!active || current !== generation) return;
+        if (res.ok) setBriefs(data.briefs || []);
+        else setError(data.error || "Could not load your briefs. Please try again.");
       } catch {
-        // Non-blocking
+        if (active && current === generation) setError("Could not load your briefs. Please try again.");
       } finally {
-        setLoading(false);
+        if (active && current === generation) setLoading(false);
       }
     });
+    return () => { active = false; generation++; unsubscribe(); };
   }, []);
 
   async function handleGoogleLogin() {

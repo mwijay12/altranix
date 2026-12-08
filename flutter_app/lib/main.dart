@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
 import 'studio_data.dart';
 import 'admin_preview.dart';
+import 'admin_session_guard.dart';
 import 'assistant_demo.dart';
 
 const ink = Color(0xff141719);
@@ -21,7 +25,7 @@ Future<void> main() async {
   } catch (_) {
     // Allow running in headless widget tests where platform channels are absent.
   }
-  runApp(const AltrawareApp());
+  runApp(const AdminSessionGuard(child: AltrawareApp()));
 }
 
 class AltrawareApp extends StatelessWidget {
@@ -58,6 +62,9 @@ class StudioShell extends StatefulWidget {
 
 class _StudioShellState extends State<StudioShell> {
   int selected = 0;
+  Map<String, String> media = {};
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? mediaSubscription;
+  StreamSubscription<RemoteMessage>? messageSubscription;
   final saved = <String>{};
   bool savedLoaded = false;
   bool savedAvailable = true;
@@ -72,7 +79,15 @@ class _StudioShellState extends State<StudioShell> {
     super.initState();
     _loadSaved();
     if (Firebase.apps.isNotEmpty) {
-      FirebaseMessaging.onMessage.listen((message) {
+      mediaSubscription = FirebaseFirestore.instance.collection('site_media').snapshots().listen((snapshot) {
+        final images = <String, String>{};
+        for (final doc in snapshot.docs) {
+          final value = doc.data()['url'];
+          if (value is String && Uri.tryParse(value)?.scheme == 'https') images[doc.id] = value;
+        }
+        if (mounted) setState(() => media = images);
+      }, onError: (_) { /* Keep bundled defaults when offline or access is denied. */ });
+      messageSubscription = FirebaseMessaging.onMessage.listen((message) {
         if (!mounted) return;
         final title = message.notification?.title ?? 'Altraware Update';
         final body = message.notification?.body ?? '';
@@ -125,14 +140,14 @@ class _StudioShellState extends State<StudioShell> {
   }
 
   @override
-  void dispose() { name.dispose(); brief.dispose(); super.dispose(); }
+  void dispose() { mediaSubscription?.cancel(); messageSubscription?.cancel(); name.dispose(); brief.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
       HomeScreen(onExplore: () => setState(() => selected = 1), onContact: () => setState(() => selected = 3), onWork: () => setState(() => selected = 2)),
       ServicesScreen(onContact: () => setState(() => selected = 3)),
-      WorkScreen(saved: saved, savedLoaded: savedLoaded && !saving, savedAvailable: savedAvailable, showSaved: showSaved, onFilter: (value) => setState(() => showSaved = value), onSave: _toggleSaved, onOpen: (url) => _open(Uri.parse(url))),
+      WorkScreen(media: media, saved: saved, savedLoaded: savedLoaded && !saving, savedAvailable: savedAvailable, showSaved: showSaved, onFilter: (value) => setState(() => showSaved = value), onSave: _toggleSaved, onOpen: (url) => _open(Uri.parse(url))),
       ContactScreen(name: name, brief: brief, projectType: projectType, onType: (value) => setState(() => projectType = value), onSend: _openBrief, onEmail: () => _open(Uri(scheme: 'mailto', path: 'altrawaretechnology@gmail.com'))),
     ];
     return Scaffold(
@@ -233,7 +248,8 @@ class ServicesScreen extends StatelessWidget {
 }
 
 class WorkScreen extends StatelessWidget {
-  const WorkScreen({super.key, required this.saved, required this.savedLoaded, required this.savedAvailable, required this.showSaved, required this.onFilter, required this.onSave, required this.onOpen});
+  const WorkScreen({super.key, required this.media, required this.saved, required this.savedLoaded, required this.savedAvailable, required this.showSaved, required this.onFilter, required this.onSave, required this.onOpen});
+  final Map<String, String> media;
   final Set<String> saved;
   final bool savedLoaded, savedAvailable, showSaved;
   final ValueChanged<bool> onFilter;
@@ -250,7 +266,7 @@ class WorkScreen extends StatelessWidget {
     if (showSaved && saved.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Text('No saved projects yet. Tap Save on a project to find it here.', style: TextStyle(color: muted, height: 1.5))),
     const SizedBox(height: 16),
     ...projects.where((p) => !showSaved || saved.contains(p.id)).map((p) => Container(margin: const EdgeInsets.only(bottom: 18), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xffe4ded6)), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AspectRatio(aspectRatio: 16 / 9, child: Image.network(p.image, fit: BoxFit.cover, semanticLabel: '${p.title} project preview', loadingBuilder: (context, child, progress) => progress == null ? child : const ImagePlaceholder(label: 'Loading project image…'), errorBuilder: (context, error, stack) => const ImagePlaceholder(label: 'Project image unavailable offline'))),
+      AspectRatio(aspectRatio: 16 / 9, child: Image.network(media[{'faida': 'project-faida-pos', 'uaut': 'project-uaut-connect', 'aymi': 'project-aymi-africa', 'caretrack': 'project-caretrack-secondary'}[p.id]] ?? p.image, fit: BoxFit.cover, semanticLabel: '${p.title} project preview', loadingBuilder: (context, child, progress) => progress == null ? child : const ImagePlaceholder(label: 'Loading project image…'), errorBuilder: (context, error, stack) => const ImagePlaceholder(label: 'Project image unavailable offline'))),
       Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(p.type, style: const TextStyle(color: orange, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .7)),
         const SizedBox(height: 9), Text(p.title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, letterSpacing: -.6)),

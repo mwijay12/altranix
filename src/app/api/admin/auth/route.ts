@@ -59,12 +59,12 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             ok: false,
-            error: "Access denied: this Google account is not in the Altraware admin allowlist.",
+            error: "Access denied: use a verified, authorized account and sign in again if the session has expired.",
           },
           { status: 403 },
         );
       }
-      await setAdminSessionCookie();
+      await setAdminSessionCookie(verified.expiresAt);
       return NextResponse.json({ ok: true, authenticated: true, email: verified.email });
     }
 
