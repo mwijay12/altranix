@@ -239,14 +239,12 @@ class HomeScreen extends StatelessWidget {
     const SizedBox(height: 8),
     const Text('HABARI, WELCOME TO', style: TextStyle(color: orange, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
     const SizedBox(height: 8),
-    const Text('Your ideas,
-beautifully built.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 35, height: 1.08, letterSpacing: -1.5)),
+    const Text('Your ideas,\nbeautifully built.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 35, height: 1.08, letterSpacing: -1.5)),
     const SizedBox(height: 18),
     Container(clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: const Color(0xffffe9d7), borderRadius: BorderRadius.circular(25)), child: LayoutBuilder(builder: (context, constraints) => Row(children: [
       Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(20, 22, 0, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('THE STUDIO', style: TextStyle(color: Color(0xffaa4529), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
-        const SizedBox(height: 12), const Text('Built around
-real life.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 25, height: 1.05, letterSpacing: -1)),
+        const SizedBox(height: 12), const Text('Built around\nreal life.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 25, height: 1.05, letterSpacing: -1)),
         const SizedBox(height: 12), const Text('Thoughtful digital tools for everyday life.', style: TextStyle(color: Color(0xff66544b), fontSize: 12, height: 1.4)),
         const SizedBox(height: 14), TextButton(onPressed: onContact, style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: orange), child: const Text('Start a project ↗', style: TextStyle(fontWeight: FontWeight.w800))),
       ]))),
@@ -256,8 +254,7 @@ real life.', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize:
     Row(children: [const Expanded(child: Text('Explore the studio', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -.7))), TextButton(onPressed: onExplore, child: const Text('See all ↗'))]),
     const SizedBox(height: 8),
     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(child: _HomeCard(color: const Color(0xfff7be72), icon: Icons.grid_view_rounded, label: 'WHAT WE DO', title: 'Services &
-ideas', subtitle: 'Find the right tool.', onTap: onExplore)),
+      Expanded(child: _HomeCard(color: const Color(0xfff7be72), icon: Icons.grid_view_rounded, label: 'WHAT WE DO', title: 'Services &\nideas', subtitle: 'Find the right tool.', onTap: onExplore)),
       const SizedBox(width: 12),
       Expanded(child: Column(children: [
         _HomeCard(color: const Color(0xffc4b4ed), icon: Icons.auto_awesome, label: 'YOUR GUIDE', title: 'Ask AI', subtitle: 'Let’s talk ideas.', onTap: onAssistant),
