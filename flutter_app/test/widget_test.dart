@@ -47,11 +47,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const AltrawareApp());
     await tester.pumpAndSettle();
+    final homeError = tester.takeException();
+    if (homeError is FlutterError) debugPrint(homeError.toStringDeep());
+    expect(homeError, isNull, reason: 'compact home layout');
     expect(find.text('AI chat'), findsOneWidget);
     await tester.tap(find.text('AI chat'));
     await tester.pumpAndSettle();
     expect(find.text('Altraware AI'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final chatError = tester.takeException();
+    if (chatError is FlutterError) debugPrint(chatError.toStringDeep());
+    expect(chatError, isNull, reason: 'compact chat layout');
   });
 
   testWidgets('saved projects filter is usable when empty', (tester) async {
