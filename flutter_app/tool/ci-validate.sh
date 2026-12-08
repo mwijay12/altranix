@@ -23,6 +23,7 @@ run_checked() {
 }
 run_checked 'Generate runners' flutter create --platforms=android,ios --project-name altraware_app --org com.altraware .
 run_checked 'Resolve packages' flutter pub get
+echo "::notice title=pubspec-lock-snapshot::$(base64 -w0 pubspec.lock)"
 run_checked 'Generate launcher icons' dart run flutter_launcher_icons
 run_checked 'Flutter analyze' flutter analyze
 run_checked 'Flutter tests' flutter test --reporter expanded
