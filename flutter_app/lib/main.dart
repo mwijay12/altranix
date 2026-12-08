@@ -200,12 +200,14 @@ class StudioBottomBar extends StatelessWidget {
 class Brand extends StatelessWidget {
   const Brand({super.key});
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Container(width: 42, height: 38, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Image.asset('assets/altraware-logo.png', excludeFromSemantics: true)),
-    const SizedBox(width: 9),
-    const Text('altraware', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.8)),
-    const Text('.', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: orange)),
-  ]);
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final logo = Container(width: 42, height: 38, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Image.asset('assets/altraware-logo.png', excludeFromSemantics: true));
+    if (constraints.maxWidth < 155) return Semantics(label: 'Altraware', child: Align(alignment: Alignment.centerLeft, child: logo));
+    return Row(mainAxisSize: MainAxisSize.min, children: [logo, const SizedBox(width: 9),
+      const Flexible(child: Text('altraware', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.8))),
+      const Text('.', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: orange)),
+    ]);
+  });
 }
 
 class PageFrame extends StatelessWidget {

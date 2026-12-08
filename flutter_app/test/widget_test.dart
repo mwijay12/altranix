@@ -41,9 +41,6 @@ void main() {
   });
 
   testWidgets('compact phone keeps bottom navigation and AI accessible', (tester) async {
-    final oldHandler = FlutterError.onError;
-    FlutterError.onError = (details) { debugPrint(details.toString()); oldHandler?.call(details); };
-    addTearDown(() => FlutterError.onError = oldHandler);
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -51,14 +48,12 @@ void main() {
     await tester.pumpWidget(const AltrawareApp());
     await tester.pumpAndSettle();
     final homeError = tester.takeException();
-    if (homeError is FlutterError) debugPrint(homeError.toStringDeep());
     expect(homeError, isNull, reason: 'compact home layout');
     expect(find.text('AI chat'), findsOneWidget);
     await tester.tap(find.text('AI chat'));
     await tester.pumpAndSettle();
     expect(find.text('Altraware AI'), findsOneWidget);
     final chatError = tester.takeException();
-    if (chatError is FlutterError) debugPrint(chatError.toStringDeep());
     expect(chatError, isNull, reason: 'compact chat layout');
   });
 
