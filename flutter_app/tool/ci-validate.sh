@@ -9,6 +9,11 @@ run_checked() {
     cat "$log"
   else
     cat "$log"
+    # Include layout context in a single annotation when a compact-screen test overflows.
+    if grep -q 'overflowed by' "$log"; then
+      detail=$(grep -m1 -A 30 -B 5 'overflowed by' "$log" | head -c 3500 | python3 -c 'import sys; print(sys.stdin.read().replace("%","%25").replace("\n","%0A").replace("\r","%0D"))')
+      echo "::error title=Flutter layout details::$detail"
+    fi
     # GitHub annotations make the diagnostic available even when log downloads are blocked.
     while IFS= read -r line; do
       line=${line//'%'/'%25'}; line=${line//$'\r'/'%0D'}; line=${line//$'\n'/'%0A'}
