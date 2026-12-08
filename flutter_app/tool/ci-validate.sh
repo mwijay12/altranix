@@ -22,12 +22,7 @@ run_checked() {
   echo "::endgroup::"
 }
 run_checked 'Generate runners' flutter create --platforms=android,ios --project-name altraware_app --org com.altraware .
-run_checked 'Resolve packages' flutter pub get
-index=0
-while IFS= read -r part; do
-  echo "::notice title=pubspec-lock-${index}::$part"
-  index=$((index + 1))
-done < <(base64 -w0 pubspec.lock | fold -w 3800)
+run_checked 'Resolve packages' flutter pub get --enforce-lockfile
 run_checked 'Generate launcher icons' dart run flutter_launcher_icons
 run_checked 'Flutter analyze' flutter analyze
 run_checked 'Flutter tests' flutter test --reporter expanded
