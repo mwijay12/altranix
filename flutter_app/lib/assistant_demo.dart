@@ -21,8 +21,10 @@ class _AssistantDemoState extends State<AssistantDemo> {
 
   void _scrollDown() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && scroll.hasClients) scroll.animateTo(scroll.position.maxScrollExtent,
+      if (mounted && scroll.hasClients) {
+        scroll.animateTo(scroll.position.maxScrollExtent,
           duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200), curve: Curves.easeOut);
+      }
     });
   }
 
