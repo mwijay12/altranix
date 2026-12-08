@@ -1,5 +1,6 @@
 import { getFirestoreDb } from "./firebase-admin";
-import { readJsonStore, writeJsonStore } from "./json-store";
+import { deleteAllFirestoreBriefs } from "./delete-firestore-briefs";
+import { readJsonStore, writeJsonStore, writeJsonStoreStrict } from "./json-store";
 
 export type StoredBrief = {
   id: string;
@@ -89,31 +90,28 @@ export async function updateBriefDeliveryStatus(
   }
 }
 
-export async function deleteStoredBrief(id: string): Promise<void> {
-  const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
-  await writeJsonStore(
-    STORE_FILE,
-    briefs.filter((b) => b.id !== id)
-  );
+function deletionDb() {
   const db = getFirestoreDb();
-  if (db) {
-    await db.collection("briefs").doc(id).delete().catch(() => {});
+  if (!db && process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) {
+    throw new Error("Firebase is configured but unavailable.");
   }
+  return db;
 }
 
-export async function wipeStoredBriefs(): Promise<number> {
+export async function deleteStoredBrief(id: string): Promise<{ firestoreConfigured: boolean }> {
+  const db = deletionDb();
+  if (db) await db.collection("briefs").doc(id).delete();
   const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
-  let deleted = briefs.length;
-  await writeJsonStore(STORE_FILE, []);
-  const db = getFirestoreDb();
-  if (db) {
-    try {
-      const snap = await db.collection("briefs").limit(200).get();
-      deleted = Math.max(deleted, snap.size);
-      await Promise.all(snap.docs.map((doc) => doc.ref.delete()));
-    } catch {
-      // Non-blocking
-    }
+  if (briefs.some((brief) => brief.id === id)) {
+    await writeJsonStoreStrict(STORE_FILE, briefs.filter((brief) => brief.id !== id));
   }
-  return deleted;
+  return { firestoreConfigured: Boolean(db) };
+}
+
+export async function wipeStoredBriefs(): Promise<{ deletedFirestore: number; deletedLocal: number; firestoreConfigured: boolean }> {
+  const db = deletionDb();
+  const deletedFirestore = db ? await deleteAllFirestoreBriefs(db) : 0;
+  const briefs = await readJsonStore<StoredBrief[]>(STORE_FILE, []);
+  if (briefs.length) await writeJsonStoreStrict(STORE_FILE, []);
+  return { deletedFirestore, deletedLocal: briefs.length, firestoreConfigured: Boolean(db) };
 }

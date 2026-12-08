@@ -488,7 +488,7 @@
 .metricMark circle{fill:none;stroke-width:1.5}.metricRingBase{stroke:var(--border-hairline)}.metricRing{stroke:#e84a27;}.metricMark text{fill:var(--ink-primary);font:600 9px var(--font-mono)}
 /* Original commissioned-style artwork supports, rather than replaces, project screenshots. */
 .drumSection{position:relative;overflow:hidden;isolation:isolate;border-radius:24px}
-.workArtwork{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,15,17,.96),rgba(13,15,17,.77) 58%,rgba(13,15,17,.35)),url('/images/work-studio-art.webp') center 50% / cover no-repeat}
+.workArtwork{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,15,17,.96),rgba(13,15,17,.77) 58%,rgba(13,15,17,.35)),var(--work-art, url('/images/work-studio-art.webp')) center 50% / cover no-repeat}
 .drumHeader{position:relative;padding:clamp(30px,5vw,65px);color:#fff}.drumHeader .bandTitle,.drumHeader .inlineLink{color:#fff}.drumHeader .eyebrow{color:#ff9b76}
 @media(max-width:767px){.stickyActions .stickyCta,.stickyActions .stickyCta:hover{opacity:1;background:var(--accent-fill-on-white);color:#fff}.drumHeader{padding:30px 24px}.workArtwork{background-position:65% center}}
 @media(max-width:360px){.stickyActions .pillControl:not(:first-child){display:inline-flex;min-width:44px;justify-content:center}}
@@ -498,7 +498,7 @@
 
 /* Showcase: directional scrim keeps the artwork atmospheric and the copy clear. */
 .drumSection{padding:0;border:1px solid rgba(255,255,255,.08);background:#0e0e0e}
-.workArtwork{background:url('/images/work-studio-art.webp') center / cover no-repeat;transform:scale(1.1)}
+.workArtwork{background:var(--work-art, url('/images/work-studio-art.webp')) center / cover no-repeat;transform:scale(1.1)}
 .drumSection::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 95% 0%,rgba(234,101,42,.14),transparent 40%),linear-gradient(105deg,rgba(14,14,14,.94) 0%,rgba(14,14,14,.78) 52%,rgba(14,14,14,.15) 100%)}
 .drumHeader{display:block;position:relative;z-index:1;padding:clamp(24px,4vw,40px);color:#fff}
 .workCopy{max-width:700px}.workEyebrow{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#ffab87;font:600 11px/1.5 var(--font-mono),monospace;letter-spacing:.1em;text-transform:uppercase}.liveDot{width:6px;height:6px;flex:none;border-radius:50%;background:#e85d2a}

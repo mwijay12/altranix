@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Cloud, ImageIcon, KeyRound, Lock, RefreshCw, RotateCcw, Search, Upload } from "lucide-react";
 import s from "./admin-media-inventory.module.css";
+import { announceMediaChange } from "@/components/ManagedMedia";
 
 type MediaItem = {
   id: string;
@@ -15,6 +16,7 @@ type MediaItem = {
   publicId?: string;
   updatedAt?: string;
   note?: string;
+  editable?: boolean;
 };
 
 type CloudinaryAsset = {
@@ -54,6 +56,7 @@ export function MediaInventory() {
         items?: MediaItem[];
         library?: CloudinaryAsset[];
       };
+      if (!res.ok || !data.ok) throw new Error("Media storage unavailable.");
       setAuthenticated(Boolean(data.authenticated));
       setCloudName(data.cloudName || "");
       setItems(data.items || []);
@@ -68,7 +71,7 @@ export function MediaInventory() {
   useEffect(() => {
     let active = true;
     fetch("/api/media?includeLibrary=1", { cache: "no-store" })
-      .then((res) => res.json())
+      .then((res) => { if (!res.ok) throw new Error("Media storage unavailable."); return res.json(); })
       .then((data: { authenticated?: boolean; cloudName?: string; items?: MediaItem[]; library?: CloudinaryAsset[] }) => {
         if (!active) return;
         setAuthenticated(Boolean(data.authenticated));
@@ -113,6 +116,7 @@ export function MediaInventory() {
       return;
     }
     setMasterKey("");
+    window.dispatchEvent(new Event("altraware:admin-session"));
     setStatusMessage("Admin unlocked. You can now upload and replace site images via Cloudinary.");
     await loadMedia();
   }
@@ -122,15 +126,30 @@ export function MediaInventory() {
     setErrorMessage("");
     setStatusMessage("");
     try {
-      const form = new FormData();
-      form.append("placementId", placementId);
-      form.append("file", file);
-      const res = await fetch("/api/media/upload", { method: "POST", body: form });
-      const data = (await res.json()) as { ok?: boolean; error?: string; item?: MediaItem };
-      if (!res.ok || !data.ok) {
-        setErrorMessage(data.error || "Upload failed.");
+      if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
+        setErrorMessage("Choose an image no larger than 12 MB.");
         return;
       }
+      const signRes = await fetch("/api/media/sign", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId }) });
+      const signed = await signRes.json() as { ok?: boolean; error?: string; cloudName: string; apiKey: string; timestamp: number; folder: string; publicId: string; signature: string };
+      if (!signRes.ok || !signed.ok) { setErrorMessage(signed.error || "Could not prepare upload."); return; }
+      const form = new FormData();
+      form.append("file", file);
+      form.append("api_key", signed.apiKey);
+      form.append("timestamp", String(signed.timestamp));
+      form.append("folder", signed.folder);
+      form.append("public_id", signed.publicId);
+      form.append("signature", signed.signature);
+      const uploadedRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(signed.cloudName)}/image/upload`, { method: "POST", body: form });
+      const uploaded = await uploadedRes.json() as { public_id?: string; error?: { message?: string } };
+      if (!uploadedRes.ok || !uploaded.public_id) { setErrorMessage(uploaded.error?.message || "Cloudinary upload failed."); return; }
+      const res = await fetch("/api/media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId, action: "set", publicId: uploaded.public_id }) });
+      const data = (await res.json()) as { ok?: boolean; error?: string; item?: MediaItem };
+      if (!res.ok || !data.ok) {
+        setErrorMessage(`Image uploaded but not assigned. Select it from the Cloudinary library and retry. ${data.error || ""}`);
+        return;
+      }
+      announceMediaChange();
       setStatusMessage(`Updated "${data.item?.label || placementId}" via Cloudinary.`);
       await loadMedia();
     } catch {
@@ -157,6 +176,7 @@ export function MediaInventory() {
         setErrorMessage(data.error || "Cloudinary import failed.");
         return;
       }
+      announceMediaChange();
       setUrlDrafts((prev) => ({ ...prev, [placementId]: "" }));
       setStatusMessage(`Imported & assigned "${data.item?.label || placementId}" to Cloudinary.`);
       await loadMedia();
@@ -181,9 +201,12 @@ export function MediaInventory() {
         setErrorMessage(data.error || "Could not assign Cloudinary asset.");
         return;
       }
+      announceMediaChange();
       setPickingFor(null);
       setStatusMessage("Updated placement from Cloudinary library.");
       await loadMedia();
+    } catch {
+      setErrorMessage("Network error assigning Cloudinary asset.");
     } finally {
       setUploadingId(null);
     }
@@ -203,8 +226,11 @@ export function MediaInventory() {
         setErrorMessage(data.error || "Could not reset placement.");
         return;
       }
+      announceMediaChange();
       setStatusMessage("Placement restored to default image.");
       await loadMedia();
+    } catch {
+      setErrorMessage("Network error resetting placement.");
     } finally {
       setUploadingId(null);
     }
@@ -229,7 +255,7 @@ export function MediaInventory() {
               <em>behind your site.</em>
             </h1>
             <p>
-              Inspect all {items.length} website image placements, upload replacements directly to Cloudinary, or pick from your{" "}
+              Inspect {items.length} known image placements. Upload supported replacements to Cloudinary, or pick from your{" "}
               <code>{cloudName || "cloudinary"}</code> library.
             </p>
           </div>
@@ -441,7 +467,8 @@ export function MediaInventory() {
                   {item.note && <small>{item.note}</small>}
                   <code>{item.src}</code>
 
-                  {authenticated && (
+                  {item.editable === false && <small>Static placement: changing this requires a site deployment.</small>}
+                  {authenticated && item.editable !== false && (
                     <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
                       <input
                         ref={(el) => {

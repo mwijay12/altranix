@@ -6,6 +6,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { ManagedMediaProvider } from "@/components/ManagedMedia";
 import { SiteChrome } from "@/components/SiteChrome";
 import { RouteCurtain } from "@/components/RouteCurtain";
 import { SITE_URL, SITE_DESCRIPTION, SOCIAL_IMAGE } from "@/lib/seo";
@@ -35,7 +36,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col">
         <Providers>
-          <RouteCurtain><SiteChrome>{children}</SiteChrome></RouteCurtain>
+          <ManagedMediaProvider><RouteCurtain><SiteChrome>{children}</SiteChrome></RouteCurtain></ManagedMediaProvider>
         </Providers>
       </body>
     </html>

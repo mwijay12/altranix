@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage, useMediaMap, useMediaUrl } from "@/components/ManagedMedia";
+
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
@@ -95,6 +97,8 @@ const DRUM_TITLES: Record<string, { title: string; caption: string }> = {
 
 export function AppSection() {
   const { currency, toggleCurrency, theme, toggleTheme, formatPrice } = useApp();
+  const media = useMediaMap();
+  const workArtwork = useMediaUrl("home-work", "/images/work-studio-art.webp");
   const mainRef = useRef<HTMLElement>(null);
   const drumTrackRef = useRef<HTMLDivElement>(null);
   const workRef = useRef<HTMLElement>(null);
@@ -131,7 +135,7 @@ export function AppSection() {
   const featuredIds = ["faida-pos", "uaut-connect", "aymi-africa", "caretrack"];
   const drumItems: DrumItem[] = featuredIds.flatMap(id => PROJECTS.filter(p => p.id === id)).map(
     (p) => ({
-      src: p.id === "caretrack" ? p.secondaryImage ?? p.image : p.image,
+      src: (p.id === "caretrack" && p.secondaryImage ? media[`project-${p.id}-secondary`] : media[`project-${p.id}`]) || (p.id === "caretrack" ? p.secondaryImage ?? p.image : p.image),
       alt: `${p.title} — ${p.client}`,
       title: DRUM_TITLES[p.id].title,
       caption: DRUM_TITLES[p.id].caption,
@@ -149,7 +153,7 @@ export function AppSection() {
         <div className={styles.stickyInner}>
           <Link href="#top" className={styles.stickyBrand}>
             <span className={styles.stickyLogoPlate}>
-              <img
+              <ManagedImage placementId="brand-logo"
                 src="/altraware-logo.png"
                 alt="Altraware"
                 width={32}
@@ -269,7 +273,7 @@ export function AppSection() {
 
           {/* 2. Interactive 3D WordDrum: Live Altraware Demo Sites */}
           <section ref={workRef} className={styles.drumSection}>
-            <motion.div className={styles.workArtwork} aria-hidden="true" style={reduced ? undefined : { y: workY, scale: 1.1 }} />
+            <motion.div className={styles.workArtwork} aria-hidden="true" style={{ ...(reduced ? {} : { y: workY, scale: 1.1 }), "--work-art": `url(${JSON.stringify(workArtwork)})` } as React.CSSProperties} />
             <div className={styles.drumHeader}>
               <div className={styles.workCopy}>
                 <p className={styles.workEyebrow}><span className={styles.liveDot} aria-hidden="true" />Kazi zetu · Live demo sites</p>
@@ -285,7 +289,7 @@ export function AppSection() {
 
         <div ref={drumTrackRef} className={styles.drumRunway}>
           <div className={styles.drumSticky}>
-            <WordDrum items={drumItems} spacing={20} releaseAtEdges scrollTrackRef={drumTrackRef} />
+            <WordDrum key={drumItems.map(item => item.src).join("|")} items={drumItems} spacing={20} releaseAtEdges scrollTrackRef={drumTrackRef} />
           </div>
         </div>
 

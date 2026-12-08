@@ -1,3 +1,5 @@
+
+import { ManagedImage } from "@/components/ManagedMedia";
 import { pageSeo } from "@/lib/seo";
 import React from "react";
 import Link from "next/link";
@@ -67,7 +69,7 @@ export default function ProcessPage() {
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <figure className="m-0">
               <EditorialFrame parallax className="aspect-[16/10] bg-[var(--bg-muted)]">
-                <img
+                <ManagedImage placementId="about-analytics"
                   src={SITE_INFO.analyticsImage}
                   alt="Analytics that owners read" loading="lazy" decoding="async"
                   className="h-full w-full object-cover"

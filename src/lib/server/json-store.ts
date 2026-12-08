@@ -29,3 +29,11 @@ export async function writeJsonStore<T>(filename: string, data: T): Promise<void
     // On read-only serverless filesystems, keep the in-memory copy without crashing.
   }
 }
+
+/** Destructive changes must not claim success if an existing disk store cannot be updated. */
+export async function writeJsonStoreStrict<T>(filename: string, data: T): Promise<void> {
+  const filePath = path.join(DATA_DIR, filename);
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf8");
+  memoryFallback.set(filename, data);
+}

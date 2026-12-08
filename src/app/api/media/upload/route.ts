@@ -38,13 +38,19 @@ export async function POST(request: Request) {
       source = body.imageUrl?.trim() || "";
     }
 
-    if (!placementId || !MEDIA_INVENTORY.some((m) => m.id === placementId)) {
+    if (!placementId || !MEDIA_INVENTORY.some((m) => m.id === placementId && m.editable !== false)) {
       return NextResponse.json({ ok: false, error: "Valid placementId is required." }, { status: 400 });
     }
     if (!source) {
       return NextResponse.json({ ok: false, error: "Provide an image file or imageUrl." }, { status: 400 });
     }
 
+    if (typeof source === "string") {
+      try { if (new URL(source).protocol !== "https:") throw new Error("HTTPS required"); }
+      catch { return NextResponse.json({ ok: false, error: "Provide a valid HTTPS image URL." }, { status: 400 }); }
+    }
+    // Refuse the upload before creating an orphan asset if durable storage is unavailable.
+    await getMergedMediaInventory();
     const uploaded = await uploadImageToCloudinary(source, { placementId });
     await setMediaOverride(placementId, uploaded);
     const items = await getMergedMediaInventory();

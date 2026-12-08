@@ -35,7 +35,7 @@
 
 - 🌐 **Public website** — Home journey, About, Services, Platforms, Impact (portfolio), Pricing, Process, Contact brief, Privacy & Terms. Bilingual flavour (Kiswahili + English), M-Pesa-aware copy, motion-rich sections.
 - 🛠️ **Admin Console** (`/admin`) — Google Sign-In (allowlisted team emails) _or_ master key → HMAC-signed HttpOnly session cookie. Workspace tools (projects, tasks, quotations), live backend diagnostics, and an AI studio chat.
-- 🖼️ **Media Manager** (`/admin/media`) — every image placement on the site in one gallery. Upload to Cloudinary, paste any image URL, or pick from the Cloudinary library. Overrides live in Firestore (`site_media`) and can be reset anytime.
+- 🖼️ **Media Manager** (`/admin/media`) — supported site image placements in one gallery. Upload to Cloudinary, paste any image URL, or pick from the Cloudinary library. Overrides live in Firestore (`site_media`) and can be reset anytime.
 - 📬 **Client Portal** (`/portal`) — clients sign in with Google to follow the briefs they've submitted.
 - 📩 **Contact pipeline** — `/contact` saves the brief first (Firestore + local JSON fallback), then sends Nodemailer SMTP emails and FCM push notifications to admins. Honeypot + per-IP rate limiting included.
 - 🤖 **AI chat** (`/api/ai/chat`) — admin-only, with an Inception → Agnes → Groq fallback chain.
@@ -113,7 +113,7 @@ docs/             → audit & integration notes
 
 ## 🔒 Security notes
 
-- Admin sessions are HMAC-SHA256 signed, HttpOnly, 7-day cookies; master-key comparison is constant-time.
+- Admin sessions are HMAC-SHA256 signed, HttpOnly, fixed 10-minute cookies; master-key comparison is constant-time.
 - Firestore rules: admin-allowlist writes, public read for `site_media` / `site_config`, deny-all catch-all.
 - Contact briefs: rate-limited (5 / 10 min / IP), honeypot field, input clamps, HTML-escaped emails.
 - Keep secrets server-only; in Vercel, store Cloudinary keys as **Sensitive** variables.
@@ -125,3 +125,7 @@ Small studio repo — branch off `main`, open a PR, and keep Web CI green (`npm 
 ---
 
 <p align="center">Made with ❤️ in Dar es Salaam · © 2026 Altraware Technology</p>
+
+### Live media
+
+Admin media uploads require Cloudinary credentials and a working `FIREBASE_SERVICE_ACCOUNT_JSON` with Firestore access in production. The uploaded image is stored in Cloudinary and its placement is saved to Firestore. Signed-in administrators can replace or reset supported placements in `/admin/media`; open site tabs receive updates live where Firebase public reads are configured, or check every five seconds as a fallback. The favicon, social-sharing metadata, and unused UAUT secondary image remain static; those placements are marked read-only. Without JavaScript, visitors see the bundled default images.

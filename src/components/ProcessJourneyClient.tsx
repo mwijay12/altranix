@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage, useMediaUrl } from "@/components/ManagedMedia";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Compass, PanelsTopLeft, Code2, Rocket, HeartHandshake } from "lucide-react";
@@ -26,6 +28,7 @@ function PhaseSticker({ active }: { active: boolean }) {
 }
 
 export function ProcessJourneyClient() {
+  const background = useMediaUrl("process-art", "/images/process-path-art.webp");
   const root = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const reduced = useReducedMotion();
@@ -56,7 +59,7 @@ export function ProcessJourneyClient() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); window.removeEventListener("orientationchange", schedule); };
   }, [reduced]);
 
-  return <section ref={root} id="the-journey" className={`${styles.journey} ${hydrated && !reduced ? styles.journeyAnimated : ""}`}>
+  return <section ref={root} id="the-journey" style={{ "--process-art": `url(${JSON.stringify(background)})` } as React.CSSProperties} className={`${styles.journey} ${hydrated && !reduced ? styles.journeyAnimated : ""}`}>
     <div className={styles.journeyInner} data-process-journey>
       <div className={styles.intro}><div><p className={styles.eyebrow}>THE ROADMAP · NJIA YETU</p><h2>Five phases.<br/><span>One shared direction.</span></h2></div><p>From an idea to something real: here is what happens at each step, from the first conversation to support after launch. Timelines vary with the project and the agreed scope.</p></div>
       <p className={styles.scrollCue}>SCROLL TO TRACE THE JOURNEY <span aria-hidden="true">↓</span></p>
@@ -69,7 +72,7 @@ export function ProcessJourneyClient() {
           return <article id={`phase-${phase.number}`} key={phase.number} className={styles.phase} data-side={index % 2 ? "right" : "left"} data-phase-state={active ? "active" : reached ? "passed" : "upcoming"}>
             <div className={styles.phaseIndex}><span className={styles.node} data-phase-node aria-hidden="true"/><span>{phase.number}</span><small>PHASE</small></div>
             <div className={styles.phaseCard} data-snake-card>
-              <img className={styles.phaseImage} src={PHASE_IMAGES[index]} alt="" aria-hidden="true" loading="lazy" decoding="async"/>
+              <ManagedImage placementId={`process-${["discovery", "design", "engineering", "launch", "support"][index]}`} className={styles.phaseImage} src={PHASE_IMAGES[index]} alt="" aria-hidden="true" loading="lazy" decoding="async"/>
               <PhaseSticker active={reached}/>
               <div className={styles.phaseContent}>
                 <div className={styles.phaseTop}><span>{phase.week} · ESTIMATED</span><Icon size={25} strokeWidth={1.4} aria-hidden="true"/></div><h3>{phase.title}</h3><p className={styles.summary}>{phase.summary}</p><p className={styles.detail}>{phase.detail}</p>

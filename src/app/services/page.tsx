@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedImage } from "@/components/ManagedMedia";
+
 import React, { useRef, useState, type PointerEvent } from "react";
 import { DURATION, EASE_EXPO, SPRING_SNAPPY, STAGGER } from "@/lib/motion";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
@@ -286,13 +288,13 @@ export default function ServicesPage() {
               </div>
 
               <div className={`${styles.detailImages} grid gap-5 sm:grid-cols-2 lg:col-span-6`}>
-                {svc.images.map((img) => (
+                {svc.images.map((img, imageIndex) => (
                   <div
                     key={img.caption}
                     className={`${styles.imageCard} overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5`}
                   >
                     <EditorialFrame parallax className="aspect-[4/3] bg-[var(--bg-muted)]">
-                      <img
+                      <ManagedImage placementId={`service-${svc.id}-${imageIndex + 1}`}
                         src={img.src}
                         alt={img.caption} loading="lazy" decoding="async"
                         className={styles.image}

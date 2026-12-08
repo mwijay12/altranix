@@ -1,16 +1,12 @@
 import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { verifyAdminFirebaseToken } from "./firebase-admin";
+import { createSignedSession, SESSION_TTL_MS, verifySignedSession } from "./admin-session";
 
 const COOKIE_NAME = "altraware_admin_session";
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function getMasterKey(): string {
   return process.env.ADMIN_MASTER_KEY?.trim() ?? "";
-}
-
-function signPayload(payloadB64: string, secret: string): string {
-  return crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
 }
 
 export function verifyMasterKey(candidate: string): boolean {
@@ -23,37 +19,19 @@ export function verifyMasterKey(candidate: string): boolean {
 }
 
 export function createSessionToken(): string {
-  const secret = getMasterKey();
-  if (!secret) throw new Error("ADMIN_MASTER_KEY is not configured.");
-  const exp = Date.now() + SESSION_TTL_MS;
-  const payloadB64 = Buffer.from(JSON.stringify({ role: "admin", exp }), "utf8").toString("base64url");
-  const sig = signPayload(payloadB64, secret);
-  return `${payloadB64}.${sig}`;
+  return createSignedSession(getMasterKey());
 }
 
 export function verifySessionToken(token: string | undefined): boolean {
-  const secret = getMasterKey();
-  if (!secret || !token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-  const [payloadB64, sig] = parts;
-  const expectedSig = signPayload(payloadB64, secret);
-  const a = Buffer.from(sig, "utf8");
-  const b = Buffer.from(expectedSig, "utf8");
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
-  try {
-    const decoded = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as { exp?: number };
-    return typeof decoded.exp === "number" && decoded.exp > Date.now();
-  } catch {
-    return false;
-  }
+  return verifySignedSession(token, getMasterKey()) !== null;
 }
 
-export async function getAdminIdentity(): Promise<{ authenticated: boolean; via?: "master_key" | "firebase"; email?: string }> {
+export async function getAdminIdentity(): Promise<{ authenticated: boolean; via?: "master_key" | "firebase"; email?: string; expiresAt?: number }> {
   const store = await cookies();
   const cookieToken = store.get(COOKIE_NAME)?.value;
-  if (verifySessionToken(cookieToken)) {
-    return { authenticated: true, via: "master_key" };
+  const expiresAt = verifySignedSession(cookieToken, getMasterKey());
+  if (expiresAt !== null) {
+    return { authenticated: true, via: "master_key", expiresAt };
   }
 
   const reqHeaders = await headers();

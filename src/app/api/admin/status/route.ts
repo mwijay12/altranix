@@ -15,7 +15,7 @@ export async function GET() {
     pingCloudinary(),
     verifySmtpConnection(),
     listStoredBriefs(),
-    getMediaOverrides(),
+    getMediaOverrides().catch(() => ({})),
   ]);
 
   const providers = getAiProviders().map((p) => ({

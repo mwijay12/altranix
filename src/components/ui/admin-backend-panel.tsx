@@ -183,11 +183,12 @@ export function AdminBackendPanel() {
     setError("");
     try {
       const res = await fetch(`/api/admin/briefs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      if (!res.ok) {
-        setError("Failed to delete brief.");
+      const data = await res.json() as { ok?: boolean; error?: string; firestoreConfigured?: boolean };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Failed to delete brief. Refresh and retry.");
       } else {
         setBriefs((prev) => prev.filter((b) => b.id !== id));
-        setMessage("Brief deleted.");
+        setMessage(data.firestoreConfigured ? "Brief deleted from Firestore and local storage." : "Brief deleted from local storage. Firestore is not configured.");
       }
     } catch {
       setError("Network error while deleting brief.");
@@ -198,16 +199,17 @@ export function AdminBackendPanel() {
 
   async function wipeAllBriefs() {
     if (wipingBriefs || briefs.length === 0) return;
-    if (!window.confirm(`Delete all ${briefs.length} submitted briefs from dashboard & Firestore?`)) return;
+    if (!window.confirm("Permanently delete ALL submitted briefs? The dashboard shows only the most recent 100. This cannot be undone.")) return;
     setWipingBriefs(true);
     setError("");
     try {
       const res = await fetch("/api/admin/briefs?all=1", { method: "DELETE" });
-      if (!res.ok) {
-        setError("Failed to wipe briefs.");
+      const data = await res.json() as { ok?: boolean; error?: string; firestoreConfigured?: boolean };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Failed to wipe briefs. Refresh and retry.");
       } else {
         setBriefs([]);
-        setMessage("All submitted briefs wiped from dashboard & Firestore.");
+        setMessage(data.firestoreConfigured ? "All submitted briefs deleted from Firestore and local storage." : "Local briefs deleted. Firestore is not configured and was not checked.");
       }
     } catch {
       setError("Network error while wiping briefs.");
@@ -440,7 +442,7 @@ export function AdminBackendPanel() {
 
           <div className={s.backupBox} style={{ margin: 0 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>Submitted Contact Briefs ({briefs.length})</h3>
+              <h3 style={{ margin: 0 }}>Submitted Contact Briefs (latest {briefs.length})</h3>
               {briefs.length > 0 && (
                 <button
                   type="button"

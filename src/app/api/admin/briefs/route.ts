@@ -15,14 +15,19 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: false, error: "Admin authentication required." }, { status: 401 });
   }
   const { searchParams } = new URL(request.url);
-  if (searchParams.get("all") === "1") {
-    const deleted = await wipeStoredBriefs();
-    return NextResponse.json({ ok: true, deleted });
-  }
   const id = (searchParams.get("id") || "").trim();
-  if (!id) {
-    return NextResponse.json({ ok: false, error: "Provide id or all=1." }, { status: 400 });
+  if (searchParams.get("all") !== "1" && (!id || id.includes("/"))) {
+    return NextResponse.json({ ok: false, error: "Provide a valid id or all=1." }, { status: 400 });
   }
-  await deleteStoredBrief(id);
-  return NextResponse.json({ ok: true, id });
+  try {
+    if (searchParams.get("all") === "1") {
+      const result = await wipeStoredBriefs();
+      return NextResponse.json({ ok: true, ...result });
+    }
+    const result = await deleteStoredBrief(id);
+    return NextResponse.json({ ok: true, id, ...result });
+  } catch (error) {
+    console.error("Brief deletion failed:", error instanceof Error ? error.message : "unknown error");
+    return NextResponse.json({ ok: false, error: "Deletion was not completed. Some briefs may already have been deleted; refresh and retry." }, { status: 500 });
+  }
 }

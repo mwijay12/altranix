@@ -14,6 +14,7 @@ export async function GET() {
       authenticated: identity.authenticated,
       via: identity.via,
       email: identity.email,
+      expiresAt: identity.expiresAt,
     });
   } catch (err) {
     console.error(
