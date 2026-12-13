@@ -7,6 +7,7 @@ import { STAGGER } from "@/lib/motion";
 import { motion, useAnimation, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { WebGLSeam } from "./WebGLSeam";
 import { startJourney } from "@/lib/journey";
+import { journeyProgress } from "@/lib/home-visit";
 import { JourneyHeader } from "./JourneyHeader";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -42,7 +43,7 @@ const PORTAL_COPY = {
   ],
 };
 
-export function Journey() {
+export function Journey({ returning }: { returning: boolean | null }) {
   const journeyImage = useMediaUrl("home-journey", "/images/dar-studio-journey.webp");
   const mobileHero = useRef<HTMLElement>(null);
   const mobilePortal = useRef<HTMLElement>(null);
@@ -82,14 +83,16 @@ export function Journey() {
   const [introVisible, setIntroVisible] = useState(true);
   const [portalTextActive, setPortalTextActive] = useState(false);
   const { scrollYProgress: introProgress } = useScroll({ target: journey, offset: ["start start", "end end"] });
-  const auroraOpacity = useTransform(introProgress, [0, .22, .39, .43], [.9, .9, .18, 0]);
-  useMotionValueEvent(introProgress, "change", latest => {
+  const actualProgress = useTransform(introProgress, value => journeyProgress(value, returning === true));
+  const auroraOpacity = useTransform(actualProgress, [0, .22, .39, .43], [.9, .9, .18, 0]);
+  useMotionValueEvent(actualProgress, "change", latest => {
     setIntroVisible(latest < .43);
     setPortalTextActive(latest >= .86);
   });
 
   useEffect(() => {
     if (
+      returning === null ||
       !journey.current ||
       !stage.current ||
       !canvas.current ||
@@ -120,17 +123,21 @@ export function Journey() {
     const sync = () => {
       stop?.();
       stop = undefined;
-      if (!media.matches) stop = startJourney(parts, HERO_WORD, journeyImage);
+      if (!media.matches) stop = startJourney(parts, HERO_WORD, journeyImage, returning);
     };
     sync();
     media.addEventListener("change", sync);
     return () => { media.removeEventListener("change", sync); stop?.(); };
-  }, [journeyImage]);
+  }, [journeyImage, returning]);
 
   return (
     <div id="top">
     {/* Lightweight mobile chapters preserve the desktop story without a WebGL context. */}
     <div className={styles.mobileStory}>
+      {returning === false && <section className={styles.mobileIntro} aria-label="Welcome to Altraware">
+        <div className={styles.mobileIntroWords}><WelcomeDrawEffect /></div>
+        <a href="#mobile-brand-story" className={styles.mobileScrollHint}>Scroll to explore <span aria-hidden="true">↓</span></a>
+      </section>}
       <section ref={mobileHero} id="mobile-brand-story" className={styles.mobileBrandStory} aria-label="Altraware story">
         <div className={styles.mobileArtwork}>
           <motion.div className={styles.shapePerspective} style={reducedMotion ? undefined : { y: artworkY, rotateX: tiltX, rotateY: tiltY, scale: shapeScale }}>
@@ -164,14 +171,15 @@ export function Journey() {
     <section
       ref={journey}
       className={styles.journey}
+      data-returning={returning === true ? "true" : undefined}
       aria-label="Altraware Technology — welcome."
     >
       <div ref={stage} className={styles.stage}>
         <canvas ref={canvas} className={styles.light} aria-hidden="true" />
         <motion.div className={styles.auroraBackdrop} aria-hidden="true" style={{ opacity: auroraOpacity }}>
-          {auroraEnabled && introVisible && <Aurora colorStops={AURORA_COLORS} amplitude={1} blend={.55} height={.52} speed={.5} scale={.8} glow={.8} brightness={1.15} layers={2} mouseInteraction={false} dpr={1} />}
+          {auroraEnabled && introVisible && returning === false && <Aurora colorStops={AURORA_COLORS} amplitude={1} blend={.55} height={.52} speed={.5} scale={.8} glow={.8} brightness={1.15} layers={2} mouseInteraction={false} dpr={1} />}
         </motion.div>
-        <div ref={introRef} className={styles.intro} aria-label={`Welcome to Altraware. ${INTRO_LINES.join(" ")}`} role="img">
+        <div ref={introRef} className={styles.intro} aria-hidden={returning === true} aria-label={`Welcome to Altraware. ${INTRO_LINES.join(" ")}`} role="img">
           <span className={styles.welcomeWord}><WelcomeDrawEffect /></span>
         </div>
         <div ref={hero} className={styles.hero}>

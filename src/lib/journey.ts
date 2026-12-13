@@ -1,5 +1,6 @@
 import { FRAGMENT, VERTEX } from "./shader";
 import { clamp, smooth } from "./math";
+import { journeyProgress } from "./home-visit";
 
 export type JourneyParts = {
   journey: HTMLElement;
@@ -16,7 +17,8 @@ export type JourneyParts = {
 export function startJourney(
   parts: JourneyParts,
   word: string,
-  portalImageUrl: string
+  portalImageUrl: string,
+  returning = false
 ): () => void {
   const {
     journey,
@@ -268,11 +270,10 @@ export function startJourney(
   let active = true;
   let raf = 0;
 
-  const progress = () =>
-    clamp(
-      -journey.getBoundingClientRect().top /
-        Math.max(1, journey.offsetHeight - innerHeight)
-    );
+  const progress = () => journeyProgress(
+    clamp(-journey.getBoundingClientRect().top / Math.max(1, journey.offsetHeight - innerHeight)),
+    returning
+  );
 
   function measure() {
     target = progress();
@@ -396,6 +397,7 @@ export function startJourney(
   });
   observer.observe(journey);
   measure();
+  current = target; // Start immediately at the selected chapter, without replaying the greeting.
   raf = requestAnimationFrame(frame);
 
   return () => {
