@@ -15,6 +15,7 @@ export function ContractViewer({record,actor,onSign}:{record:ContractRecord;acto
   const paid=d.payments.reduce((sum,p)=>sum+p.amount,0);
   const print=async()=>{
     if (!cardRef.current) return;
+    setError("");
     const wrapper=document.createElement("div");wrapper.className="contract-print-container";
     wrapper.appendChild(cardRef.current.cloneNode(true));document.body.appendChild(wrapper);document.body.classList.add("contract-printing");
     const cleanup=()=>{wrapper.remove();document.body.classList.remove("contract-printing");window.removeEventListener("afterprint",cleanup);};
@@ -40,6 +41,6 @@ export function ContractViewer({record,actor,onSign}:{record:ContractRecord;acto
     </article>
     {error && !open && <p className={s.error} role="alert">{error}</p>}
     <div className={s.controls}>{!own && <button type="button" onClick={()=>{setError("");setOpen(true);}}>{lang === "sw" ? "Kagua na usaini toleo hili" : "Review & sign this version"}</button>}<button type="button" onClick={()=>void print()}>{lang === "sw" ? "Chapisha / Hifadhi PDF" : "Print / Save PDF"}</button></div>
-    {open && <div className={s.overlay} role="dialog" aria-modal="true" aria-label={lang === "sw" ? "Saini hati" : "Sign document"}><div><SignaturePad language={lang} consent={signatureConsent(d.language)} signerName={actor==="client"?d.clientName:""} showSignedState={false} onCancel={()=>{if(!busy)setOpen(false);}} onAccept={result=>{if(!busy)void sign(result);}}/>{busy && <p role="status" style={{color:"white"}}>{lang === "sw" ? "Inahifadhi sahihi…" : "Saving signature…"}</p>}{error && <p role="alert" style={{color:"white"}}>{error}</p>}</div></div>}
+    {open && <div className={s.overlay} lang={lang} role="dialog" aria-modal="true" aria-label={lang === "sw" ? "Saini hati" : "Sign document"}><div><SignaturePad language={lang} consent={signatureConsent(d.language)} signerName={actor==="client"?d.clientName:""} showSignedState={false} onCancel={()=>{if(!busy)setOpen(false);}} onAccept={result=>{if(!busy)void sign(result);}}/>{busy && <p role="status" style={{color:"white"}}>{lang === "sw" ? "Inahifadhi sahihi…" : "Saving signature…"}</p>}{error && <p role="alert" style={{color:"white"}}>{error}</p>}</div></div>}
   </>;
 }

@@ -27,6 +27,9 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [paymentNote, setPaymentNote] = useState("");
   const client = clients.find(c => c.id === draft.clientId);
+  const previewRevision = JSON.stringify([draft, client, studio]);
+  const currentPreviewRevision = useRef(previewRevision);
+  currentPreviewRevision.current = previewRevision;
   const totals = documentTotals(draft);
   const payment = paymentSummary(totals.total, draft.payments);
   const saved = quotes.some(q => q.id === draft.id);
@@ -79,10 +82,11 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
     const images = document.querySelectorAll<HTMLImageElement>("[data-document-preview] img");
     try { await Promise.all(Array.from(images, image => image.decode())); }
     catch { setMobileTab("edit"); setLogoMessage("An image could not be loaded for printing. Re-upload the logo or reload and try again."); return; }
+    if (currentPreviewRevision.current !== previewRevision) { setMessage("The document changed while preparing to print. Please review and try again."); return; }
     window.print();
   };
   const createInvoice = () => {
-    if (dirty || !saved || draft.kind !== "quotation") return;
+    if (logoBusy || dirty || !saved || draft.kind !== "quotation") return;
     const fresh = newDocument();
     const next: DocumentDraft = { ...draft, id: fresh.id, number: `INV-${new Date().getFullYear()}-${fresh.id.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase()}`, date: fresh.date, kind: "invoice", dueDate: "", payments: [], terms: invoiceTerms[draft.language ?? "en"] };
     setDraft(next); setBaseline(""); setMessage("Invoice draft created. Review its number, terms and due date, then save.");
@@ -130,7 +134,7 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
         <label className={s.full}>Terms & conditions<textarea rows={7} value={draft.terms} onChange={e => set("terms", e.target.value)}/><span>Suggested terms only; adjust for each agreement. Add payment instructions only if approved for sharing with the client.</span></label></div>
       <button type="button" className={s.secondary} onClick={() => { if (!draft.agreement || window.confirm("Replace the current agreement text with the selected-language draft template?")) set("agreement", agreementTemplate[lang]); }}>Insert {lang === "sw" ? "Kiswahili" : "English"} agreement draft</button>
       <p className={s.feedback}>Review and complete the draft for this client. Your custom text is never automatically translated. Confirm tax, payment, scope and legal requirements before sending.</p>
-      {message && <p className={s.feedback} role="status">{message}</p>}<div className={s.docActions}><button className={s.primary} onClick={saveDraft}><Save size={16}/> Save {label.toLowerCase()}</button><button className={s.secondary} onClick={print}><Printer size={16}/> Print / PDF</button>{saved && !dirty && draft.kind === "quotation" && <button className={s.secondary} onClick={createInvoice}><FilePlus2 size={16}/> Create invoice from quote</button>}</div></section>
+      {message && <p className={s.feedback} role="status">{message}</p>}<div className={s.docActions}><button className={s.primary} onClick={saveDraft}><Save size={16}/> Save {label.toLowerCase()}</button><button className={s.secondary} onClick={print}><Printer size={16}/> Print / PDF</button>{saved && !dirty && draft.kind === "quotation" && <button className={s.secondary} onClick={createInvoice} disabled={logoBusy}><FilePlus2 size={16}/> Create invoice from quote</button>}</div></section>
       <ContractAdmin draft={draft} client={client} dirty={dirty || logoBusy} saved={saved && cloudSaved}/>
       {draft.kind === "invoice" && <section className={s.panel}><div className={s.panelHead}><div><span className={s.kicker}>PAYMENTS</span><h2>{payment.status} · {money(Math.max(0, payment.balance))} due</h2><p>Manual records only. No payment is collected or verified here.</p></div></div>
         {draft.payments.length > 0 && <div className={s.paymentsList}>{draft.payments.map(p => <div className={s.paymentRow} key={p.id}><span><strong>{money(p.amount)}</strong><small>{p.date}{p.note ? ` · ${p.note}` : ""}</small></span><button className={s.iconButton} aria-label={`Remove payment ${money(p.amount)} on ${p.date}`} onClick={() => removePayment(p.id)}><Trash2 size={16}/></button></div>)}</div>}
