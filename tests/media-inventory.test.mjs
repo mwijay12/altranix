@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-test('media catalogue remains explicitly read-only and demo-gated', () => {
+test('media catalogue is admin-gated and mutations require authentication', () => {
   const page = read('src/app/admin/media/page.tsx');
   const component = read('src/components/ui/admin-media-inventory.tsx');
   const inventory = read('src/data/media-inventory.ts');
   const uploadRoute = read('src/app/api/media/upload/route.ts');
   assert.match(page, /index: false, follow: false/);
   assert.match(component, /CLOUDINARY MANAGER/);
-  assert.match(component, /Admin lock active/);
+  assert.match(page, /isAdminPageAuthenticated/);
+  assert.match(component, /Sign in with your authorized Google account/);
   assert.match(uploadRoute, /isAdminAuthenticated\(\)/);
   assert.match(inventory, /id: "favicon"/);
   assert.match(inventory, /PROJECTS\.flatMap/);

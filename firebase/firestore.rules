@@ -70,6 +70,7 @@ service cloud.firestore {
     function isAltrawareAdmin() {
       return isAuthenticated() &&
              request.auth.token.email_verified == true &&
+             request.auth.token.firebase.sign_in_provider == 'google.com' &&
              'auth_time' in request.auth.token &&
              request.auth.token.auth_time is int &&
              request.auth.token.auth_time * 1000 <= request.time.toMillis() &&
@@ -78,7 +79,6 @@ service cloud.firestore {
              request.auth.token.email is string &&
              request.auth.token.email in [
                'altrawaretechnology@gmail.com',
-               'mwijaydavie@gmail.com',
                'clemencengunda08@gmail.com',
                'davidbyanmwijage@gmail.com'
              ];
@@ -205,6 +205,16 @@ service cloud.firestore {
       allow create: if isAltrawareAdmin() && isValidAdminDevice(request.resource.data);
       allow update: if isAltrawareAdmin() && isValidAdminDevice(request.resource.data);
       allow delete: if isAltrawareAdmin();
+    }
+
+    // Workspace records are available only through the authenticated server Admin SDK.
+    match /admin_workspace/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Contract snapshots and signatures are server-only.
+    match /client_contracts/{document=**} {
+      allow read, write: if false;
     }
 
     // Default deny all other paths.

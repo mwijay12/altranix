@@ -1,4 +1,5 @@
 "use client";
+import { adminFetch } from "@/lib/admin-fetch";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -71,15 +72,15 @@ export function AdminBackendPanel() {
   const load = useCallback(async () => {
     setError("");
     try {
-      const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
+      const authRes = await adminFetch("/api/admin/auth", { cache: "no-store" });
       const authData = (await authRes.json()) as { authenticated?: boolean };
       const isAuth = Boolean(authData.authenticated);
       setAuthenticated(isAuth);
       if (!isAuth) return;
 
       const [statusRes, briefsRes] = await Promise.all([
-        fetch("/api/admin/status", { cache: "no-store" }),
-        fetch("/api/admin/briefs", { cache: "no-store" }),
+        adminFetch("/api/admin/status", { cache: "no-store" }),
+        adminFetch("/api/admin/briefs", { cache: "no-store" }),
       ]);
       if (statusRes.ok) {
         setStatus((await statusRes.json()) as StatusPayload);
@@ -97,7 +98,7 @@ export function AdminBackendPanel() {
     let active = true;
     (async () => {
       try {
-        const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
+        const authRes = await adminFetch("/api/admin/auth", { cache: "no-store" });
         const authData = (await authRes.json()) as { authenticated?: boolean };
         const isAuth = Boolean(authData.authenticated);
         if (!active) return;
@@ -105,8 +106,8 @@ export function AdminBackendPanel() {
         if (!isAuth) return;
 
         const [statusRes, briefsRes] = await Promise.all([
-          fetch("/api/admin/status", { cache: "no-store" }),
-          fetch("/api/admin/briefs", { cache: "no-store" }),
+          adminFetch("/api/admin/status", { cache: "no-store" }),
+          adminFetch("/api/admin/briefs", { cache: "no-store" }),
         ]);
         if (!active) return;
         if (statusRes.ok) {
@@ -130,7 +131,7 @@ export function AdminBackendPanel() {
     setMessage("");
     setError("");
     try {
-      const res = await fetch("/api/admin/status", {
+      const res = await adminFetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "test-email" }),
@@ -153,7 +154,7 @@ export function AdminBackendPanel() {
     setMessage("");
     setError("");
     try {
-      const res = await fetch("/api/admin/status", {
+      const res = await adminFetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "test-ai", provider }),
@@ -182,7 +183,7 @@ export function AdminBackendPanel() {
     setDeletingBriefId(id);
     setError("");
     try {
-      const res = await fetch(`/api/admin/briefs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      const res = await adminFetch(`/api/admin/briefs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       const data = await res.json() as { ok?: boolean; error?: string; firestoreConfigured?: boolean };
       if (!res.ok || !data.ok) {
         setError(data.error || "Failed to delete brief. Refresh and retry.");
@@ -203,7 +204,7 @@ export function AdminBackendPanel() {
     setWipingBriefs(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/briefs?all=1", { method: "DELETE" });
+      const res = await adminFetch("/api/admin/briefs?all=1", { method: "DELETE" });
       const data = await res.json() as { ok?: boolean; error?: string; firestoreConfigured?: boolean };
       if (!res.ok || !data.ok) {
         setError(data.error || "Failed to wipe briefs. Refresh and retry.");
@@ -257,7 +258,7 @@ export function AdminBackendPanel() {
         <div className={s.panelHead}>
           <div>
             <h2>Backend services locked</h2>
-            <p>Sign in with your ADMIN_MASTER_KEY to manage Cloudinary, Nodemailer SMTP, and AI keys.</p>
+            <p>Sign in with your authorized Google account to manage Cloudinary, Nodemailer SMTP, and AI keys.</p>
           </div>
           <ShieldAlert size={20} />
         </div>

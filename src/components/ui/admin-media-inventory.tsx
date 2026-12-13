@@ -1,8 +1,9 @@
 "use client";
+import { adminFetch } from "@/lib/admin-fetch";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Cloud, ImageIcon, KeyRound, Lock, RefreshCw, RotateCcw, Search, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Cloud, ImageIcon, RefreshCw, RotateCcw, Search, Upload } from "lucide-react";
 import s from "./admin-media-inventory.module.css";
 import { announceMediaChange } from "@/components/ManagedMedia";
 
@@ -39,7 +40,6 @@ export function MediaInventory() {
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [urlDrafts, setUrlDrafts] = useState<Record<string, string>>({});
   const [pickingFor, setPickingFor] = useState<string | null>(null);
-  const [masterKey, setMasterKey] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -48,7 +48,7 @@ export function MediaInventory() {
     setLoading(true);
     setErrorMessage("");
     try {
-      const res = await fetch("/api/media?includeLibrary=1", { cache: "no-store" });
+      const res = await adminFetch("/api/media?includeLibrary=1", { cache: "no-store" });
       const data = (await res.json()) as {
         ok?: boolean;
         authenticated?: boolean;
@@ -70,7 +70,7 @@ export function MediaInventory() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/media?includeLibrary=1", { cache: "no-store" })
+    adminFetch("/api/media?includeLibrary=1", { cache: "no-store" })
       .then((res) => { if (!res.ok) throw new Error("Media storage unavailable."); return res.json(); })
       .then((data: { authenticated?: boolean; cloudName?: string; items?: MediaItem[]; library?: CloudinaryAsset[] }) => {
         if (!active) return;
@@ -101,26 +101,6 @@ export function MediaInventory() {
     [items, section, query]
   );
 
-  async function handleUnlock(event: FormEvent) {
-    event.preventDefault();
-    if (!masterKey.trim()) return;
-    setErrorMessage("");
-    const res = await fetch("/api/admin/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: masterKey.trim() }),
-    });
-    const data = (await res.json()) as { ok?: boolean; error?: string };
-    if (!res.ok || !data.ok) {
-      setErrorMessage(data.error || "Invalid master key.");
-      return;
-    }
-    setMasterKey("");
-    window.dispatchEvent(new Event("altraware:admin-session"));
-    setStatusMessage("Admin unlocked. You can now upload and replace site images via Cloudinary.");
-    await loadMedia();
-  }
-
   async function handleFileUpload(placementId: string, file: File) {
     setUploadingId(placementId);
     setErrorMessage("");
@@ -130,7 +110,7 @@ export function MediaInventory() {
         setErrorMessage("Choose an image no larger than 12 MB.");
         return;
       }
-      const signRes = await fetch("/api/media/sign", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId }) });
+      const signRes = await adminFetch("/api/media/sign", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId }) });
       const signed = await signRes.json() as { ok?: boolean; error?: string; cloudName: string; apiKey: string; timestamp: number; folder: string; publicId: string; signature: string };
       if (!signRes.ok || !signed.ok) { setErrorMessage(signed.error || "Could not prepare upload."); return; }
       const form = new FormData();
@@ -143,7 +123,7 @@ export function MediaInventory() {
       const uploadedRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(signed.cloudName)}/image/upload`, { method: "POST", body: form });
       const uploaded = await uploadedRes.json() as { public_id?: string; error?: { message?: string } };
       if (!uploadedRes.ok || !uploaded.public_id) { setErrorMessage(uploaded.error?.message || "Cloudinary upload failed."); return; }
-      const res = await fetch("/api/media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId, action: "set", publicId: uploaded.public_id }) });
+      const res = await adminFetch("/api/media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ placementId, action: "set", publicId: uploaded.public_id }) });
       const data = (await res.json()) as { ok?: boolean; error?: string; item?: MediaItem };
       if (!res.ok || !data.ok) {
         setErrorMessage(`Image uploaded but not assigned. Select it from the Cloudinary library and retry. ${data.error || ""}`);
@@ -166,7 +146,7 @@ export function MediaInventory() {
     setErrorMessage("");
     setStatusMessage("");
     try {
-      const res = await fetch("/api/media/upload", {
+      const res = await adminFetch("/api/media/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ placementId, imageUrl }),
@@ -191,7 +171,7 @@ export function MediaInventory() {
     setUploadingId(placementId);
     setErrorMessage("");
     try {
-      const res = await fetch("/api/media", {
+      const res = await adminFetch("/api/media", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ placementId, action: "set", url: asset.url, publicId: asset.publicId }),
@@ -216,7 +196,7 @@ export function MediaInventory() {
     setUploadingId(placementId);
     setErrorMessage("");
     try {
-      const res = await fetch("/api/media", {
+      const res = await adminFetch("/api/media", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ placementId, action: "reset" }),
@@ -263,51 +243,9 @@ export function MediaInventory() {
         </div>
 
         {!authenticated ? (
-          <form
-            onSubmit={handleUnlock}
-            className={s.notice}
-            style={{ justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Lock size={19} aria-hidden="true" />
-              <p>
-                <strong>Admin lock active.</strong> Enter your <code>ADMIN_MASTER_KEY</code> to upload or replace site images via Cloudinary.
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <input
-                type="password"
-                value={masterKey}
-                onChange={(e) => setMasterKey(e.target.value)}
-                placeholder="Master key"
-                style={{
-                  padding: "8px 12px",
-                  borderRadius: 10,
-                  border: "1px solid #d5c8bc",
-                  background: "#fff",
-                  fontSize: 13,
-                }}
-              />
-              <button
-                type="submit"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "9px 14px",
-                  borderRadius: 10,
-                  border: 0,
-                  background: "#b83214",
-                  color: "#fff",
-                  fontWeight: 700,
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                <KeyRound size={14} /> Unlock
-              </button>
-            </div>
-          </form>
+          <div className={s.notice}>
+            Admin access has expired. <Link href="/admin">Sign in with your authorized Google account.</Link>
+          </div>
         ) : (
           <div
             className={s.notice}

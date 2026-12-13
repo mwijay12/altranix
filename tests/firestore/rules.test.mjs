@@ -6,7 +6,7 @@ import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 let env;
 const adminEmail = 'altrawaretechnology@gmail.com';
 const now = () => Math.floor(Date.now() / 1000);
-const token = (overrides = {}) => ({ email: adminEmail, email_verified: true, auth_time: now(), ...overrides });
+const token = (overrides = {}) => ({ email: adminEmail, email_verified: true, auth_time: now(), firebase: { sign_in_provider: "google.com" }, ...overrides });
 const dbFor = claims => env.authenticatedContext('test-user', claims).firestore();
 
 before(async () => {
@@ -44,6 +44,7 @@ test('unverified, expired, future, missing-auth-time and non-admin users are den
   const cases = [
     token({ email_verified: false }), token({ auth_time: now() - 600 }),
     token({ auth_time: now() + 60 }), token({ email: 'other@example.com' }),
+    token({ email: 'mwijaydavie@gmail.com' }), token({ firebase: { sign_in_provider: 'password' } }),
   ];
   const missing = token();
   delete missing.auth_time;
@@ -52,5 +53,20 @@ test('unverified, expired, future, missing-auth-time and non-admin users are den
     const db = dbFor(claims);
     await assertFails(getDoc(doc(db, 'briefs/example')));
     await assertFails(deleteDoc(doc(db, 'site_media/example')));
+  }
+});
+
+test('workspace documents cannot be read or written directly, even by an admin', async () => {
+  const db = dbFor(token());
+  await assertFails(getDoc(doc(db, 'admin_workspace/studio')));
+  await assertFails(setDoc(doc(db, 'admin_workspace/studio'), {revision: 1}));
+});
+
+test('contract snapshots and signatures are server-only for admins and clients', async () => {
+  const admin = dbFor(token());
+  const client = env.authenticatedContext('client', {email:'client@example.com',email_verified:true}).firestore();
+  for (const db of [admin, client, env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(db, 'client_contracts/example')));
+    await assertFails(setDoc(doc(db, 'client_contracts/example'), {signature:'fake'}));
   }
 });

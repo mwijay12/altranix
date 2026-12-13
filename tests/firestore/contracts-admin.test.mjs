@@ -1,0 +1,20 @@
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { initializeApp, deleteApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { createContract, listContracts, signContract, ContractConflict } from '../../src/lib/server/contracts-store.ts';
+const app=initializeApp({projectId:'demo-altraware-contract'},'contract-integration');
+const db=getFirestore(app),key=randomBytes(32);let record;
+after(async()=>{if(record)await db.collection('client_contracts').doc(record.id).delete();await deleteApp(app);});
+test('concurrent parties sign a single immutable encrypted snapshot',async()=>{
+ const snapshot={number:'TEST-01',kind:'quotation',date:'2026-12-06',dueDate:'',project:'Test',clientName:'Test Client',clientOrganisation:'Test Client',clientEmail:'client@example.com',items:[{description:'Work',quantity:1,unitPrice:100000}],discount:0,taxRate:0,terms:'Terms',agreement:'Scope',payments:[]};
+ record=await createContract(db,key,snapshot);
+ const input={name:'Test',png:'data:image/png;base64,example',method:'draw',documentHash:record.documentHash};
+ await Promise.all([signContract(db,key,record.id,'admin','Authenticated admin session',input),signContract(db,key,record.id,'client','client@example.com',input)]);
+ const result=(await listContracts(db,key,'client@example.com')).find(c=>c.id===record.id);
+ assert.ok(result.adminSignature);assert.ok(result.clientSignature);assert.deepEqual(result.snapshot,snapshot);
+ await assert.rejects(signContract(db,key,record.id,'client','client@example.com',input),ContractConflict);
+ assert.equal((await listContracts(db,key,'other@example.com')).some(c=>c.id===record.id),false);
+ const stored=(await db.collection('client_contracts').doc(record.id).get()).data();assert.ok(!JSON.stringify(stored).includes('client@example.com'));
+});

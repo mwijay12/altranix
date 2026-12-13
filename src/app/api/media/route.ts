@@ -12,6 +12,7 @@ import { MEDIA_INVENTORY } from "@/data/media-inventory";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const includeLibrary = searchParams.get("includeLibrary") === "1";
+  if (includeLibrary && !(await isAdminAuthenticated())) return NextResponse.json({ ok: false, error: "Admin authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   let items: Awaited<ReturnType<typeof getMergedMediaInventory>>;
   try { items = await getMergedMediaInventory(); }
   catch (error) {

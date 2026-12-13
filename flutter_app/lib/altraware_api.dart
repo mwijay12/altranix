@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 
 const allowedAdminEmails = <String>{
   'altrawaretechnology@gmail.com',
-  'mwijaydavie@gmail.com',
   'clemencengunda08@gmail.com',
   'davidbyanmwijage@gmail.com',
 };

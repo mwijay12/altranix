@@ -122,3 +122,6 @@ html.dark { scrollbar-color: #e46b42 #18191c; }
   html.dark::-webkit-scrollbar-thumb { background: #e46b42; border-color: #18191c; }
 }
 @media (forced-colors: active) { html, html.dark { scrollbar-color: auto; } }
+
+.contract-print-container{display:none}
+@media print { body.contract-printing > * {display:none!important} body.contract-printing > .contract-print-container{display:block!important} }
