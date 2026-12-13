@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prepareClientLogo } from "@/lib/client-logo";
 import { agreementTemplate, documentCopy, invoiceTerms, switchDocumentLanguage, type DocumentLanguage } from "@/lib/document-language";
 import { SITE_URL } from "@/lib/seo";
@@ -29,7 +29,7 @@ export function Documents({ quotes, clients, projects, save, remove, studio, onD
   const client = clients.find(c => c.id === draft.clientId);
   const previewRevision = JSON.stringify([draft, client, studio]);
   const currentPreviewRevision = useRef(previewRevision);
-  currentPreviewRevision.current = previewRevision;
+  useLayoutEffect(() => { currentPreviewRevision.current = previewRevision; }, [previewRevision]);
   const totals = documentTotals(draft);
   const payment = paymentSummary(totals.total, draft.payments);
   const saved = quotes.some(q => q.id === draft.id);
