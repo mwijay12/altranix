@@ -144,9 +144,8 @@ Admin media uploads require Cloudinary credentials and a working `FIREBASE_SERVI
 ### Firestore security rules rollout
 
 The repository's `firebase/firestore.rules` now requires verified admin email
-and a recent interactive sign-in (10 minutes) for direct admin collection
-access. Existing email/password admin accounts **must have verified emails**
-before rollout. The website Admin SDK bypasses Firestore rules, so the server
+a Google sign-in provider, and a recent interactive sign-in (10 minutes) for
+direct admin collection access. Email/password accounts are not admin accounts. The website Admin SDK bypasses Firestore rules, so the server
 also checks verified email and authentication time for Firebase admin tokens.
 The client portal requires a verified email before reading matching briefs.
 
@@ -165,8 +164,16 @@ Do not put credentials in the repository or chat. Deploying rules is separate
 from deploying the web application and can lock existing unverified users out.
 In production, brief submission now fails visibly if Firestore is unavailable
 instead of silently saving to ephemeral memory. Monitor delivery and establish a
-backup/retry process. Test production login, contact, media upload, alerts and
-Android/iOS device flows before treating the deployment as fully verified.
+backup/retry process. Previously acknowledged briefs that exist only in a local
+`.data/briefs.json` are not automatically imported; before rollout, locate and
+privately back up any such files and plan a reviewed, idempotent migration that
+will not overwrite current records or resurrect intentionally deleted ones. On
+serverless hosting local files may already be ephemeral. Test production login,
+contact, media upload, alerts and Android/iOS device flows before treating the
+deployment as fully verified. The Flutter web admin upload path has not been
+adapted to the browser cookie/session and cross-origin requirements; do not rely
+on it until it is fixed and tested. Native Flutter and the website admin use
+different authentication paths.
 
 ### Public AI assistant
 
