@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, type User } from "firebase/auth";
+import AuthSectionOne from "./auth-section-1";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
 import { consumeGoogleRedirectToken, getFirebaseClientAuth, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
+import { PortalContracts } from "./portal-contracts";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
 import styles from "@/app/portal/portal.module.css";
@@ -32,36 +34,45 @@ export function PortalClient() {
   const [briefs, setBriefs] = useState<ClientBrief[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     const auth = getFirebaseClientAuth();
-    if (!auth) return;
+    if (!auth) {
+      let mounted=true;
+      queueMicrotask(()=>{if(mounted){setAuthReady(true);setError("Sign-in is not configured. Please contact Altraware.");}});
+      return ()=>{mounted=false;};
+    }
     consumeGoogleRedirectToken().catch((err) => {
       setError(err instanceof Error ? err.message : "Could not complete Google sign-in.");
     });
-    return onAuthStateChanged(auth, async (nextUser) => {
+    let generation = 0;
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      const current = ++generation;
       setUser(nextUser);
-      if (!nextUser) {
-        setBriefs([]);
-        return;
-      }
+      setAuthReady(true);
+      setBriefs([]);
+      setError("");
+      if (!nextUser || !nextUser.emailVerified) { setLoading(false); return; }
       setLoading(true);
       try {
         const token = await nextUser.getIdToken();
         const res = await fetch("/api/portal/briefs", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
+          headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
         });
-        if (res.ok) {
-          const data = (await res.json()) as { briefs?: ClientBrief[] };
-          setBriefs(data.briefs || []);
-        }
+        const data = await res.json() as { briefs?: ClientBrief[]; error?: string };
+        if (!active || current !== generation) return;
+        if (res.ok) setBriefs(data.briefs || []);
+        else setError(data.error || "Could not load your briefs. Please try again.");
       } catch {
-        // Non-blocking
+        if (active && current === generation) setError("Could not load your briefs. Please try again.");
       } finally {
-        setLoading(false);
+        if (active && current === generation) setLoading(false);
       }
     });
+    return () => { active = false; generation++; unsubscribe(); };
   }, []);
 
   async function handleGoogleLogin() {
@@ -75,6 +86,32 @@ export function PortalClient() {
       setLoading(false);
     }
   }
+
+  async function handleEmail(email: string, password: string, create: boolean) {
+    const auth=getFirebaseClientAuth(); if (!auth) { setError("Sign-in is not configured. Please contact Altraware."); return; }
+    setError(""); setMessage(""); setLoading(true);
+    try {
+      if (create) { const result=await createUserWithEmailAndPassword(auth,email,password); await sendEmailVerification(result.user); setMessage("A verification link has been sent. Open it before continuing."); }
+      else await signInWithEmailAndPassword(auth,email,password);
+    } catch (err) {
+      const code=typeof err === "object" && err && "code" in err ? String(err.code) : "";
+      setError(code === "auth/email-already-in-use" ? "This email is already registered. Sign in instead." : code === "auth/weak-password" ? "Please choose a stronger password." : "Could not complete sign-in. Check your details or try again later.");
+    } finally { setLoading(false); }
+  }
+  async function handleReset(email: string) {
+    const auth=getFirebaseClientAuth(); if (!auth || !email) return;
+    setError("");setMessage("");setLoading(true);
+    try { await sendPasswordResetEmail(auth,email); setMessage("If this email is registered, a password reset link will be sent."); }
+    catch { setError("Could not send a reset link. Check the email and try again."); }
+    finally { setLoading(false); }
+  }
+  if (!authReady || !user) return <AuthSectionOne kind="client" onGoogle={()=>void handleGoogleLogin()} onEmail={(email,password,create)=>void handleEmail(email,password,create)} onReset={email=>void handleReset(email)} busy={loading || !authReady} error={error} message={message}/>;
+  if (!user.emailVerified) return <AuthSectionOne kind="client" onGoogle={()=>{}} error={error} message={message}><div className="mt-10 space-y-4 text-sm text-black/70">
+    <p>Verify <strong>{user.email}</strong> before opening your projects. Check your inbox and spam folder.</p>
+    <button type="button" disabled={loading} className="block w-full rounded-xl bg-black px-5 py-4 font-semibold text-white disabled:opacity-50" onClick={async()=>{setLoading(true);try{await user.reload();await user.getIdToken(true);if(user.emailVerified)window.location.reload();else setError("Email not verified yet. Open the link in your email first.");}catch{setError("Could not check verification. Please try again.");}finally{setLoading(false);}}}>I have verified my email</button>
+    <button type="button" disabled={loading} className="mr-5 underline" onClick={async()=>{setLoading(true);try{await sendEmailVerification(user);setMessage("Verification email sent.");setError("");}catch{setError("Could not send verification email. Please try again later.");}finally{setLoading(false);}}}>Resend verification</button>
+    <button type="button" className="underline" onClick={()=>void signOutFirebaseClient()}>Use another account</button>
+  </div></AuthSectionOne>;
 
   return (
     <div className={styles.page}>
@@ -228,6 +265,8 @@ export function PortalClient() {
             </aside>
           </StaggerItem>
         </StaggerGroup>
+
+        {user && <PortalContracts key={user.uid} user={user}/>}
 
         <section className={styles.timeline}>
           <div className={styles.timelineHead}>

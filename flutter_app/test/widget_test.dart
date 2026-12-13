@@ -28,21 +28,33 @@ void main() {
     expect(find.text('Please add a short description of your project.'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
   });
-  testWidgets('demo assistant can guide visitors to services', (tester) async {
+  testWidgets('AI assistant is visible and clearly explains privacy', (tester) async {
     await tester.pumpWidget(const AltrawareApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open demo assistant'));
+    await tester.tap(find.text('AI chat'));
     await tester.pumpAndSettle();
-    expect(find.text('DEMO · PREPARED ANSWERS'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'bei');
-    await tester.tap(find.byTooltip('Send question'));
+    expect(find.text('Altraware AI'), findsOneWidget);
+    expect(find.textContaining('Messages are sent to an AI provider'), findsOneWidget);
+    expect(find.byTooltip('Send question'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close assistant'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('TSh 350,000'), findsOneWidget);
-    await tester.ensureVisible(find.text('Open Services →'));
+  });
+
+  testWidgets('compact phone keeps bottom navigation and AI accessible', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const AltrawareApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open Services →'));
+    final homeError = tester.takeException();
+    expect(homeError, isNull, reason: 'compact home layout');
+    expect(find.text('AI chat'), findsOneWidget);
+    await tester.tap(find.text('AI chat'));
     await tester.pumpAndSettle();
-    expect(find.text('The right tool for your work.'), findsOneWidget);
+    expect(find.text('Altraware AI'), findsOneWidget);
+    final chatError = tester.takeException();
+    expect(chatError, isNull, reason: 'compact chat layout');
   });
 
   testWidgets('saved projects filter is usable when empty', (tester) async {

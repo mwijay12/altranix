@@ -3,7 +3,7 @@ export type Client = { id: string; name: string; email: string; phone: string; o
 export type Project = { id: string; name: string; clientId: string; service: string; status: ProjectStatus; value: number; date: string; notes: string };
 export type LineItem = { id: string; description: string; quantity: number; unitPrice: number };
 export type Payment = { id: string; amount: number; date: string; note: string };
-export type Quote = { id: string; number: string; clientId: string; project: string; description: string; amount: number; date: string; terms: string; kind?: "quotation" | "invoice"; dueDate?: string; items?: LineItem[]; discount?: number; taxRate?: number; payments?: Payment[] };
+export type Quote = { id: string; number: string; clientId: string; project: string; description: string; amount: number; date: string; terms: string; kind?: "quotation" | "invoice"; dueDate?: string; items?: LineItem[]; discount?: number; taxRate?: number; payments?: Payment[]; clientLogo?: string; agreement?: string; offer?: { originalPrice: number; label: string; expires: string } };
 export type DocumentDraft = Quote & { kind: "quotation" | "invoice"; dueDate: string; items: LineItem[]; discount: number; taxRate: number; payments: Payment[] };
 export type TaskStatus = "To do" | "In progress" | "Done";
 export type Task = { id: string; title: string; projectId: string; status: TaskStatus; dueDate: string; notes: string };
@@ -61,6 +61,9 @@ export function isWorkspace(value: unknown): value is Workspace {
     && w.projects.every(p => p && [p.id,p.name,p.clientId,p.service,p.date,p.notes].every(text) && finiteNonNegative(p.value) && statuses.includes(p.status))
     && (w.tasks === undefined || (Array.isArray(w.tasks) && w.tasks.every(t => t && [t.id,t.title,t.projectId,t.dueDate,t.notes].every(text) && taskStatuses.includes(t.status))))
     && w.quotes.every(q => q && [q.id,q.number,q.clientId,q.project,q.description,q.date,q.terms].every(text) && finiteNonNegative(q.amount)
+      && (q.clientLogo === undefined || (typeof q.clientLogo === "string" && q.clientLogo.length <= 120000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(q.clientLogo)))
+      && (q.agreement === undefined || (text(q.agreement) && q.agreement.length <= 15000))
+      && (q.offer === undefined || (q.offer && finiteNonNegative(q.offer.originalPrice) && text(q.offer.label) && q.offer.label.length <= 120 && text(q.offer.expires) && q.offer.expires.length <= 10))
       && (q.kind === undefined || q.kind === "quotation" || q.kind === "invoice") && (q.dueDate === undefined || text(q.dueDate))
       && (q.discount === undefined || finiteNonNegative(q.discount)) && (q.taxRate === undefined || (finiteNonNegative(q.taxRate) && q.taxRate <= 100))
       && (q.payments === undefined || (Array.isArray(q.payments) && (q.kind === "invoice" || q.payments.length === 0) && q.payments.every(p => p && text(p.id) && text(p.date) && text(p.note) && finiteNonNegative(p.amount) && Number.isSafeInteger(p.amount) && p.amount > 0) && q.payments.reduce((sum, p) => sum + p.amount, 0) <= q.amount))

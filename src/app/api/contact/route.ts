@@ -112,22 +112,23 @@ export async function POST(request: Request) {
     }
 
     if (clientEmailSent || adminEmailSent) {
-      await updateBriefDeliveryStatus(saved.id, { clientEmailSent, adminEmailSent });
+      try { await updateBriefDeliveryStatus(saved.id, { clientEmailSent, adminEmailSent }); }
+      catch { warnings.push("Brief saved but email delivery status could not be recorded."); }
     }
 
-    // 3. Send FCM V1 push notification to admin devices (non-fatal)
-    const pushResult = await sendAdminPushNotification({
-      title: `New Brief: ${name}`,
-      body: `${projectType}${budget ? ` · ${budget}` : ""} (${phone})`,
-      data: {
-        type: "new_brief",
-        briefId: saved.id,
-        name,
-        projectType,
-      },
-    });
-    if (!pushResult.ok && pushResult.error) {
-      warnings.push(pushResult.error);
+    // 3. Notifications are best-effort after the durable save: never ask the
+    // user to resubmit a brief that was already recorded.
+    let pushSent = false;
+    try {
+      const pushResult = await sendAdminPushNotification({
+        title: "New project brief",
+        body: "A new project brief is available in the admin workspace.",
+        data: { type: "new_brief", briefId: saved.id },
+      });
+      pushSent = pushResult.ok;
+      if (!pushResult.ok) warnings.push("Admin push notification unavailable.");
+    } catch {
+      warnings.push("Admin push notification unavailable.");
     }
 
     return NextResponse.json({
@@ -135,13 +136,11 @@ export async function POST(request: Request) {
       id: saved.id,
       clientEmailSent,
       adminEmailSent,
-      pushSent: pushResult.ok,
+      pushSent,
       warnings,
     });
   } catch (err) {
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Failed to submit project brief." },
-      { status: 500 }
-    );
+    console.error("Contact submission failed:", err instanceof Error ? err.message : "unknown error");
+    return NextResponse.json({ ok: false, error: "We could not save your brief. Please try again or contact us directly." }, { status: 503 });
   }
 }

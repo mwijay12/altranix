@@ -1,7 +1,7 @@
 "use client";
+import { adminFetch } from "@/lib/admin-fetch";
 
 import { useEffect } from "react";
-import { signOutFirebaseClient } from "@/lib/firebase-client";
 
 /** A fixed ten-minute server session, not an inactivity timer. */
 export function AdminSessionMonitor() {
@@ -16,7 +16,7 @@ export function AdminSessionMonitor() {
       expiring = true;
       // Another tab may have signed in again since this timer was scheduled.
       try {
-        const response = await fetch("/api/admin/auth", { cache: "no-store" });
+        const response = await adminFetch("/api/admin/auth", { cache: "no-store" });
         if (response.ok) {
           const data = await response.json() as { authenticated?: boolean; expiresAt?: number };
           if (data.authenticated && data.expiresAt && data.expiresAt > Date.now() && data.expiresAt !== expectedExpiry) {
@@ -27,12 +27,12 @@ export function AdminSessionMonitor() {
           }
         }
       } catch { /* Server authorization still enforces expiry if offline. */ }
-      await Promise.allSettled([fetch("/api/admin/auth", { method: "DELETE" }), signOutFirebaseClient()]);
+      await fetch("/api/admin/auth", { method: "DELETE" }).catch(() => {});
       if (active) window.location.assign("/admin?expired=1");
     }
     async function check() {
       try {
-        const response = await fetch("/api/admin/auth", { cache: "no-store" });
+        const response = await adminFetch("/api/admin/auth", { cache: "no-store" });
         if (!response.ok) return; // A network or server outage must not impersonate logout.
         const data = await response.json() as { authenticated?: boolean; expiresAt?: number };
         if (!active) return;

@@ -102,3 +102,5 @@
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.clientProjectsButton:hover svg{transform:translate3d(3px,0,0)}}
 @media(max-width:520px){.clientDialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px)}.clientDialogHero{min-height:190px;padding:26px}.clientDialogBody{padding:24px 26px}.clientContact{grid-template-columns:1fr}.clientProjectList li{flex-wrap:wrap;gap:6px 14px}.clientProjectsButton{width:100%}}
 @media(prefers-reduced-motion:reduce){.clientProjectsButton svg{transition:none}}
+
+.clientDocumentLogo{display:block;max-width:110px;max-height:60px;object-fit:contain;margin:0 0 8px auto}.offerPreview{background:#fff0e9;color:#9a331b;border-radius:8px;padding:10px;font-size:11px;font-weight:700}.form label input[type=checkbox]{width:auto;min-height:0;margin-right:6px}

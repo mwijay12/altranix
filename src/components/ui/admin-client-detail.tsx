@@ -28,7 +28,7 @@ export function ClientDetail({ client, projects, onClose, onViewProjects }: { cl
     <div className={s.clientDialogHero}>
       <div className={s.clientDialogMark} aria-hidden="true">{initials(client.organisation)}</div>
       <button type="button" autoFocus className={`${s.iconButton} ${s.clientDialogClose}`} onClick={onClose} aria-label="Close client details"><X size={19}/></button>
-      <span className={s.clientDialogEyebrow}>CLIENT PROFILE · LOCAL WORKSPACE</span>
+      <span className={s.clientDialogEyebrow}>CLIENT PROFILE · TEAM WORKSPACE</span>
       <h2 id={headingId}>{client.organisation}</h2><p>{client.name}</p>
     </div>
     <div className={s.clientDialogBody}>

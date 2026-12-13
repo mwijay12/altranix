@@ -1,25 +1,14 @@
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from "firebase-admin/app";
 import type { Auth } from "firebase-admin/auth";
+import { verifiedEmail, recentAdminAuthentication } from "./token-policy";
+import { APPROVED_ADMIN_EMAILS, isApprovedAdminGoogleToken } from "./admin-policy";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { getMessaging, type Messaging } from "firebase-admin/messaging";
 
 export const ADMIN_FCM_TOPIC = "altraware_admins";
 
-const DEFAULT_ALLOWED_EMAILS = [
-  "altrawaretechnology@gmail.com",
-  "mwijaydavie@gmail.com",
-  "clemencengunda08@gmail.com",
-  "davidbyanmwijage@gmail.com",
-];
-
-export function getAllowedAdminEmails(): string[] {
-  const raw = process.env.ADMIN_ALLOWED_EMAILS?.trim();
-  if (!raw) return DEFAULT_ALLOWED_EMAILS;
-  return raw
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
+/** Only the three owner-approved Google accounts are administrators. */
+export function getAllowedAdminEmails(): string[] { return [...APPROVED_ADMIN_EMAILS]; }
 
 let cachedApp: App | null = null;
 
@@ -90,17 +79,17 @@ export function getFirebaseMessaging(): Messaging | null {
   return app ? getMessaging(app) : null;
 }
 
-export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string } | null> {
+export async function verifyAdminFirebaseToken(idToken: string): Promise<{ email: string; uid: string; expiresAt: number } | null> {
   if (!idToken) return null;
   try {
     const auth = await getFirebaseAuth();
     if (!auth) return null;
-    const decoded = await auth.verifyIdToken(idToken);
-    const email = (decoded.email || "").trim().toLowerCase();
-    if (!email || !getAllowedAdminEmails().includes(email)) {
+    const decoded = await auth.verifyIdToken(idToken, true);
+    const email = verifiedEmail(decoded);
+    if (!email || !isApprovedAdminGoogleToken(decoded) || !recentAdminAuthentication(decoded.auth_time)) {
       return null;
     }
-    return { email, uid: decoded.uid };
+    return { email, uid: decoded.uid, expiresAt: (decoded.auth_time + 600) * 1000 };
   } catch {
     return null;
   }
