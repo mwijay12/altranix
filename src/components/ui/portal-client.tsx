@@ -94,8 +94,20 @@ export function PortalClient() {
       if (create) { const result=await createUserWithEmailAndPassword(auth,email,password); await sendEmailVerification(result.user); setMessage("A verification link has been sent. Open it before continuing."); }
       else await signInWithEmailAndPassword(auth,email,password);
     } catch (err) {
-      const code=typeof err === "object" && err && "code" in err ? String(err.code) : "";
-      setError(code === "auth/email-already-in-use" ? "This email is already registered. Sign in instead." : code === "auth/weak-password" ? "Please choose a stronger password." : "Could not complete sign-in. Check your details or try again later.");
+      const code = typeof err === "object" && err && "code" in err ? String(err.code) : "";
+      if (code === "auth/operation-not-allowed") {
+        setError("Email/password sign-in is not enabled in Firebase Authentication yet. Use Google Sign-In or enable Email/Password in Firebase Console.");
+      } else if (code === "auth/email-already-in-use") {
+        setError("This email is already registered. Sign in instead.");
+      } else if (code === "auth/weak-password") {
+        setError("Please choose a stronger password (at least 6 characters).");
+      } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        setError("Incorrect email or password. Try again or reset your password.");
+      } else if (code === "auth/too-many-requests") {
+        setError("Too many attempts. Wait a moment and try again.");
+      } else {
+        setError("Could not complete sign-in. Check your details or try again later.");
+      }
     } finally { setLoading(false); }
   }
   async function handleReset(email: string) {
