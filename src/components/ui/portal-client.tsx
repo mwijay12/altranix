@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, LogOut, MessageCirc
 import { SITE_INFO } from "@/data/altraware";
 import { consumeGoogleRedirectToken, getFirebaseClientAuth, signInWithGooglePopup, signOutFirebaseClient } from "@/lib/firebase-client";
 import { PortalContracts } from "./portal-contracts";
+import { ClientUpdates } from "./client-updates";
 import { MaskedLineReveal, StaggerGroup, StaggerItem } from "@/components/ui/kinetic-primitives";
 import { STAGGER } from "@/lib/motion";
 import styles from "@/app/portal/portal.module.css";
@@ -134,8 +135,8 @@ export function PortalClient() {
         </Link>
         <div>
           <span className={styles.demoTag}>{user ? user.email : "CLIENT PORTAL"}</span>
-          <Link href="/admin" className={styles.back}>
-            <ArrowLeft size={16} /> Workspace access
+          <Link href="/" className={styles.back}>
+            <ArrowLeft size={16} /> Back to site
           </Link>
         </div>
       </header>
@@ -278,6 +279,7 @@ export function PortalClient() {
           </StaggerItem>
         </StaggerGroup>
 
+        {user && <ClientUpdates key={`updates-${user.uid}`} user={user}/>}
         {user && <PortalContracts key={user.uid} user={user}/>}
 
         <section className={styles.timeline}>
@@ -308,8 +310,8 @@ export function PortalClient() {
 
         <div className={styles.end}>
           <span>ALTRAWARE TECHNOLOGY · DAR ES SALAAM</span>
-          <Link href="/admin">
-            Workspace access <ArrowUpRight size={14} />
+          <Link href="/contact">
+            Contact our team <ArrowUpRight size={14} />
           </Link>
         </div>
       </main>

@@ -164,7 +164,9 @@ function ContactBriefForm() {
             ? `We've sent a confirmation email to ${email} and notified the Altraware team. You can also continue directly on WhatsApp below.`
             : "Your brief has been saved for the Altraware team. You can also continue directly on WhatsApp below."}
         </p></StaggerItem><StaggerItem>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">For detailed updates and documents, sign in to your client portal using the same verified email address you entered on your brief. You can choose to enable browser notifications there.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link href="/portal" className={`${styles.primaryAction} inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-fill-on-white)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-fill-hover)]`}><ArrowRight className="h-4 w-4"/> Open client portal</Link>
           <a
             href={whatsappSummaryUrl}
             target="_blank"
