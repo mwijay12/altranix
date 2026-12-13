@@ -287,7 +287,7 @@ export function AdminBackendPanel() {
     setChatBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/ai/chat", {
+      const res = await adminFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
