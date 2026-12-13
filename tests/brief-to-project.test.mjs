@@ -15,3 +15,13 @@ test('existing client email is reused, but another brief is a separate lead',()=
  const one=convertBriefToLead(ws,brief);const two=convertBriefToLead(one,{...brief,id:'brief-456'});
  assert.equal(two.clients.length,1);assert.equal(two.projects.length,2);assert.equal(two.projects[0].clientId,one.clients[0].id);
 });
+
+test('reconversion after a client email edit never duplicates a client ID',()=>{
+ const one=convertBriefToLead(ws,brief);
+ const retained={...one,projects:[],clients:one.clients.map(client=>({...client,email:'changed@example.test'}))};
+ const result=convertBriefToLead(retained,brief);
+ assert.equal(result.clients.length,2);
+ assert.equal(new Set(result.clients.map(client=>client.id)).size,2);
+ assert.equal(result.clients.find(client=>client.email==='changed@example.test').id,one.clients[0].id);
+ assert.equal(result.projects[0].clientId,result.clients.find(client=>client.email==='test@example.test').id);
+});
