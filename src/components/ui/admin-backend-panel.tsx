@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Cloud, Cpu, Flame, ImageIcon, Mail, RefreshCw, Send, ShieldAlert, Trash2 } from "lucide-react";
 import s from "./admin.module.css";
+import { AdminClientUpdates } from "./admin-client-updates";
 
 type ProviderInfo = {
   id: "inception" | "agnes" | "groq";
@@ -282,6 +283,7 @@ export function AdminBackendPanel() {
         </button>
       </div>
 
+      <AdminClientUpdates />
       {message && (
         <p role="status" style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#e8f5ee", color: "#14532d", fontSize: 13, fontWeight: 600 }}>
           {message}

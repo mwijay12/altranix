@@ -217,6 +217,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Client updates and push tokens are server-only, never direct client reads.
+    match /client_updates/{document=**} { allow read, write: if false; }
+    match /client_notification_devices/{document=**} { allow read, write: if false; }
+
     // Default deny all other paths.
     match /{document=**} {
       allow read, write: if false;

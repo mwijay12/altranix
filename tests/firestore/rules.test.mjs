@@ -70,3 +70,12 @@ test('contract snapshots and signatures are server-only for admins and clients',
     await assertFails(setDoc(doc(db, 'client_contracts/example'), {signature:'fake'}));
   }
 });
+
+test('client inbox and notification devices cannot be accessed directly', async () => {
+  for (const db of [dbFor(token()), env.authenticatedContext('client',{email:'client@example.com',email_verified:true}).firestore(), env.unauthenticatedContext().firestore()]) {
+    for (const path of ['client_updates/example','client_notification_devices/example']) {
+      await assertFails(getDoc(doc(db,path)));
+      await assertFails(setDoc(doc(db,path),{secret:'example'}));
+    }
+  }
+});

@@ -273,3 +273,32 @@ configuration in this checkout. If the team later wants the shadcn CLI, run
 `@/components`, and `@/components/ui` paths; review generated changes before
 accepting them. The `src/` prefix is intentional: it is how this Next.js app's
 `@/*` alias maps to the source tree, not a missing root-level components folder.
+
+### Client portal updates and notifications
+
+After a successful project brief, the client is invited to sign in at `/portal`
+with the **same verified email** used on the brief. The team can publish a
+private text update from a client's profile or the workspace Settings backend
+panel. The portal shows that client's updates and published documents; messages
+are not sent to WhatsApp automatically. Updates and notification device tokens
+are encrypted using the same stable `ADMIN_WORKSPACE_ENCRYPTION_KEY` as the
+workspace; losing or changing that key without migration makes them unreadable.
+
+Browser push is optional and requires an explicit client click and permission.
+To configure it, enable Firebase Cloud Messaging and set the public
+`NEXT_PUBLIC_FIREBASE_VAPID_KEY` from Firebase Console (Cloud Messaging → Web
+Push certificates), as well as the existing Firebase web configuration, Firebase
+Admin credentials and the stable server-only workspace encryption key. A secure
+HTTPS origin and a supported browser are required; some browsers, including
+certain iOS configurations, require an installed web app. FCM acceptance does
+not guarantee delivery. Notifications contain only a generic alert, not client
+or project details. Clients can disable notifications per browser; they can
+still sign in and refresh the portal without push.
+
+`client_updates` and `client_notification_devices` must be denied to all direct
+Firestore clients. The included rules are **not deployed by GitHub or Vercel**:
+compare the live rules and deploy only after approval and emulator testing.
+No live Firebase Auth, FCM delivery or browser permission test is implied by
+local unit tests. The initial inbox shows at most 100 entries and push targets at
+most 50 registered devices per client; production use needs pagination, device
+lifecycle/retention and a delivery/audit policy.

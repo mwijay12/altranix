@@ -1,0 +1,21 @@
+import {after,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {initializeApp,deleteApp} from 'firebase-admin/app';
+import {getFirestore} from 'firebase-admin/firestore';
+import {saveUpdate,listUpdates,saveNotificationToken,deleteNotificationToken,notifyClient} from '../../src/lib/server/client-updates.ts';
+const app=initializeApp({projectId:'demo-altraware-client-updates'},'client-updates-test');
+const db=getFirestore(app),key=randomBytes(32),token='a'.repeat(160);let id;
+after(async()=>{if(id)await db.collection('client_updates').doc(id).delete();await deleteNotificationToken(db,key,'alice@example.test',token);await deleteApp(app);});
+test('encrypted updates and optional pushes stay scoped to the verified client',async()=>{
+ const update=await saveUpdate(db,key,{email:'Alice@Example.test',subject:'Progress',message:'Private project details'});id=update.id;
+ assert.equal((await listUpdates(db,key,'alice@example.test'))[0].message,'Private project details');
+ assert.deepEqual(await listUpdates(db,key,'other@example.test'),[]);
+ const raw=(await db.collection('client_updates').doc(id).get()).data();assert.ok(!JSON.stringify(raw).includes('Private project details'));assert.ok(!JSON.stringify(raw).includes('alice@example.test'));
+ await saveNotificationToken(db,key,'alice@example.test',token);
+ let got;const messaging={async sendEachForMulticast(value){got=value;return {successCount:1,responses:[{success:true}]};}};
+ assert.equal((await notifyClient(db,key,messaging,'alice@example.test')).accepted,1);assert.equal((await notifyClient(db,key,messaging,'other@example.test')).devices,0);
+ assert.doesNotMatch(JSON.stringify(got.data),/Private project details|alice@example.test/);
+ await deleteNotificationToken(db,key,'other@example.test',token);assert.equal((await notifyClient(db,key,messaging,'alice@example.test')).devices,1);
+ await deleteNotificationToken(db,key,'alice@example.test',token);assert.equal((await notifyClient(db,key,messaging,'alice@example.test')).devices,0);
+});
