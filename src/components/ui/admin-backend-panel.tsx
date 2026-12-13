@@ -3,7 +3,7 @@ import { adminFetch } from "@/lib/admin-fetch";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Cloud, Cpu, Flame, ImageIcon, Mail, RefreshCw, Send, ShieldAlert, Trash2 } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Cloud, Cpu, Flame, ImageIcon, Mail, RefreshCw, Send, ShieldAlert, Tag, Trash2 } from "lucide-react";
 import s from "./admin.module.css";
 import { AdminClientUpdates } from "./admin-client-updates";
 
@@ -51,6 +51,28 @@ type BriefItem = {
   createdAt: string;
 };
 
+type PricingOfferDraft = {
+  active: boolean;
+  badge: string;
+  title: string;
+  packageId: string;
+  originalPriceTzs: number;
+  offerPriceTzs: number;
+  validUntil: string;
+  note: string;
+};
+
+const DEFAULT_OFFER_DRAFT: PricingOfferDraft = {
+  active: false,
+  badge: "HOLIDAY OFFER",
+  title: "December Holiday Special",
+  packageId: "landing-page",
+  originalPriceTzs: 300000,
+  offerPriceTzs: 240000,
+  validUntil: "2026-12-31",
+  note: "Book before Dec 31 to lock in the holiday rate.",
+};
+
 export function AdminBackendPanel() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [status, setStatus] = useState<StatusPayload | null>(null);
@@ -69,6 +91,8 @@ export function AdminBackendPanel() {
   ]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [offerDraft, setOfferDraft] = useState<PricingOfferDraft>(DEFAULT_OFFER_DRAFT);
+  const [savingOffer, setSavingOffer] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -79,9 +103,10 @@ export function AdminBackendPanel() {
       setAuthenticated(isAuth);
       if (!isAuth) return;
 
-      const [statusRes, briefsRes] = await Promise.all([
+      const [statusRes, briefsRes, offerRes] = await Promise.all([
         adminFetch("/api/admin/status", { cache: "no-store" }),
         adminFetch("/api/admin/briefs", { cache: "no-store" }),
+        adminFetch("/api/admin/pricing-offer", { cache: "no-store" }),
       ]);
       if (statusRes.ok) {
         setStatus((await statusRes.json()) as StatusPayload);
@@ -89,6 +114,10 @@ export function AdminBackendPanel() {
       if (briefsRes.ok) {
         const bData = (await briefsRes.json()) as { briefs?: BriefItem[] };
         setBriefs(bData.briefs || []);
+      }
+      if (offerRes.ok) {
+        const oData = (await offerRes.json()) as { offer?: PricingOfferDraft };
+        if (oData.offer) setOfferDraft({ ...DEFAULT_OFFER_DRAFT, ...oData.offer });
       }
     } catch {
       setError("Failed to load backend diagnostics.");
@@ -106,9 +135,10 @@ export function AdminBackendPanel() {
         setAuthenticated(isAuth);
         if (!isAuth) return;
 
-        const [statusRes, briefsRes] = await Promise.all([
+        const [statusRes, briefsRes, offerRes] = await Promise.all([
           adminFetch("/api/admin/status", { cache: "no-store" }),
           adminFetch("/api/admin/briefs", { cache: "no-store" }),
+          adminFetch("/api/admin/pricing-offer", { cache: "no-store" }),
         ]);
         if (!active) return;
         if (statusRes.ok) {
@@ -117,6 +147,10 @@ export function AdminBackendPanel() {
         if (briefsRes.ok) {
           const bData = (await briefsRes.json()) as { briefs?: BriefItem[] };
           setBriefs(bData.briefs || []);
+        }
+        if (offerRes.ok) {
+          const oData = (await offerRes.json()) as { offer?: PricingOfferDraft };
+          if (oData.offer) setOfferDraft({ ...DEFAULT_OFFER_DRAFT, ...oData.offer });
         }
       } catch {
         if (active) setError("Failed to load backend diagnostics.");
@@ -217,6 +251,30 @@ export function AdminBackendPanel() {
       setError("Network error while wiping briefs.");
     } finally {
       setWipingBriefs(false);
+    }
+  }
+
+  async function savePricingOffer() {
+    setSavingOffer(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await adminFetch("/api/admin/pricing-offer", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(offerDraft),
+      });
+      const data = (await res.json()) as { ok?: boolean; offer?: PricingOfferDraft; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Failed to save pricing offer.");
+      } else {
+        if (data.offer) setOfferDraft({ ...DEFAULT_OFFER_DRAFT, ...data.offer });
+        setMessage(offerDraft.active ? "Holiday/Promo offer is now LIVE on /api/pricing/offer." : "Promo offer saved (currently inactive).");
+      }
+    } catch {
+      setError("Network error while saving pricing offer.");
+    } finally {
+      setSavingOffer(false);
     }
   }
 
@@ -398,6 +456,70 @@ export function AdminBackendPanel() {
 
           <div className={s.backupBox} style={{ margin: 0 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+              <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
+                <Tag size={15} /> Holiday / Promo Offer (<code>/api/pricing/offer</code>)
+              </h3>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700 }}>
+                <input
+                  type="checkbox"
+                  checked={offerDraft.active}
+                  onChange={(e) => setOfferDraft((prev) => ({ ...prev, active: e.target.checked }))}
+                />
+                Active on site
+              </label>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8, marginBottom: 10 }}>
+              <input
+                type="text"
+                value={offerDraft.badge}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, badge: e.target.value }))}
+                placeholder="Badge (e.g. HOLIDAY OFFER)"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="text"
+                value={offerDraft.title}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, title: e.target.value }))}
+                placeholder="Title"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="number"
+                value={offerDraft.originalPriceTzs}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, originalPriceTzs: Number(e.target.value) || 0 }))}
+                placeholder="Original TZS"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="number"
+                value={offerDraft.offerPriceTzs}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, offerPriceTzs: Number(e.target.value) || 0 }))}
+                placeholder="Offer TZS"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="date"
+                value={offerDraft.validUntil}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, validUntil: e.target.value }))}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                value={offerDraft.note}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="Short offer note..."
+                style={{ flex: 1, minWidth: 180, padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <button type="button" className={s.primary} disabled={savingOffer} onClick={() => void savePricingOffer()}>
+                {savingOffer ? "Saving..." : "Save Offer"}
+              </button>
+            </div>
+          </div>
+
+          <div className={s.backupBox} style={{ margin: 0 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
               <h3 style={{ margin: 0 }}>Studio AI Assistant (Live API Keys)</h3>
               <select
                 value={chatProvider}
@@ -439,6 +561,70 @@ export function AdminBackendPanel() {
               />
               <button type="button" className={s.primary} disabled={chatBusy || !chatInput.trim()} onClick={() => void sendChat()}>
                 <Send size={14} /> {chatBusy ? "..." : "Ask AI"}
+              </button>
+            </div>
+          </div>
+
+          <div className={s.backupBox} style={{ margin: 0 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+              <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
+                <Tag size={15} /> Holiday / Promo Offer (<code>/api/pricing/offer</code>)
+              </h3>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700 }}>
+                <input
+                  type="checkbox"
+                  checked={offerDraft.active}
+                  onChange={(e) => setOfferDraft((prev) => ({ ...prev, active: e.target.checked }))}
+                />
+                Active on site
+              </label>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8, marginBottom: 10 }}>
+              <input
+                type="text"
+                value={offerDraft.badge}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, badge: e.target.value }))}
+                placeholder="Badge (e.g. HOLIDAY OFFER)"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="text"
+                value={offerDraft.title}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, title: e.target.value }))}
+                placeholder="Title"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="number"
+                value={offerDraft.originalPriceTzs}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, originalPriceTzs: Number(e.target.value) || 0 }))}
+                placeholder="Original TZS"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="number"
+                value={offerDraft.offerPriceTzs}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, offerPriceTzs: Number(e.target.value) || 0 }))}
+                placeholder="Offer TZS"
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <input
+                type="date"
+                value={offerDraft.validUntil}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, validUntil: e.target.value }))}
+                style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                value={offerDraft.note}
+                onChange={(e) => setOfferDraft((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="Short offer note..."
+                style={{ flex: 1, minWidth: 180, padding: "8px 10px", borderRadius: 8, border: "1px solid #d5c8bc", fontSize: 12 }}
+              />
+              <button type="button" className={s.primary} disabled={savingOffer} onClick={() => void savePricingOffer()}>
+                {savingOffer ? "Saving..." : "Save Offer"}
               </button>
             </div>
           </div>

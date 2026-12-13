@@ -16,8 +16,6 @@ class AdminPreview extends StatefulWidget {
 }
 
 class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderStateMixin {
-  final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController();
   late final TabController _tabs = TabController(length: 3, vsync: this);
 
   bool _signingIn = false;
@@ -39,8 +37,6 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
 
   @override
   void dispose() {
-    _emailCtrl.dispose();
-    _passCtrl.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -87,16 +83,28 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
         final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
         cred = await FirebaseAuth.instance.signInWithPopup(provider);
       } else {
-        final google = GoogleSignIn();
-        await google.signOut(); // Always offer an account chooser for team members.
-        final account = await google.signIn();
-        if (account == null) {
-          if (mounted) setState(() => _authError = 'Google sign-in was cancelled.');
-          return;
+        try {
+          final google = GoogleSignIn();
+          await google.signOut(); // Always offer an account chooser for team members.
+          final account = await google.signIn();
+          if (account == null) {
+            if (mounted) setState(() => _authError = 'Google sign-in was cancelled.');
+            return;
+          }
+          final tokens = await account.authentication;
+          if (tokens.idToken != null) {
+            cred = await FirebaseAuth.instance.signInWithCredential(
+              GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken),
+            );
+          } else {
+            final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+            cred = await FirebaseAuth.instance.signInWithProvider(provider);
+          }
+        } catch (_) {
+          // Fallback to Firebase Auth web-based Google OAuth if native GoogleSignIn fails (e.g. SHA-1 not yet added).
+          final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+          cred = await FirebaseAuth.instance.signInWithProvider(provider);
         }
-        final tokens = await account.authentication;
-        if (tokens.idToken == null) throw FirebaseAuthException(code: 'missing-google-token', message: 'Google sign-in is not configured for this app. Check the Firebase OAuth client and signing certificate.');
-        cred = await FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken));
       }
       final signedEmail = (cred.user?.email ?? '').trim().toLowerCase();
       if (cred.user?.emailVerified != true || !AltrawareApi.isAllowedAdminEmail(signedEmail)) {
@@ -109,38 +117,6 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
       await _onSignedIn();
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _authError = e.message ?? 'Google sign-in failed.');
-    } catch (e) {
-      if (mounted) setState(() => _authError = e.toString());
-    } finally {
-      if (mounted) setState(() => _signingIn = false);
-    }
-  }
-
-  Future<void> _signIn() async {
-    final email = _emailCtrl.text.trim().toLowerCase();
-    final password = _passCtrl.text;
-    if (!AltrawareApi.isAllowedAdminEmail(email)) {
-      setState(() => _authError = 'Only authorized Altraware team emails can sign in.');
-      return;
-    }
-    if (password.isEmpty) {
-      setState(() => _authError = 'Enter your password.');
-      return;
-    }
-    setState(() {
-      _signingIn = true;
-      _authError = null;
-    });
-    try {
-      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
-      if (cred.user?.emailVerified != true) {
-        await FirebaseAuth.instance.signOut();
-        if (mounted) setState(() => _authError = 'Verify your email before signing in.');
-        return;
-      }
-      await _onSignedIn();
-    } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _authError = e.message ?? 'Sign-in failed.');
     } catch (e) {
       if (mounted) setState(() => _authError = e.toString());
     } finally {
@@ -217,50 +193,15 @@ class _AdminPreviewState extends State<AdminPreview> with SingleTickerProviderSt
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Row(
-                  children: [
-                    Expanded(child: Divider(color: Color(0xffd6cfc7))),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('OR EMAIL & PASSWORD', style: TextStyle(fontSize: 11, color: Color(0xff5d5b58), fontWeight: FontWeight.w600)),
-                    ),
-                    Expanded(child: Divider(color: Color(0xffd6cfc7))),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: allowedAdminEmails
-                      .map((email) => ActionChip(
-                            label: Text(email, style: const TextStyle(fontSize: 11)),
-                            onPressed: () => setState(() => _emailCtrl.text = email),
-                          ))
-                      .toList(),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Team email', border: OutlineInputBorder(), filled: true, fillColor: Colors.white),
-                ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _passCtrl,
-                  obscureText: true,
-                  onSubmitted: (_) => _signIn(),
-                  decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder(), filled: true, fillColor: Colors.white),
+                const Text(
+                  'Only the 3 authorized Altraware Google accounts can enter. Sessions stay active for 10 minutes.',
+                  style: TextStyle(fontSize: 12, color: Color(0xff5d5b58), height: 1.45),
                 ),
                 if (_authError != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Text(_authError!, style: const TextStyle(color: Color(0xffb91c1c), fontWeight: FontWeight.w600)),
                 ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _signingIn ? null : _signIn,
-                  child: Text(_signingIn ? 'Signing in...' : 'Sign in to Studio'),
-                ),
               ],
             ),
           );
