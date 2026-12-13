@@ -43,3 +43,26 @@ test('the workspace accepts legacy documents and validates newly added branding 
  assert.equal(isWorkspace({...workspace,quotes:[{...quote,clientLogo:'javascript:alert(1)'}]}),false);
  assert.equal(isWorkspace({...workspace,quotes:[{...quote,agreement:'Project scope',offer:{originalPrice:300000,label:'Holiday',expires:'2026-12-31'}}]}),true);
 });
+
+test('language is bound into new contract snapshots while old snapshots remain unchanged', async()=>{
+ const {SIGNATURE_CONSENT_SW}=await import('../src/lib/contracts/model.ts');
+ const old=canonicalContract(doc); assert.equal('language' in old,false);
+ const sw=canonicalContract({...doc,language:'sw'}); assert.equal(sw.language,'sw');
+ assert.equal(isContractSnapshot(sw),true);assert.equal(isContractSnapshot({...doc,language:'fr'}),false);
+ assert.notEqual(contractHash(sw),contractHash(old));
+ const db=mockDb(),key=randomBytes(32),record=await createContract(db,key,sw);
+ const signed=await signContract(db,key,record.id,'client','client@example.com',{...mark,documentHash:record.documentHash});
+ assert.equal(signed.clientSignature.consent,SIGNATURE_CONSENT_SW);
+ assert.equal((await listContracts(db,key,'client@example.com'))[0].snapshot.language,'sw');
+});
+
+test('client logo and selected language survive an encrypted publish and signature',async()=>{
+ const logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+ const snapshot=canonicalContract({...doc,clientLogo:logo,language:'sw'});
+ assert.equal(isContractSnapshot(snapshot),true);
+ const db=mockDb(),key=randomBytes(32),record=await createContract(db,key,snapshot);
+ const signed=await signContract(db,key,record.id,'client','client@example.com',{...mark,documentHash:record.documentHash});
+ assert.equal(signed.snapshot.clientLogo,logo);assert.equal(signed.snapshot.language,'sw');
+ assert.equal((await listContracts(db,key,'client@example.com'))[0].snapshot.clientLogo,logo);
+ assert.ok(!JSON.stringify([...db.raw.values()]).includes(logo));
+});

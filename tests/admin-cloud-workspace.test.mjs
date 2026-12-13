@@ -47,3 +47,16 @@ test('storage errors never report a successful save', async () => {
   db.runTransaction = async () => { throw new Error('offline'); };
   await assert.rejects(writeCloudWorkspace(db, randomBytes(32), 0, '{}', 'mutation-000000001'), /offline/);
 });
+
+test('a document logo and language survive encrypted workspace save and reload',async()=>{
+ const {isWorkspace,normalizeDocument}=await import('../src/components/ui/admin-data.ts');
+ const logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+ const doc={id:'q',number:'INV-1',clientId:'c',project:'Website',description:'Service',amount:100,date:'2026-12-06',terms:'Masharti',clientLogo:logo,language:'sw'};
+ const workspace={studio:'Studio',theme:'light',clients:[],projects:[],quotes:[doc]};assert.equal(isWorkspace(workspace),true);
+ const db=mockDatabase(),key=randomBytes(32);
+ await writeCloudWorkspace(db,key,0,JSON.stringify(workspace),'mutation-000000003');
+ const result=JSON.parse((await readCloudWorkspace(db,key)).workspaceJson);
+ assert.equal(normalizeDocument(result.quotes[0]).clientLogo,logo);
+ assert.equal(normalizeDocument(result.quotes[0]).language,'sw');
+ assert.ok(!JSON.stringify(db.raw()).includes(logo));
+});

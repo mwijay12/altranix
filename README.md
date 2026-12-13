@@ -230,10 +230,17 @@ reviews, retention and key recovery before relying on it for business records.
 
 ### Document branding and remote signatures (review before use)
 
-The Documents editor supports a client PNG/JPG logo, a free-form agreement and
-an optional manually configured promotion. The reference price must be genuine;
-no seasonal price, expiration or tax treatment is assumed. Browser Print / Save
-PDF produces the branded preview. Use only logos the client has authorized.
+The Documents editor supports a client PNG/JPG/WebP logo (up to 8 MB input,
+processed locally to a bounded PNG), an editable agreement, and an optional
+manually configured promotion. After choosing a logo, verify its preview, save,
+and wait for cloud sync. Older published versions remain unchanged. Use only
+logos the client has authorized. Select English or Kiswahili per document;
+stock labels and unchanged default text switch languages, but user-written
+project names, descriptions, offers, terms, and agreements must be translated
+and reviewed by the admin. The optional agreement is a starting draft, not
+legal or tax advice. Confirm scope, taxes, payment details and local law before
+sending. Browser Print / Save PDF produces the branded preview. The reference
+price must be genuine; no seasonal price, expiration or tax is assumed.
 
 After saving and syncing the editor, an admin can publish an immutable version
 for a specific client email. The signed-in client sees only documents matching
@@ -250,7 +257,7 @@ only kept in its current UI session, not a reusable server library.
 This feature depends on the same stable `ADMIN_WORKSPACE_ENCRYPTION_KEY` and
 Firebase Admin credentials as the shared workspace. Contracts and signatures
 are encrypted server-side and stored in `client_contracts`; direct Firestore
-access must be denied by deployed rules. The client uses Google sign-in and a
+access must be denied by deployed rules. The client uses Google or email/password sign-in and a
 verified email, but that does not prove the signer’s legal identity or authority.
 Review consent, record retention, access controls, identity verification,
 revocation/corrections, and applicable Tanzanian law with qualified advisers
