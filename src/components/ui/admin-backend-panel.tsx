@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Cloud, Cpu, Flame, ImageIcon, Mail, RefreshCw, Send, ShieldAlert, Tag, Trash2 } from "lucide-react";
 import s from "./admin.module.css";
 import { AdminClientUpdates } from "./admin-client-updates";
+import { briefProjectId, type ConvertibleBrief } from "./brief-to-project";
 
 type ProviderInfo = {
   id: "inception" | "agnes" | "groq";
@@ -37,7 +38,7 @@ type StatusPayload = {
   mediaOverrideCount: number;
 };
 
-type BriefItem = {
+type BriefItem = ConvertibleBrief & {
   id: string;
   name: string;
   phone: string;
@@ -46,6 +47,7 @@ type BriefItem = {
   projectType: string;
   budget: string;
   timeline: string;
+  notes?: string;
   clientEmailSent: boolean;
   adminEmailSent: boolean;
   createdAt: string;
@@ -73,7 +75,7 @@ const DEFAULT_OFFER_DRAFT: PricingOfferDraft = {
   note: "Book before Dec 31 to lock in the holiday rate.",
 };
 
-export function AdminBackendPanel() {
+export function AdminBackendPanel({onConvertBrief, convertedBriefs=[], canConvert=false}:{onConvertBrief?: (brief:ConvertibleBrief)=>void; convertedBriefs?:string[]; canConvert?:boolean}) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [status, setStatus] = useState<StatusPayload | null>(null);
   const [briefs, setBriefs] = useState<BriefItem[]>([]);
@@ -644,6 +646,8 @@ export function AdminBackendPanel() {
                 </button>
               )}
             </div>
+            <p>Briefs are enquiries, separate from projects. Check Projects for a manually created duplicate before creating a lead. The brief stays here; budget ranges are not project prices.</p>
+            {!canConvert && <p>Wait until the cloud workspace is saved before creating a lead.</p>}
             {briefs.length === 0 ? (
               <p>No project briefs submitted via /contact yet.</p>
             ) : (
@@ -668,6 +672,8 @@ export function AdminBackendPanel() {
                         {new Date(b.createdAt).toLocaleString()} · Client email: {b.clientEmailSent ? "Sent" : "No"} · Admin email: {b.adminEmailSent ? "Sent" : "No"}
                       </div>
                     </div>
+                    <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+                    <button type="button" className={s.secondary} disabled={!canConvert || convertedBriefs.includes(briefProjectId(b.id))} onClick={() => onConvertBrief?.(b)}>{convertedBriefs.includes(briefProjectId(b.id)) ? "Lead created" : "Create lead"}</button>
                     <button
                       type="button"
                       aria-label={`Delete brief from ${b.name}`}
@@ -685,6 +691,7 @@ export function AdminBackendPanel() {
                     >
                       <Trash2 size={13} />
                     </button>
+                    </div>
                   </div>
                 ))}
               </div>

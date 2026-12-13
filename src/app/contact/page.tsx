@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { SITE_INFO } from "@/data/altraware";
 import { getBriefDefaults } from "./brief-defaults";
+import { normalizeContactPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import styles from "./contact.module.css";
 
@@ -90,10 +91,10 @@ function ContactBriefForm() {
 
   const canStep1 =
     name.trim().length > 1 &&
-    phone.replace(/\D/g, "").length >= 6 &&
+    Boolean(normalizeContactPhone(phone)) &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const nameError = name.trim().length <= 1;
-  const phoneError = phone.replace(/\D/g, "").length < 6;
+  const phoneError = !normalizeContactPhone(phone);
   const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const advance = () => {
     if (step === 1 && !canStep1) { setAttempted(true); return; }
@@ -272,7 +273,7 @@ function ContactBriefForm() {
             </p>
           </div>
 
-          {attempted && !canStep1 && <motion.div initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : { duration: DURATION.fast, ease: EASE_OUT }} className={styles.errorSummary} role="alert">Please check the following: <ul>{nameError && <li><a href="#contact-name">Enter your name (at least 2 characters).</a></li>}{phoneError && <li><a href="#contact-phone">Enter a phone number with at least 6 digits.</a></li>}{emailError && <li><a href="#contact-email">Enter a valid email address.</a></li>}</ul></motion.div>}
+          {attempted && !canStep1 && <motion.div initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : { duration: DURATION.fast, ease: EASE_OUT }} className={styles.errorSummary} role="alert">Please check the following: <ul>{nameError && <li><a href="#contact-name">Enter your name (at least 2 characters).</a></li>}{phoneError && <li><a href="#contact-phone">Enter a valid phone number, e.g. 0712 345 678 or +255 712 345 678.</a></li>}{emailError && <li><a href="#contact-email">Enter a valid email address.</a></li>}</ul></motion.div>}
           <div>
             <label
               htmlFor="contact-name"
@@ -302,14 +303,15 @@ function ContactBriefForm() {
               </label>
               <input
                 id="contact-phone"
-                type="tel" autoComplete="tel" aria-invalid={attempted && phoneError} aria-describedby={attempted && phoneError ? "phone-error" : undefined}
+                type="tel" inputMode="tel" autoComplete="tel" aria-invalid={attempted && phoneError} aria-describedby={attempted && phoneError ? "phone-hint phone-error" : "phone-hint"}
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+255 7XX XXX XXX"
                 className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-base outline-none focus:border-[var(--accent-terracotta)]"
               />
-              {attempted && phoneError && <p id="phone-error" className={styles.error}>Enter at least 6 digits.</p>}
+              <p id="phone-hint" className="mt-1 text-xs text-[var(--ink-secondary)]">Tanzania: 07xx or 06xx. Other countries: use + and country code.</p>
+              {attempted && phoneError && <p id="phone-error" className={styles.error}>Enter a valid phone number, e.g. 0712 345 678 or +255 712 345 678.</p>}
             </div>
             <div>
               <label
