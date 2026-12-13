@@ -14,7 +14,7 @@ export function AdminGuard({children}:{children:ReactNode}) {
       const current=++generation;if(hide && active)setStatus("checking");
       try { const res=await adminFetch("/api/admin/auth");if(!res.ok)throw new Error("Auth unavailable");const data=await res.json() as {authenticated?:boolean};
         if(active && current===generation)setStatus(data.authenticated?"allowed":"denied");
-      }catch{if(active && current===generation)setStatus("error");}
+      }catch{if(active && current===generation)setStatus(previous=>!hide && previous==="allowed" ? previous : "error");}
     };
     const auth=getFirebaseClientAuth();
     const unsubscribe=auth?onIdTokenChanged(auth,user=>{const uid=user?.uid??null;const changed=lastUser!==uid;lastUser=uid;void verify(changed);}):undefined;

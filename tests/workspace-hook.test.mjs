@@ -78,3 +78,30 @@ test('conflicts stop writes and preserve recovery until an explicit reload', asy
   assert.ok([...t.storage.values()].some(v=>v.includes('Still mine')));
   await act(async()=>root.unmount());
 });
+
+test('reverting a local edit before autosave restores the saved state', async () => {
+  const t=setup();let root;
+  await act(async()=>{root=create(React.createElement(t.Component));});
+  await act(async()=>{t.state.setWorkspace(w=>({...w,studio:'Temporary'}));});
+  assert.equal(t.state.syncStatus,'unsaved');
+  await act(async()=>{t.state.setWorkspace(w=>({...w,studio:'Studio'}));});
+  assert.equal(t.state.syncStatus,'saved');
+  assert.equal([...t.storage.keys()].filter(k=>k.startsWith(RECOVERY_WORKSPACE)).length,0);
+  await act(async()=>t.runTimers());assert.equal(t.pending.length,0);
+  await act(async()=>root.unmount());
+});
+
+test('a definitive validation rejection permits saving a corrected workspace', async () => {
+  const t=setup();let root;
+  await act(async()=>{root=create(React.createElement(t.Component));});
+  await act(async()=>{t.state.setWorkspace(w=>({...w,studio:'Bad'}));});
+  await act(async()=>t.runTimers());
+  await act(async()=>t.pending[0].resolve(response(400,{error:'Invalid workspace'})));
+  assert.equal(t.state.syncStatus,'error');
+  await act(async()=>{t.state.setWorkspace(w=>({...w,studio:'Corrected'}));});
+  await act(async()=>t.runTimers());
+  assert.equal(t.pending.length,2);assert.equal(t.pending[1].data.workspace.studio,'Corrected');
+  assert.notEqual(t.pending[1].data.mutationId,t.pending[0].data.mutationId);
+  await act(async()=>t.pending[1].resolve(response(200,{ok:true,revision:1})));
+  assert.equal(t.state.syncStatus,'saved');await act(async()=>root.unmount());
+});

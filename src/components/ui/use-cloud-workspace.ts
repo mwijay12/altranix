@@ -40,6 +40,10 @@ export function useCloudWorkspace() {
       try { localStorage.setItem(getRecoveryKey(), JSON.stringify(next)); }
       catch { setSyncError("Browser recovery storage is unavailable. Keep this page open until saved."); }
       if (!blocked.current) setSyncStatus("unsaved");
+    } else if (ready && !attempt.current && !inFlight.current && !blocked.current) {
+      try { if (recoveryKey.current) localStorage.removeItem(recoveryKey.current); } catch { /* Nothing was written to cloud. */ }
+      setSyncStatus("saved");
+      setSyncError("");
     }
   };
 
@@ -96,6 +100,9 @@ export function useCloudWorkspace() {
         body: JSON.stringify({ workspace: JSON.parse(next.json), revision: next.revision, mutationId: next.mutationId }),
         signal: AbortSignal.timeout(20000),
       });
+      // Validation/authentication errors happen before the server writes. Other
+      // failures may have committed, so retain the same mutation ID for retry.
+      if ([400, 401, 403, 413, 415, 422].includes(response.status)) attempt.current = null;
       const data = await response.json() as { ok?: boolean; revision?: number; error?: string };
       if (response.status === 409) { blocked.current = true; setSyncStatus("conflict"); setSyncError(data.error || "Workspace changed elsewhere. Export your changes before reloading."); return; }
       if (!response.ok || !data.ok || !Number.isSafeInteger(data.revision)) throw new Error(data.error || "Could not save to the cloud.");

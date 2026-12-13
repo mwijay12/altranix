@@ -51,7 +51,7 @@ export const SignaturePad=React.forwardRef<HTMLDivElement,SignaturePadProps>(fun
     if(method==="draw" && strokes.length){const out=document.createElement("canvas");out.width=800;out.height=240;paint(out,strokes);png=out.toDataURL("image/png");}
     if(method==="type" && name.trim()){const out=document.createElement("canvas");out.width=800;out.height=240;const ctx=out.getContext("2d");if(!ctx)return null;let size=80;ctx.font=`${size}px ${face}`;while(ctx.measureText(name.trim()).width>740 && size>20){size-=2;ctx.font=`${size}px ${face}`;}ctx.fillStyle=color;ctx.textBaseline="middle";ctx.fillText(name.trim(),30,120);png=out.toDataURL("image/png");signatureName=name.trim();}
     if(method==="upload")png=image||undefined;
-    if(method==="saved"){const item=library.find(s=>s.id===selected);png=item?.png;signatureName=item?.name;}
+    if(method==="saved"){const item=library.find(s=>s.id===selected);png=item?.png;}
     if(!png || png.length>120000){setError("Signature is empty or too large. Please try again.");return null;}
     return {method,png,name:signatureName || name.trim() || undefined,color,signedAt:new Date()};
   };
