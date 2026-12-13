@@ -243,3 +243,12 @@
 
 /* Keep the reduced-motion desktop navigation readable without crowding the hero. */
 @media(min-width:1024px) and (prefers-reduced-motion:reduce){.staticNav{gap:clamp(12px,1.5vw,24px);font-size:clamp(12px,1.1vw,14px)}.staticNav a{white-space:nowrap;padding:12px 0}.staticNav a:hover{color:#f28b5e}}
+
+/* Returning visitors start at the orange brand chapter without a scroll jump. */
+@media (min-width:761px) and (prefers-reduced-motion:no-preference){
+ .journey[data-returning="true"]{height:215.2vh;height:215.2svh}
+}
+@media(max-width:760px){
+ .mobileIntroWords{width:min(85vw,620px);color:#fff}
+ .mobileIntroWords svg{width:100%}
+}
