@@ -1,16 +1,17 @@
+import { quotationTerms, type DocumentLanguage } from "../../lib/document-language.ts";
 export type ProjectStatus = "Lead" | "In progress" | "In review" | "Completed";
 export type Client = { id: string; name: string; email: string; phone: string; organisation: string };
 export type Project = { id: string; name: string; clientId: string; service: string; status: ProjectStatus; value: number; date: string; notes: string };
 export type LineItem = { id: string; description: string; quantity: number; unitPrice: number };
 export type Payment = { id: string; amount: number; date: string; note: string };
-export type Quote = { id: string; number: string; clientId: string; project: string; description: string; amount: number; date: string; terms: string; kind?: "quotation" | "invoice"; dueDate?: string; items?: LineItem[]; discount?: number; taxRate?: number; payments?: Payment[]; clientLogo?: string; agreement?: string; offer?: { originalPrice: number; label: string; expires: string } };
+export type Quote = { id: string; number: string; clientId: string; project: string; description: string; amount: number; date: string; terms: string; kind?: "quotation" | "invoice"; dueDate?: string; items?: LineItem[]; discount?: number; taxRate?: number; payments?: Payment[]; clientLogo?: string; language?: DocumentLanguage; agreement?: string; offer?: { originalPrice: number; label: string; expires: string } };
 export type DocumentDraft = Quote & { kind: "quotation" | "invoice"; dueDate: string; items: LineItem[]; discount: number; taxRate: number; payments: Payment[] };
 export type TaskStatus = "To do" | "In progress" | "Done";
 export type Task = { id: string; title: string; projectId: string; status: TaskStatus; dueDate: string; notes: string };
 export const taskStatuses: TaskStatus[] = ["To do", "In progress", "Done"];
 export type Workspace = { tasks?: Task[]; clients: Client[]; projects: Project[]; quotes: Quote[]; theme: "light" | "dark"; studio: string };
 export const statuses: ProjectStatus[] = ["Lead", "In progress", "In review", "Completed"];
-export const terms = "A 50% deposit is due before work begins, with the balance due before launch.\nThe scope, deliverables and timeline will be agreed in writing before work starts.\nThis quotation is valid for 14 days. Work outside the agreed scope will be quoted separately.\nTimely content and feedback help us keep the project on schedule.";
+export const terms = quotationTerms.en;
 export const sampleWorkspace: Workspace = {
   studio: "Altraware Technology", theme: "light", quotes: [],
   tasks: [
@@ -62,6 +63,7 @@ export function isWorkspace(value: unknown): value is Workspace {
     && (w.tasks === undefined || (Array.isArray(w.tasks) && w.tasks.every(t => t && [t.id,t.title,t.projectId,t.dueDate,t.notes].every(text) && taskStatuses.includes(t.status))))
     && w.quotes.every(q => q && [q.id,q.number,q.clientId,q.project,q.description,q.date,q.terms].every(text) && finiteNonNegative(q.amount)
       && (q.clientLogo === undefined || (typeof q.clientLogo === "string" && q.clientLogo.length <= 120000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(q.clientLogo)))
+      && (q.language === undefined || q.language === "en" || q.language === "sw")
       && (q.agreement === undefined || (text(q.agreement) && q.agreement.length <= 15000))
       && (q.offer === undefined || (q.offer && finiteNonNegative(q.offer.originalPrice) && text(q.offer.label) && q.offer.label.length <= 120 && text(q.offer.expires) && q.offer.expires.length <= 10))
       && (q.kind === undefined || q.kind === "quotation" || q.kind === "invoice") && (q.dueDate === undefined || text(q.dueDate))

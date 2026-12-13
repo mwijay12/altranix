@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import { decryptWorkspace, encryptWorkspace } from "./workspace-crypto.ts";
-import { isContractSnapshot, SIGNATURE_CONSENT, type ContractRecord, type ContractSnapshot, type ContractSignature } from "../contracts/model.ts";
+import { isContractSnapshot, signatureConsent, type ContractRecord, type ContractSnapshot, type ContractSignature } from "../contracts/model.ts";
 
 export class ContractConflict extends Error {}
 export function contractHash(snapshot: ContractSnapshot) { return crypto.createHash("sha256").update(JSON.stringify(snapshot)).digest("hex"); }
@@ -35,7 +35,7 @@ export async function signContract(db: Firestore, key: Buffer, id: string, actor
     if (record.documentHash !== input.documentHash) throw new ContractConflict("This document changed. Review it again.");
     const field=actor === "admin" ? "adminSignature" : "clientSignature";
     if (record[field]) throw new ContractConflict("This version is already signed by this party. Create a new version for changes.");
-    record[field]={name:input.name,png:input.png,method:input.method,signedAt:new Date().toISOString(),identity,consent:SIGNATURE_CONSENT,documentHash:record.documentHash};
+    record[field]={name:input.name,png:input.png,method:input.method,signedAt:new Date().toISOString(),identity,consent:signatureConsent(record.snapshot.language),documentHash:record.documentHash};
     tx.update(ref,{encrypted:encryptWorkspace(JSON.stringify(record),key)});
     return record;
   });

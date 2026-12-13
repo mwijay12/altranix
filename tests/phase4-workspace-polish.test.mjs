@@ -13,7 +13,12 @@ test('workspace polish keeps reduced motion and capped shared indicators', () =>
 });
 test('document mobile preview cannot suppress validation or print output', () => {
  const doc = read('src/components/ui/admin-documents.tsx'), css = read('src/components/ui/admin.module.css');
- assert.match(doc, /if \(valid\(\)\) window\.print\(\); else setMobileTab\("edit"\)/);
+ assert.match(doc, /if \(!valid\(\)\) \{ setMobileTab\("edit"\); return; \}/);
+ assert.match(doc, /await Promise\.all\(Array\.from\(images/);
+ assert.match(doc, /currentPreviewRevision\.current !== previewRevision/);
+ assert.match(doc, /if \(logoBusy \|\| dirty \|\| !saved/);
+ assert.match(doc, /onClick=\{createInvoice\} disabled=\{logoBusy\}/);
+ assert.match(doc, /window\.print\(\)/);
  assert.match(doc, /layoutId="doc-mobile-tab"/);
  assert.match(css, /@media print\{\.previewWrap\{display:block!important\}\.docTabs\{display:none!important\}/);
 });
