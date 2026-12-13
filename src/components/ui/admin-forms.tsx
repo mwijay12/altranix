@@ -1,18 +1,26 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "./admin-dialog";
+import { normalizeContactPhone } from "@/lib/phone";
 import { type Client, type Project, type ProjectStatus, statuses, uid } from "./admin-data";
 import s from "./admin.module.css";
 
 export function ClientForm({ client, close, save }: { client?: Client; close: () => void; save: (client: Client) => void }) {
   const [draft, setDraft] = useState<Client>(client ?? { id: uid(), name: "", organisation: "", email: "", phone: "" });
+  const [phoneError, setPhoneError] = useState("");
   const set = (key: keyof Client, value: string) => setDraft(d => ({ ...d, [key]: value }));
-  const submit = (e: FormEvent) => { e.preventDefault(); save({ ...draft, name: draft.name.trim(), organisation: draft.organisation.trim(), email: draft.email.trim(), phone: draft.phone.trim() }); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const raw=draft.phone.trim(), normalized=raw ? normalizeContactPhone(raw) : "";
+    // Keep an unchanged legacy value rather than silently blocking other edits.
+    if(raw && !normalized && raw !== client?.phone.trim()){setPhoneError("Enter a valid phone number, with + and country code outside Tanzania.");return;}
+    setPhoneError("");save({ ...draft, name: draft.name.trim(), organisation: draft.organisation.trim(), email: draft.email.trim(), phone: normalized || raw });
+  };
   return <Dialog title={client ? "Edit client" : "Add a client"} subtitle="Keep the details you need in one place." onClose={close}><form onSubmit={submit} className={s.form}>
     <label>Contact name<input required maxLength={80} value={draft.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Asha Mushi" /></label>
     <label>Organisation<input required maxLength={100} value={draft.organisation} onChange={e => set("organisation", e.target.value)} placeholder="e.g. Kijani Retail Co." /></label>
     <label>Email <span>optional</span><input type="email" value={draft.email} onChange={e => set("email", e.target.value)} placeholder="hello@example.com" /></label>
-    <label>Phone <span>optional</span><input type="tel" value={draft.phone} onChange={e => set("phone", e.target.value)} placeholder="+255 ..." /></label>
+    <label>Phone <span>optional</span><input type="tel" inputMode="tel" autoComplete="tel" aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? "client-phone-error" : undefined} value={draft.phone} onChange={e => {set("phone", e.target.value);setPhoneError("");}} placeholder="0712 345 678 or +255 ..." />{phoneError && <span id="client-phone-error" role="alert">{phoneError}</span>}</label>
     <div className={s.formActions}><button type="button" className={s.secondary} onClick={close}>Cancel</button><button className={s.primary} type="submit">{client ? "Save changes" : "Add client"}</button></div>
   </form></Dialog>;
 }

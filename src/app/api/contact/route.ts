@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sendProjectBriefEmails } from "@/lib/server/mailer";
 import { saveStoredBrief, updateBriefDeliveryStatus } from "@/lib/server/briefs-store";
 import { sendAdminPushNotification } from "@/lib/server/firebase-admin";
+import { normalizeContactPhone } from "@/lib/phone";
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 5;
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     }
 
     const name = clamp(body.name, 120);
-    const phone = clamp(body.phone, 30);
+    const phone = normalizeContactPhone(body.phone);
     const email = clamp(body.email, 160).toLowerCase();
     const company = clamp(body.company, 120);
     const projectType = clamp(body.projectType, 80) || "Business Website";
@@ -64,8 +65,8 @@ export async function POST(request: Request) {
     if (name.length < 2) {
       return NextResponse.json({ ok: false, error: "Please provide your name." }, { status: 400 });
     }
-    if (phone.replace(/\D/g, "").length < 6) {
-      return NextResponse.json({ ok: false, error: "Please provide a valid phone number." }, { status: 400 });
+    if (!phone) {
+      return NextResponse.json({ ok: false, error: "Please provide a valid phone number with country code if outside Tanzania." }, { status: 400 });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ ok: false, error: "Please provide a valid email address." }, { status: 400 });
