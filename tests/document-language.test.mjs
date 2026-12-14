@@ -15,3 +15,12 @@ test('changing language never overwrites user-authored scope, descriptions or te
  const next=switchDocumentLanguage(draft,'sw');
  assert.equal(next.terms,draft.terms);assert.equal(next.agreement,draft.agreement);assert.equal(next.items[0].description,draft.items[0].description);
 });
+
+test('new agreement drafts prompt review of hosting, support and payment evidence without promising them',()=>{
+ assert.match(agreementTemplate.en,/MAINTENANCE AND SUPPORT/);
+ assert.match(agreementTemplate.en,/Manual entries are not proof of payment/);
+ assert.match(agreementTemplate.en,/not guaranteed/);
+ assert.match(agreementTemplate.sw,/MATENGENEZO NA MSAADA/);
+ assert.match(agreementTemplate.sw,/si uthibitisho wa malipo/);
+ assert.match(agreementTemplate.sw,/havihakikishwi/);
+});

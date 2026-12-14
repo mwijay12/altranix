@@ -239,7 +239,12 @@ stock labels and unchanged default text switch languages, but user-written
 project names, descriptions, offers, terms, and agreements must be translated
 and reviewed by the admin. The optional agreement is a starting draft, not
 legal or tax advice. Confirm scope, taxes, payment details and local law before
-sending. Browser Print / Save PDF produces the branded preview. The reference
+sending. The editable agreement draft prompts the parties to agree domain and
+hosting responsibilities, maintenance, migration and payment evidence; it
+does not activate a domain, collect payment, create receipts or guarantee SEO.
+Existing draft and published agreements are not automatically updated. Keep
+payment evidence separately and verify it before recording payment.
+Browser Print / Save PDF produces the branded preview. The reference
 price must be genuine; no seasonal price, expiration or tax is assumed.
 
 After saving and syncing the editor, an admin can publish an immutable version
